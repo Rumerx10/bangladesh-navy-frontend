@@ -8,6 +8,7 @@ import { GiCompass } from "react-icons/gi";
 import ThemeToggle from "../../theme/ThemeToggle";
 import { Avatar, AvatarFallback, AvatarImage } from "../../ui/avatar";
 import AdminBreadcrumb from "./AdminBreadcrumb";
+import NotificationBell from "./Notification/NotificationBell";
 import UserSkeleton from "./Skeleton/UserSkeleton";
 
 /** "SUPER_ADMIN" → "Super admin" */
@@ -100,6 +101,8 @@ const DashboardHeader = ({ toggleSidebar }: { toggleSidebar?: () => void }) => {
           <ArrowUpRight aria-hidden className="size-4" />
           <span className="sr-only">(opens in a new tab)</span>
         </Link>
+
+        <NotificationBell />
 
         <ThemeToggle className="text-nav-ink hover:bg-nav-wash" />
 
