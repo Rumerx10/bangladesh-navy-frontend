@@ -7,6 +7,7 @@ import { axiosInstance } from "@/src/helpers/axios/axiosInstance";
 import { getCookies } from "@/src/utils/local-storage";
 import { useQueryClient } from "@tanstack/react-query";
 import { jwtDecode } from "jwt-decode";
+import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { toast } from "react-toastify";
 import { io } from "socket.io-client";
@@ -18,6 +19,7 @@ import {
   INotification,
   NOTIFICATION_ENDPOINTS,
   NOTIFICATION_QUERY_KEYS,
+  notificationHref,
 } from "./types";
 
 const NEW_NOTIFICATION_EVENT = "notification:new";
@@ -41,6 +43,7 @@ const isExpired = (token?: string) => {
  *  header: each mount opens its own connection. */
 export const useNotificationSocket = () => {
   const queryClient = useQueryClient();
+  const router = useRouter();
 
   useEffect(() => {
     if (!getCookies(authKey)) return;
@@ -62,7 +65,23 @@ export const useNotificationSocket = () => {
       });
       playNotificationSound();
       // plain text: the message holds what a customer typed
-      toast.info(`${notification.title}: ${notification.message}`);
+      const href = notificationHref(notification);
+      toast.info(`${notification.title}: ${notification.message}`, {
+        // clicking the toast opens the order, like clicking it in the bell
+        onClick: href
+          ? () => {
+              axiosInstance
+                .patch(NOTIFICATION_ENDPOINTS.read(notification.id), {})
+                .then(() =>
+                  queryClient.invalidateQueries({
+                    queryKey: NOTIFICATION_QUERY_KEYS.all,
+                  })
+                )
+                .catch(() => undefined);
+              router.push(href);
+            }
+          : undefined,
+      });
     });
 
     // The server checks the token only when a socket connects, and drops the
@@ -84,7 +103,7 @@ export const useNotificationSocket = () => {
       disposed = true;
       socket.disconnect();
     };
-  }, [queryClient]);
+  }, [queryClient, router]);
 
   // the first click or key press on the page unlocks the chime
   useEffect(() => {
