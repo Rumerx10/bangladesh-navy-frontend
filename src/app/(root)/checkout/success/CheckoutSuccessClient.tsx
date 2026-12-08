@@ -1,6 +1,7 @@
 "use client";
 
 import { IOrder, ORDER_QUERY_KEYS } from "@/src/components/cart/types/order";
+import { useAccountStatus } from "@/src/components/layout/rootLayout/Header/useAccountStatus";
 import {
   OrderStatusBadge,
   PaymentStatusBadge,
@@ -9,21 +10,37 @@ import {
   formatMoney,
   itemCountLabel,
 } from "@/src/components/order/orderDisplay";
+import {
+  PlacedOrder,
+  usePlacedOrder,
+} from "@/src/components/order/placedOrder";
 import { useGet } from "@/src/hooks/useGet";
-import { CheckCircle2, Package } from "lucide-react";
+import { CheckCircle2, Package, PackageSearch } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 
 const CheckoutSuccessClient = () => {
-  const orderId = useSearchParams().get("order") ?? "";
+  const searchParams = useSearchParams();
+  const orderId = searchParams.get("order") ?? "";
+  const accountStatus = useAccountStatus();
+  const isSignedIn = accountStatus === "signed-in";
+  // Saved at checkout, so a guest sees the order too.
+  const placed = usePlacedOrder(orderId);
 
+  // An order can be fetched by id only by the account that placed it.
   const { data, isLoading } = useGet<IOrder>(
     `/order/${orderId}`,
     ORDER_QUERY_KEYS.detail(orderId),
     undefined,
-    { enabled: !!orderId }
+    { enabled: !!orderId && isSignedIn }
   );
-  const order = data?.data;
+  const order: PlacedOrder | null = data?.data ?? placed;
+  const orderNumber = order?.orderNumber ?? searchParams.get("number") ?? "";
+  const isOrderLoading =
+    !order && (accountStatus === "loading" || (isSignedIn && isLoading));
+  const trackHref = orderNumber
+    ? `/track-order?number=${encodeURIComponent(orderNumber)}`
+    : "/track-order";
 
   return (
     <div className="container px-4">
@@ -37,14 +54,15 @@ const CheckoutSuccessClient = () => {
             Your order is placed
           </h1>
           <p className="text-sm leading-relaxed text-muted-foreground">
-            We&apos;ll review it and update its status as it moves along. You
-            can follow every step from My Orders.
+            {isSignedIn
+              ? "We'll review it and update its status as it moves along. You can follow every step from My Orders."
+              : "We'll review it and call the mobile number you gave. Keep your order number: you can track the order with it, or with your mobile number."}
           </p>
         </div>
 
-        {orderId && (
+        {(orderId || orderNumber) && (
           <div className="w-full rounded-xl border border-border bg-card p-5 text-left">
-            {isLoading ? (
+            {isOrderLoading ? (
               <div className="space-y-3">
                 <div className="h-5 w-48 animate-pulse rounded bg-light-dark" />
                 <div className="h-4 w-32 animate-pulse rounded bg-light-dark" />
@@ -76,6 +94,13 @@ const CheckoutSuccessClient = () => {
                   </dd>
                 </div>
               </dl>
+            ) : orderNumber ? (
+              <div className="text-sm">
+                <p className="text-xs text-muted-foreground">Order number</p>
+                <p className="font-semibold text-foreground select-all">
+                  {orderNumber}
+                </p>
+              </div>
             ) : (
               <p className="text-sm text-muted-foreground">
                 Order details aren&apos;t available right now. You&apos;ll find
@@ -86,13 +111,23 @@ const CheckoutSuccessClient = () => {
         )}
 
         <div className="flex w-full flex-col gap-3 sm:flex-row">
-          <Link
-            href={orderId ? `/orders/${orderId}` : "/account/orders"}
-            className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground no-underline transition-opacity hover:opacity-90"
-          >
-            <Package size={16} />
-            {orderId ? "View order" : "My orders"}
-          </Link>
+          {isSignedIn ? (
+            <Link
+              href={orderId ? `/orders/${orderId}` : "/account/orders"}
+              className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground no-underline transition-opacity hover:opacity-90"
+            >
+              <Package size={16} />
+              {orderId ? "View order" : "My orders"}
+            </Link>
+          ) : (
+            <Link
+              href={trackHref}
+              className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground no-underline transition-opacity hover:opacity-90"
+            >
+              <PackageSearch size={16} />
+              Track order
+            </Link>
+          )}
           <Link
             href="/products"
             className="flex flex-1 items-center justify-center rounded-lg border border-border px-5 py-2.5 text-sm font-semibold text-foreground no-underline transition-colors hover:bg-light"

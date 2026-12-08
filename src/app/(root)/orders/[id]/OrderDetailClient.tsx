@@ -138,7 +138,13 @@ const OrderDetailClient = ({ params }: { params: Promise<{ id: string }> }) => {
 
               <div className="flex flex-col gap-6">
                 <OrderSection title="Delivery address" icon={MapPin}>
-                  <OrderAddressBlock address={order.shippingAddress} />
+                  {order.shippingAddress ? (
+                    <OrderAddressBlock address={order.shippingAddress} />
+                  ) : (
+                    <p className="text-sm text-muted-foreground">
+                      No delivery address on this order.
+                    </p>
+                  )}
                 </OrderSection>
 
                 <OrderSection title="Payment" icon={CreditCard}>

@@ -42,11 +42,12 @@ const DEPTH: React.CSSProperties = {
   ].join(", "),
 };
 
-/** A chart graticule, strongest on the right and fading out behind the text. */
+/** A chart graticule, strongest on the right and fading out behind the text.
+ *  Its lines are `--graticule-line`, white on the navy unless set. */
 const GRATICULE_FADE = "linear-gradient(to left, #000 5%, transparent 70%)";
 const GRATICULE: React.CSSProperties = {
   backgroundImage:
-    "linear-gradient(to right, rgb(255 255 255 / 0.07) 1px, transparent 1px), linear-gradient(to bottom, rgb(255 255 255 / 0.07) 1px, transparent 1px)",
+    "linear-gradient(to right, var(--graticule-line, rgb(255 255 255 / 0.07)) 1px, transparent 1px), linear-gradient(to bottom, var(--graticule-line, rgb(255 255 255 / 0.07)) 1px, transparent 1px)",
   backgroundSize: "56px 56px",
   backgroundPosition: "right top",
   maskImage: GRATICULE_FADE,
@@ -82,8 +83,14 @@ const ROSE = [45, 135, 225, 315, 0, 90, 180, 270].map((degrees) => {
   };
 });
 
-const CompassRose = () => (
-  <div className="absolute top-1/2 animate-[spin_20s_linear_infinite] spin-[500] right-0 hidden aspect-square h-[150%] translate-x-1/4 -translate-y-1/2 text-white md:block">
+/** Drawn in the current colour: white on the navy unless told otherwise. */
+const CompassRose = ({ className = "text-white" }: { className?: string }) => (
+  <div
+    className={cn(
+      "absolute top-1/2 animate-[spin_120s_linear_infinite] spin-[500] right-0 hidden aspect-square h-[150%] translate-x-1/4 -translate-y-1/2 md:block",
+      className
+    )}
+  >
     {/* The whole rose turns, with the degree bezel drifting on top of it. */}
     <svg
       viewBox="0 0 400 400"
@@ -148,11 +155,27 @@ const CompassRose = () => (
   </div>
 );
 
-const PageHeroBackdrop = () => (
+/** The hero's navy, graticule and compass rose, for anything that wants the
+ *  same look. Fills its positioned parent. `themed` follows the site theme
+ *  instead: navy lines and rose on the light page in light mode, the hero's
+ *  navy in dark mode. */
+export const PageHeroBackdrop = ({ themed = false }: { themed?: boolean }) => (
   <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-    <div className="absolute inset-0" style={DEPTH} />
-    <div className="absolute inset-0" style={GRATICULE} />
-    <CompassRose />
+    <div
+      className={cn("absolute inset-0", themed && "hidden dark:block")}
+      style={DEPTH}
+    />
+    <div
+      className={cn(
+        "absolute inset-0 backdrop-blur-sm",
+        themed &&
+          "[--graticule-line:rgb(0_63_113/0.1)] dark:[--graticule-line:rgb(255_255_255/0.07)]"
+      )}
+      style={GRATICULE}
+    />
+    <CompassRose
+      className={themed ? "text-brand-navy dark:text-white" : undefined}
+    />
     <div className="absolute inset-x-0 bottom-0 h-px bg-linear-to-r from-transparent via-sky-300/40 to-transparent" />
   </div>
 );

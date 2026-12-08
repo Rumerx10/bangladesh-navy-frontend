@@ -1,31 +1,61 @@
 "use client";
 
-import TiltCard, {
-  TiltGlare,
-  TiltLayer,
-} from "@/src/components/shared/TiltCard";
+import { trackPointer } from "@/src/components/layout/rootLayout/Header/desktop-nav/kit";
 import { cn } from "@/src/lib/utils";
-import { motion } from "framer-motion";
-import { ArrowRight } from "lucide-react";
+import { htmlToPlainText } from "@/src/utils/sanitize";
+import {
+  motion,
+  useMotionValue,
+  useSpring,
+  useTransform,
+  type MotionValue,
+  type Transition,
+  type Variants,
+} from "framer-motion";
+import { ArrowRight, Quote } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { MouseEvent } from "react";
+import {
+  MouseEvent,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type PointerEvent,
+} from "react";
+import { useSwiper, useSwiperSlide } from "swiper/react";
 import { ILeaderMessage } from "./leaders";
 
-/** Where a card stands on desktop: the head in the middle, the next in rank
- *  on the left, the third on the right. */
-export type CardSeat = "center" | "left" | "right";
+// The centred card tilts under the pointer in 3D, its photo and text
+// floating above it, as on the home page's Quick Access tiles.
+const TILT_SPRING = { stiffness: 220, damping: 20, mass: 0.5 };
 
-// Desktop is a three-column grid placed by seat. Below it the list wraps in
-// rank order: the head alone on top on tablets, then the other two side by
-// side; one column on phones.
-const SEAT_CLASS: Record<CardSeat, string> = {
-  center: "w-full lg:col-start-2 lg:row-start-1 lg:w-auto lg:-translate-y-5",
-  left: "w-full sm:w-auto lg:col-start-1 lg:row-start-1",
-  right: "w-full sm:w-auto lg:col-start-3 lg:row-start-1",
-};
-const CARD_WIDTH = "mx-auto w-full max-w-76 sm:w-76";
-const HEAD_WIDTH = "mx-auto w-full max-w-84 sm:w-84";
+/** How far, in px, the edge under the pointer sinks. The angle follows from
+ *  the card's size, so the wide card turns no stiffer than the narrow one. */
+const TILT_TRAVEL = 30;
+const MAX_TILT = 8;
+
+/** How high, in px, the photo and the text float above the card. */
+const PHOTO_DEPTH = 40;
+const TEXT_DEPTH = 20;
+
+const sinDeg = (deg: number) => Math.sin((deg * Math.PI) / 180);
+
+/** The tilt angle that sinks an edge `TILT_TRAVEL` px on a card this size. */
+const tiltFor = (size: number) =>
+  Math.min(MAX_TILT, ((2 * TILT_TRAVEL) / size) * (180 / Math.PI));
+
+/** The shift of a layer floating `depth` px above the card at this tilt:
+ *  what true 3D shows, without translateZ scaling the layer outwards. */
+const useFloat = (
+  rotateX: MotionValue<number>,
+  rotateY: MotionValue<number>,
+  depth: number
+) => ({
+  x: useTransform(rotateY, (deg) => depth * sinDeg(deg)),
+  y: useTransform(rotateX, (deg) => -depth * sinDeg(deg)),
+});
 
 /** Marks stand-in text, so it isn't mistaken for a published message. */
 export const SampleTag = () => (
@@ -34,183 +64,314 @@ export const SampleTag = () => (
   </span>
 );
 
-/** 1 → "1st", 2 → "2nd", 3 → "3rd". */
-const ordinal = (n: number) => {
-  const tens = n % 100;
-  const suffix =
-    tens >= 11 && tens <= 13
-      ? "th"
-      : ({ 1: "st", 2: "nd", 3: "rd" }[n % 10] ?? "th");
-  return `${n}${suffix}`;
+/** How many lines of text fit in a box whose height the card sets (the
+ *  text is out of the flow, so it doesn't stretch the box), for a clamp
+ *  that ends in an ellipsis just where the card does. */
+const useLinesThatFit = () => {
+  const box = useRef<HTMLDivElement>(null);
+  const [lines, setLines] = useState<number>();
+  useLayoutEffect(() => {
+    const element = box.current;
+    const text = element?.firstElementChild;
+    if (!element || !text) return;
+    const measure = () => {
+      const lineHeight = parseFloat(getComputedStyle(text).lineHeight);
+      if (lineHeight > 0) {
+        setLines(Math.max(1, Math.floor(element.clientHeight / lineHeight)));
+      }
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
+  return [box, lines] as const;
 };
 
 interface LeaderCardProps {
   leader: ILeaderMessage;
   index: number;
-  /** Rank, shown on the card: 1 for the head. */
-  position: number;
-  seat: CardSeat;
-  /** The head: larger, raised off the page and lit, before any hover. */
-  featured?: boolean;
   /** Opens the message over the page, the photo flying out of `frame`. */
   onOpen: (leader: ILeaderMessage, frame: HTMLElement | null) => void;
 }
 
-/** A leader's card, in 3D on the page's chart backdrop. A plain click opens
- *  the message over the page; a new-tab click follows the link, which opens
- *  the message there. */
-const LeaderCard = ({
-  leader,
-  index,
-  position,
-  seat,
-  featured = false,
-  onOpen,
-}: LeaderCardProps) => {
+/** A leader's card: a slide in the coverflow. The centred card opens its
+ *  message over the page; a card to the side comes to the centre first, so
+ *  the photo always flies from a card facing the screen. A new-tab click
+ *  follows the link, which opens the message there. */
+const LeaderCard = ({ leader, index, onOpen }: LeaderCardProps) => {
+  const swiper = useSwiper();
+  const { isActive } = useSwiperSlide();
+  const excerpt = useMemo(
+    () => htmlToPlainText(leader.messageHtml),
+    [leader.messageHtml]
+  );
+  const [excerptBox, lines] = useLinesThatFit();
+
+  const tiltX = useMotionValue(0);
+  const tiltY = useMotionValue(0);
+  const rotateX = useSpring(tiltX, TILT_SPRING);
+  const rotateY = useSpring(tiltY, TILT_SPRING);
+  const photoFloat = useFloat(rotateX, rotateY, PHOTO_DEPTH);
+  const textFloat = useFloat(rotateX, rotateY, TEXT_DEPTH);
+
+  const settle = () => {
+    tiltX.set(0);
+    tiltY.set(0);
+  };
+
+  // Turned away from the centre, it lies flat again
+  useEffect(() => {
+    if (isActive) return;
+    tiltX.set(0);
+    tiltY.set(0);
+  }, [isActive, tiltX, tiltY]);
+
+  const handlePointerMove = (event: PointerEvent<HTMLDivElement>) => {
+    trackPointer(event);
+    // Only the centred card tilts: the side ones are turned already. And
+    // only under a mouse: a finger on it is swiping.
+    if (!isActive || event.pointerType !== "mouse") return;
+    const box = event.currentTarget.getBoundingClientRect();
+    const x = (event.clientX - box.left) / box.width - 0.5;
+    const y = (event.clientY - box.top) / box.height - 0.5;
+    // The side under the pointer presses away, as if pushed
+    tiltX.set(-y * 2 * tiltFor(box.height));
+    tiltY.set(x * 2 * tiltFor(box.width));
+  };
+
   const handleClick = (event: MouseEvent<HTMLAnchorElement>) => {
     if (event.defaultPrevented || event.button !== 0) return;
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
       return;
     }
     event.preventDefault();
+    if (!isActive) {
+      const slide = event.currentTarget.closest<HTMLElement>(".swiper-slide");
+      const position = slide ? swiper.slides.indexOf(slide) : -1;
+      if (position >= 0) swiper.slideTo(position);
+      return;
+    }
+    // Flat again by the time the photo flies back into it
+    settle();
     onOpen(
       leader,
       event.currentTarget.querySelector<HTMLElement>("[data-leader-photo]")
     );
   };
 
+  // The card rises into place as it fades in. The fade is on its layers,
+  // not on the card: a fading parent leaves the glass nothing to blur but
+  // itself until the fade ends.
+  const enter: Transition = {
+    duration: 0.8,
+    delay: 0.25 + index * 0.12,
+    ease: [0.22, 1, 0.36, 1],
+  };
+  const fadeIn: Variants = {
+    hidden: { opacity: 0 },
+    shown: { opacity: 1, transition: enter },
+  };
+
   return (
-    <motion.li
-      initial={{ opacity: 0, y: 48 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{
-        duration: 0.8,
-        delay: 0.25 + index * 0.12,
-        ease: [0.22, 1, 0.36, 1],
-      }}
-      className={SEAT_CLASS[seat]}
+    // 3D all the way down from Swiper's slide (`transform-3d`, and nothing
+    // that flattens: isolation, opacity, overflow or filters), so the glass
+    // is a layer of the coverflow's 3D scene and blurs the page behind it.
+    // Anything flattening in between left it nothing to blur.
+    <motion.div
+      initial="hidden"
+      animate="shown"
+      variants={{ hidden: { y: 40 }, shown: { y: 0, transition: enter } }}
+      className="relative h-full transform-3d"
     >
-      <div
+      {/* Tilts in the coverflow's own perspective. Every layer tilts with
+          it, a pixel apart in depth, so they never cut through each other.
+          The card alone takes the pointer: the flat layers around it ignore
+          it (see LeadershipMessages), or the half tilting away would slip
+          behind them and the card lose the pointer it is following. */}
+      <motion.div
+        onPointerMove={handlePointerMove}
+        onPointerLeave={settle}
+        style={{ rotateX, rotateY }}
         className={cn(
-          "relative isolate h-full",
-          featured ? HEAD_WIDTH : CARD_WIDTH
+          "group/card pointer-events-auto relative h-full rounded-lg transition-shadow duration-500 transform-3d [--spot-x:50%] [--spot-y:50%]",
+          isActive
+            ? "shadow-[0_40px_70px_-30px_rgb(0_24_54/0.5)] dark:shadow-[0_45px_80px_-35px_rgb(0_0_0/0.9)]"
+            : "shadow-[0_30px_60px_-30px_rgb(0_24_54/0.4)] dark:shadow-[0_40px_70px_-35px_rgb(0_0_0/0.85)]"
         )}
       >
-        {featured && (
-          <span
-            aria-hidden
-            className="absolute -inset-4 -z-10 rounded-2xl bg-sky-400/30 blur-2xl dark:bg-sky-400/25"
-          />
-        )}
-        <TiltCard
-          raised={featured}
-          className="h-full"
-          bodyClassName={cn(
-            "rounded-lg",
-            featured
-              ? "shadow-[0_40px_70px_-30px_rgb(0_24_54/0.5)] dark:shadow-[0_45px_80px_-35px_rgb(0_0_0/0.9)]"
-              : "shadow-[0_30px_60px_-30px_rgb(0_24_54/0.4)] dark:shadow-[0_40px_70px_-35px_rgb(0_0_0/0.85)]"
-          )}
+        {/* The centred card is lit from behind */}
+        <motion.span
+          aria-hidden
+          variants={fadeIn}
+          className="pointer-events-none absolute -inset-3 -z-10 -translate-z-px"
         >
-          {/* Frosted glass, as its own layer: a backdrop filter on the
-              turning body would flatten the layers rising off it */}
           <span
-            aria-hidden
             className={cn(
-              "absolute inset-0 rounded-[inherit] bg-linear-to-b from-white/80 to-white/55 ring-1 backdrop-blur-sm transition-shadow duration-500 dark:from-white/15 dark:to-white/5",
-              featured
-                ? "ring-sky-500/40 dark:ring-sky-300/40"
-                : "ring-brand-navy/10 group-hover/tilt:ring-sky-500/40 dark:ring-white/15 dark:group-hover/tilt:ring-sky-300/40"
+              "absolute inset-0 rounded-2xl bg-sky-400/30 blur-2xl transition-opacity duration-500 dark:bg-sky-400/25",
+              isActive ? "opacity-100" : "opacity-0"
             )}
           />
+        </motion.span>
+        {/* Frosted glass */}
+        <motion.span
+          aria-hidden
+          variants={fadeIn}
+          className={cn(
+            "absolute inset-0 rounded-[inherit] bg-linear-to-b from-white/85 to-white/60 ring-1 backdrop-blur-xs transition-shadow duration-500 dark:from-white/15 dark:to-white/5",
+            isActive
+              ? "ring-sky-500/50 dark:ring-sky-300/50"
+              : "ring-brand-navy/10 dark:ring-white/15"
+          )}
+        />
+        {/* On a phone the message's opening sits under the name; from sm
+            the card widens and it runs beside the photo */}
+        <motion.div
+          variants={fadeIn}
+          className="relative h-full rounded-[inherit] translate-z-px"
+        >
           <Link
             href={`/about/leadership-message?leader=${leader.id}`}
             scroll={false}
             onClick={handleClick}
             aria-label={`Read the message from the ${leader.role}, ${leader.name}`}
-            className="group relative flex h-full flex-col rounded-[inherit] p-3 transform-3d focus-visible:ring-2 focus-visible:ring-sky-500/70 focus-visible:outline-none dark:focus-visible:ring-sky-300/70"
+            className="group relative flex h-full flex-col gap-x-6 rounded-[inherit] p-3 focus-visible:ring-2 focus-visible:ring-sky-500/70 focus-visible:outline-none sm:flex-row dark:focus-visible:ring-sky-300/70"
           >
-            {/* Shallow enough that the raised photo stays inside the card */}
-            <TiltLayer depth={30}>
-              <div
+            <div className="shrink-0 sm:w-52 lg:w-60">
+              <motion.div
                 data-leader-photo={leader.id}
+                style={photoFloat}
                 className="relative aspect-4/5 overflow-hidden rounded-md bg-brand-navy shadow-[0_24px_40px_-24px_rgb(0_0_0/0.9)]"
               >
-                <span
-                  className={cn(
-                    "absolute top-2.5 left-2.5 z-10 rounded-sm px-2 py-1 text-xs font-bold tracking-wide shadow-md",
-                    position === 1
-                      ? "bg-amber-400 text-brand-navy"
-                      : "bg-brand-navy/85 text-white ring-1 ring-white/25"
-                  )}
-                >
-                  {ordinal(position)}
-                </span>
                 <Image
                   src={leader.photo}
                   alt=""
                   fill
-                  sizes={
-                    featured
-                      ? "(max-width: 640px) 90vw, 336px"
-                      : "(max-width: 640px) 90vw, 304px"
-                  }
-                  className="object-cover object-top"
+                  sizes="(max-width: 639px) 264px, (max-width: 1023px) 208px, 240px"
+                  className="object-cover object-top transition-transform duration-500 group-hover/card:scale-[1.04]"
                 />
-                <TiltGlare />
-              </div>
-            </TiltLayer>
+              </motion.div>
 
-            <TiltLayer
-              depth={18}
-              className="flex flex-1 flex-col px-2 pt-4 pb-2"
+              <motion.div style={textFloat} className="px-2 pt-4 pb-2">
+                <div className="flex flex-wrap items-center gap-2">
+                  <p className="text-[11px] font-semibold tracking-[0.16em] text-sky-700 uppercase dark:text-sky-300">
+                    {leader.role}
+                  </p>
+                  {leader.isSample && <SampleTag />}
+                </div>
+                <h2 className="mt-1.5 text-lg leading-snug font-bold text-brand-navy dark:text-white">
+                  {leader.name}
+                </h2>
+              </motion.div>
+            </div>
+
+            {/* The message's opening, as much as the card's height holds,
+              cut off with an ellipsis */}
+            <motion.div
+              style={textFloat}
+              className="flex min-w-0 flex-1 flex-col px-2 pt-2 pb-2 sm:px-0 sm:pt-1 sm:pr-2"
             >
-              <div className="flex flex-wrap items-center gap-2">
-                <p className="text-[11px] font-semibold tracking-[0.16em] text-sky-700 uppercase dark:text-sky-300">
-                  {leader.role}
-                </p>
-                {leader.isSample && <SampleTag />}
-              </div>
-              <h2
-                className={cn(
-                  "mt-1.5 leading-snug font-bold text-brand-navy dark:text-white",
-                  featured ? "text-xl" : "text-lg"
-                )}
+              <Quote
+                aria-hidden
+                className="hidden size-8 shrink-0 text-sky-600/30 sm:block dark:text-sky-300/40"
+              />
+              <div
+                ref={excerptBox}
+                className="relative min-h-18 flex-1 sm:mt-3"
               >
-                {leader.name}
-              </h2>
-              <span className="mt-auto inline-flex items-center gap-2 pt-3 text-sm font-medium text-secondary-foreground transition-colors group-hover:text-brand-navy dark:text-white/70 dark:group-hover:text-white">
+                <p
+                  className="absolute inset-x-0 top-0 line-clamp-3 text-sm leading-6 text-secondary-foreground dark:text-white/75"
+                  style={lines ? { WebkitLineClamp: String(lines) } : undefined}
+                >
+                  {excerpt}
+                </p>
+              </div>
+              <span className="mt-3 flex items-center gap-2 border-t border-brand-navy/10 pt-3 text-sm font-medium text-secondary-foreground transition-colors group-hover:text-brand-navy dark:border-white/10 dark:text-white/70 dark:group-hover:text-white">
                 Read the message
                 <ArrowRight
                   aria-hidden
                   className="size-4 transition-transform duration-300 group-hover:translate-x-1"
                 />
               </span>
-            </TiltLayer>
+            </motion.div>
           </Link>
-        </TiltCard>
-      </div>
-    </motion.li>
+        </motion.div>
+
+        {/* Light catches the glass under the pointer… */}
+        <span
+          aria-hidden
+          className="pointer-events-none absolute inset-0 rounded-[inherit] bg-[radial-gradient(260px_circle_at_var(--spot-x)_var(--spot-y),rgb(255_255_255/0.35),transparent_70%)] opacity-0 transition-opacity duration-300 translate-z-0.5 group-hover/card:opacity-100 dark:bg-[radial-gradient(260px_circle_at_var(--spot-x)_var(--spot-y),rgb(125_211_252/0.1),transparent_70%)]"
+        />
+        {/* …and runs along the edge */}
+        <span
+          aria-hidden
+          className="pointer-events-none absolute inset-0 rounded-[inherit] bg-[radial-gradient(220px_circle_at_var(--spot-x)_var(--spot-y),rgb(2_132_199/0.65),transparent_70%)] p-px opacity-0 transition-opacity duration-300 translate-z-0.5 [mask:linear-gradient(#000_0_0)_content-box_exclude,linear-gradient(#000_0_0)] group-hover/card:opacity-100 dark:bg-[radial-gradient(220px_circle_at_var(--spot-x)_var(--spot-y),rgb(125_211_252/0.7),transparent_70%)]"
+        />
+      </motion.div>
+    </motion.div>
   );
 };
 
-/** Holds the Chief Hydrographer's place while the API answers. */
-export const LeaderCardSkeleton = ({ seat }: { seat: CardSeat }) => (
-  <li aria-hidden className={SEAT_CLASS[seat]}>
-    <div
-      className={cn(
-        "h-full animate-pulse rounded-lg bg-white/60 p-3 ring-1 ring-brand-navy/10 dark:bg-white/8 dark:ring-white/10",
-        CARD_WIDTH
-      )}
-    >
+/** Widths of the skeleton's message lines: as many show as the card has
+ *  room for, three on a phone. */
+const SKELETON_LINES = [
+  "w-full",
+  "w-11/12",
+  "w-full",
+  "w-4/5",
+  "w-full",
+  "w-11/12",
+  "w-full",
+  "w-5/6",
+  "w-full",
+  "w-3/4",
+  "w-full",
+  "w-2/3",
+];
+
+/** Holds a card's place while the API answers, laid out as one: the photo
+ *  with the role and name under it, and the message beside it (under it on
+ *  a phone) ending in the link, at the same heights, so nothing jumps when
+ *  the cards come in. */
+export const LeaderCardSkeleton = () => (
+  <div
+    aria-hidden
+    className="flex h-full animate-pulse flex-col gap-x-6 rounded-lg bg-white/60 p-3 ring-1 ring-brand-navy/10 backdrop-blur-xs sm:flex-row dark:bg-white/8 dark:ring-white/10"
+  >
+    <div className="shrink-0 sm:w-52 lg:w-60">
       <div className="aspect-4/5 rounded-md bg-brand-navy/10 dark:bg-white/10" />
-      <div className="space-y-2.5 px-2 pt-4 pb-2">
-        <div className="h-2.5 w-28 rounded bg-brand-navy/15 dark:bg-white/15" />
-        <div className="h-4 w-3/4 rounded bg-brand-navy/15 dark:bg-white/15" />
-        <div className="h-3 w-1/2 rounded bg-brand-navy/10 dark:bg-white/10" />
+      <div className="px-2 pt-4 pb-2">
+        <div className="flex h-4 items-center">
+          <div className="h-2.5 w-28 rounded bg-brand-navy/15 dark:bg-white/15" />
+        </div>
+        <div className="mt-1.5 flex h-6 items-center">
+          <div className="h-4 w-3/4 rounded bg-brand-navy/15 dark:bg-white/15" />
+        </div>
       </div>
     </div>
-  </li>
+
+    <div className="flex min-w-0 flex-1 flex-col px-2 pt-2 pb-2 sm:px-0 sm:pt-1 sm:pr-2">
+      <div className="hidden size-8 rounded-md bg-brand-navy/10 sm:block dark:bg-white/10" />
+      {/* Out of the flow like the real text, so the lines never make the
+          card taller; the last ones fade, as if the text ran on */}
+      <div className="relative min-h-18 flex-1 overflow-hidden sm:mt-3 sm:mask-[linear-gradient(to_bottom,#000_70%,transparent)]">
+        <div className="absolute inset-x-0 top-0 space-y-3 pt-1.5">
+          {SKELETON_LINES.map((width, line) => (
+            <div
+              key={line}
+              className={cn(
+                "h-3 rounded bg-brand-navy/10 dark:bg-white/10",
+                width
+              )}
+            />
+          ))}
+        </div>
+      </div>
+      <div className="mt-3 flex h-5 items-center border-t border-brand-navy/10 pt-3 box-content dark:border-white/10">
+        <div className="h-3 w-32 rounded bg-brand-navy/15 dark:bg-white/15" />
+      </div>
+    </div>
+  </div>
 );
 
 export default LeaderCard;

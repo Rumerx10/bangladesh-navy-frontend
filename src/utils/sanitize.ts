@@ -8,18 +8,43 @@ export function sanitizer(description: string) {
   return parse(text);
 }
 
+// Tags that end a run of text become a space, so paragraphs and list items
+// don't run together; inline ones (strong, span…) just go.
+const BREAKING_TAG =
+  /<\/?(?:p|div|br|hr|li|ul|ol|h[1-6]|blockquote|pre|table|tr|td|th|figure|figcaption|section|article)\b[^>]*>/gi;
+
+const NAMED_ENTITIES: Record<string, string> = {
+  amp: "&",
+  lt: "<",
+  gt: ">",
+  quot: '"',
+  apos: "'",
+  nbsp: " ",
+};
+
+/** `&amp;`, `&#39;`, `&#x2019;`… as the characters they stand for. */
+const decodeEntities = (text: string) =>
+  text.replace(/&(#x[\da-f]+|#\d+|[a-z]+);/gi, (entity, name: string) => {
+    if (name[0] !== "#") return NAMED_ENTITIES[name.toLowerCase()] ?? entity;
+    const code = /^#x/i.test(name)
+      ? parseInt(name.slice(2), 16)
+      : parseInt(name.slice(1), 10);
+    return code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : entity;
+  });
+
 // Rich text from the TipTap editor carries per-run inline styles (color,
 // font-size). Good for the editor, but a card excerpt should always look
 // like the surrounding UI — so tags are stripped and only the text survives.
+// The same on the server and in the browser, so it hydrates as is. The
+// result is text: render it as text, never as HTML.
 export function htmlToPlainText(html?: string): string {
   if (!html) return "";
-  if (typeof window === "undefined") {
-    return html
-      .replace(/<[^>]*>/g, " ")
-      .replace(/\s+/g, " ")
-      .trim();
-  }
-  return DOMPurify.sanitize(html, { ALLOWED_TAGS: [] })
+  return decodeEntities(
+    html
+      .replace(/<(script|style)\b[\s\S]*?<\/\1\s*>/gi, " ")
+      .replace(BREAKING_TAG, " ")
+      .replace(/<[^>]*>/g, "")
+  )
     .replace(/\s+/g, " ")
     .trim();
 }

@@ -133,6 +133,10 @@ const OrderManagement = () => {
       onPageChange={setCurrentPage}
       setItemsPerPage={setItemsPerPage}
       title="Orders"
+      // Phone and walk-in orders, placed for the customer
+      IsCreate
+      createTitle="New order"
+      routeURL="/admin/orders/new"
       searchValue={search}
       onSearchChange={handleSearchChange}
       searchPlaceholder="Order number, customer, email or phone"

@@ -35,11 +35,19 @@ const GetOrderColumns = (): ColumnDef<IOrder>[] => [
     accessorKey: "shippingAddress",
     cell: (_value, row) => (
       <div className="max-w-52">
-        <p className="truncate text-sm text-secondary-dark">
-          {row.shippingAddress.fullName}
+        <p className="flex items-center gap-1.5 text-sm text-secondary-dark">
+          <span className="truncate">
+            {row.shippingAddress?.fullName ?? "—"}
+          </span>
+          {/* No account: a guest checkout, or staff ordering for someone */}
+          {!row.userId && (
+            <span className="shrink-0 rounded bg-light-dark px-1.5 py-0.5 text-[10px] font-medium text-secondary-foreground">
+              Guest
+            </span>
+          )}
         </p>
         <p className="truncate text-xs text-muted-foreground">
-          {row.shippingAddress.phone}
+          {row.shippingAddress?.phone ?? row.phone}
         </p>
       </div>
     ),

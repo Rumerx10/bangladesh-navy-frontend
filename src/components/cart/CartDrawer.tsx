@@ -201,8 +201,8 @@ const CartDrawer = () => {
             </Link>
             {isGuest && (
               <p className="text-center text-xs text-muted-foreground">
-                You&apos;ll log in before placing the order. Your cart stays in
-                this browser.
+                Check out as a guest, or log in to keep your orders in one
+                place. Your cart stays in this browser.
               </p>
             )}
           </div>

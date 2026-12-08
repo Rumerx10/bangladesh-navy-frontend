@@ -3,18 +3,24 @@
 import AddressFields from "@/src/components/account/Address/Form/AddressFields";
 import { IAddress } from "@/src/components/account/Address/types";
 import { ICartItem } from "@/src/components/cart/types/cart";
+import { AccountStatus } from "@/src/components/layout/rootLayout/Header/useAccountStatus";
 import { formatMoney } from "@/src/components/order/orderDisplay";
 import { OrderItemThumb } from "@/src/components/order/OrderParts";
 import ErrorMessage from "@/src/components/shared/Errors/ErrorMessage";
+import ControlledPhoneField from "@/src/components/shared/FromController/ControlledPhoneField";
 import ControlledTextareaField from "@/src/components/shared/FromController/ControlledTextareaField";
+import InputLabel from "@/src/components/shared/InputLabel";
 import { ErrorType } from "@/src/components/shared/types/common";
 import { cn } from "@/src/lib/utils";
 import {
   Loader2,
+  LogIn,
   MapPin,
   MessageSquare,
   Plus,
   ShoppingBag,
+  Smartphone,
+  UserRound,
 } from "lucide-react";
 import Link from "next/link";
 import { useFormContext } from "react-hook-form";
@@ -62,18 +68,24 @@ const RadioDot = ({ selected }: { selected: boolean }) => (
 
 interface CheckoutFormProps {
   items: ICartItem[];
+  /** "visitor" checks out as a guest; "loading" is a stored session whose
+   *  profile hasn't arrived yet. */
+  accountStatus: AccountStatus;
   addresses: IAddress[];
   isAddressesLoading: boolean;
   onSubmit: (data: CheckoutSchemaForm) => void;
+  onLogIn: () => void;
   isPending?: boolean;
   error?: ErrorType;
 }
 
 const CheckoutForm = ({
   items,
+  accountStatus,
   addresses,
   isAddressesLoading,
   onSubmit,
+  onLogIn,
   isPending = false,
   error,
 }: CheckoutFormProps) => {
@@ -84,6 +96,8 @@ const CheckoutForm = ({
     formState: { errors },
   } = useFormContext<CheckoutSchemaForm>();
 
+  const isGuest = accountStatus === "visitor";
+  const isSignedIn = accountStatus === "signed-in";
   const addressMode = watch("addressMode");
   const addressId = watch("addressId");
   const subtotal = items.reduce(
@@ -107,8 +121,44 @@ const CheckoutForm = ({
           Checkout
         </h1>
 
+        {isGuest && (
+          <div className="mb-6 flex flex-col gap-3 rounded-xl border border-primary/20 bg-primary/5 p-4 sm:flex-row sm:items-center sm:justify-between">
+            <p className="flex items-start gap-3 text-sm text-secondary-foreground">
+              <UserRound size={18} className="mt-0.5 shrink-0 text-primary" />
+              <span>
+                <span className="font-semibold text-foreground">
+                  Checking out as a guest.
+                </span>{" "}
+                Log in to use your saved addresses and keep this order in My
+                Orders.
+              </span>
+            </p>
+            <button
+              type="button"
+              onClick={onLogIn}
+              className="inline-flex h-9 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-primary/30 bg-card px-4 text-sm font-semibold text-primary transition-colors hover:bg-primary/10"
+            >
+              <LogIn size={15} />
+              Log in
+            </button>
+          </div>
+        )}
+
         <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[1fr_400px] lg:gap-8">
           <div className="flex flex-col gap-6">
+            <Panel title="Contact" icon={Smartphone}>
+              <InputLabel label="Mobile number" required />
+              <ControlledPhoneField
+                name="phone"
+                className="bg-background"
+                placeholder="e.g. 01712345678"
+              />
+              <p className="mt-2 text-xs text-muted-foreground">
+                We&apos;ll call this number about delivery. You can also track
+                the order with it.
+              </p>
+            </Panel>
+
             <Panel title="Delivery address" icon={MapPin}>
               {isAddressesLoading ? (
                 <div className="grid gap-3 sm:grid-cols-2">
@@ -195,17 +245,23 @@ const CheckoutForm = ({
 
                   {addressMode === "new" && (
                     <div className={cn(addresses.length > 0 && "mt-5")}>
-                      <AddressFields fieldClassName="bg-background" />
-                      <p className="mt-3 text-xs text-muted-foreground">
-                        This address is saved to your{" "}
-                        <Link
-                          href="/account/addresses"
-                          className="text-primary hover:underline"
-                        >
-                          address book
-                        </Link>{" "}
-                        for next time.
-                      </p>
+                      {/* The delivery phone is the mobile number above */}
+                      <AddressFields
+                        fieldClassName="bg-background"
+                        omit={isSignedIn ? ["phone"] : ["phone", "label"]}
+                      />
+                      {isSignedIn && (
+                        <p className="mt-3 text-xs text-muted-foreground">
+                          This address is saved to your{" "}
+                          <Link
+                            href="/account/addresses"
+                            className="text-primary hover:underline"
+                          >
+                            address book
+                          </Link>{" "}
+                          for next time.
+                        </p>
+                      )}
                     </div>
                   )}
                 </>
@@ -282,8 +338,10 @@ const CheckoutForm = ({
 
               <p className="mt-3 text-center text-[11px] leading-relaxed text-muted-foreground">
                 Final prices are taken from the catalogue when the order is
-                placed. Orders start as pending and unpaid; you can follow each
-                step from My Orders.
+                placed. Orders start as pending and unpaid;{" "}
+                {isSignedIn
+                  ? "you can follow each step from My Orders."
+                  : "you can follow each step with your order number or mobile number."}
               </p>
             </Panel>
           </div>

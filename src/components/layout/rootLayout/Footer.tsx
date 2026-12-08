@@ -22,6 +22,7 @@ const productLinks = [
     href: "/important-notice/notices",
   },
   { label: "Publications", href: "/important-notice/publications" },
+  { label: "Track an Order", href: "/track-order" },
 ];
 
 const aboutLinks = [

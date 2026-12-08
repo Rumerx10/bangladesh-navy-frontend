@@ -49,7 +49,9 @@ const QueryForm = () => {
   };
 
   return (
-    <div className="rounded-3xl border border-border bg-light p-6 lg:p-10">
+    // Frosted glass over the site backdrop, like the admin dashboard cards;
+    // the fields stay solid so what's typed reads clearly
+    <div className="rounded-3xl border border-light-silver bg-transparent backdrop-blur-xs p-6 lg:p-10">
       <div className="mb-10">
         <h2 className="text-2xl lg:text-3xl font-bold text-pBlue mb-4">
           Query or Suggestion

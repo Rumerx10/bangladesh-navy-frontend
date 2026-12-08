@@ -1,12 +1,5 @@
 "use client";
 
-import { sanitizeRichText } from "@/src/utils/sanitize";
-import * as DialogPrimitive from "@radix-ui/react-dialog";
-import { Quote, X } from "lucide-react";
-import Image from "next/image";
-import { memo, useEffect, useLayoutEffect, useRef } from "react";
-import { SampleTag } from "./LeaderCard";
-import { ILeaderMessage } from "./leaders";
 import {
   boxOf,
   FlightStart,
@@ -14,8 +7,17 @@ import {
   loaded,
   onScreen,
   placeOnto,
-  radiusOf,
-} from "./portraitFlight";
+  radiiCss,
+  radiiOf,
+  startFrom,
+} from "@/src/utils/flyTransition";
+import { sanitizeRichText } from "@/src/utils/sanitize";
+import * as DialogPrimitive from "@radix-ui/react-dialog";
+import { Quote, X } from "lucide-react";
+import Image from "next/image";
+import { memo, useEffect, useLayoutEffect, useRef } from "react";
+import { SampleTag } from "./LeaderCard";
+import { ILeaderMessage } from "./leaders";
 
 // The portrait flies out of its card into the view, and back on close.
 // Motion that answers a click plays even when the system asks for reduced
@@ -87,7 +89,7 @@ const Message = memo(function Message({ leader }: { leader: ILeaderMessage }) {
         </div>
         <div
           data-reveal="right"
-          className="mt-4 text-base leading-relaxed text-secondary-foreground lg:text-lg dark:text-white/80 [&_a]:text-sky-700 [&_a]:underline dark:[&_a]:text-sky-300 [&_li]:mb-2 [&_ol]:list-decimal [&_ol]:pl-5 [&_p]:mb-5 [&_p:last-child]:mb-0 [&_strong]:text-brand-navy dark:[&_strong]:text-white [&_ul]:list-disc [&_ul]:pl-5"
+          className="mt-4 text-base leading-relaxed text-justify text-secondary-foreground lg:text-lg dark:text-white/80 [&_a]:text-sky-700 [&_a]:underline dark:[&_a]:text-sky-300 [&_li]:mb-2 [&_ol]:list-decimal [&_ol]:pl-5 [&_p]:mb-5 [&_p:last-child]:mb-0 [&_strong]:text-brand-navy dark:[&_strong]:text-white [&_ul]:list-disc [&_ul]:pl-5"
           dangerouslySetInnerHTML={{
             __html: sanitizeRichText(leader.messageHtml),
           }}
@@ -231,8 +233,11 @@ function Stage({ view, closing, onClosed, onDismiss }: StageProps) {
 
     const from = view.from;
     const to = boxOf(target);
-    const radius = radiusOf(target);
-    const { frame: copy, img } = flyingCopy(from.src, to, radius);
+    const radii = radiiOf(target);
+    const { frame: copy, img } = flyingCopy(from.src, to, {
+      radii,
+      position: from.position,
+    });
     const flying = copies.current;
     flying.add(copy);
     panel.setAttribute("data-flying", "");
@@ -241,9 +246,9 @@ function Stage({ view, closing, onClosed, onDismiss }: StageProps) {
       [
         {
           transform: placeOnto(to, from.box),
-          borderRadius: `${from.radius / scale}px`,
+          borderRadius: radiiCss(from.radii, scale),
         },
-        { transform: "none", borderRadius: `${radius}px` },
+        { transform: "none", borderRadius: radiiCss(radii) },
       ],
       { duration: OPEN_MS, easing: EASE }
     );
@@ -307,10 +312,11 @@ function Stage({ view, closing, onClosed, onDismiss }: StageProps) {
     panel.style.pointerEvents = "none";
 
     const from = scroller.querySelector<HTMLElement>("[data-portrait-frame]");
+    const start = from && onScreen(from) ? startFrom(from) : undefined;
     const card = [...cardFrames(view.leader.id)].find(
       (frame) => !panel.contains(frame) && onScreen(frame)
     );
-    const fly = closing.fly && from && card && onScreen(from);
+    const fly = closing.fly && from && start && card;
 
     scroller.querySelectorAll<HTMLElement>("[data-reveal]").forEach((el) => {
       const toLeft = el.dataset.reveal === "left";
@@ -341,23 +347,23 @@ function Stage({ view, closing, onClosed, onDismiss }: StageProps) {
       return;
     }
 
-    const start = boxOf(from);
     const end = boxOf(card);
-    const startRadius = radiusOf(from);
-    const src = from.querySelector("img")?.currentSrc || view.leader.photo;
-    const { frame: copy } = flyingCopy(src, start, startRadius);
+    const { frame: copy } = flyingCopy(start.src, start.box, {
+      radii: start.radii,
+      position: start.position,
+    });
     copies.current.add(copy);
     from.style.opacity = "0";
     card.style.opacity = "0";
     hidden.current.add(card);
-    const scale = end.width / start.width;
+    const scale = end.width / start.box.width;
     copy
       .animate(
         [
-          { transform: "none", borderRadius: `${startRadius}px` },
+          { transform: "none", borderRadius: radiiCss(start.radii) },
           {
-            transform: placeOnto(start, end),
-            borderRadius: `${radiusOf(card) / scale}px`,
+            transform: placeOnto(start.box, end),
+            borderRadius: radiiCss(radiiOf(card), scale),
           },
         ],
         { duration: CLOSE_MS, easing: EASE_BACK, fill: "forwards" }
@@ -416,8 +422,7 @@ const LeaderMessageOverlay = ({
         // Focus moves in once the motion has started (Stage): focusing now
         // would make the browser lay the page out before the first frame.
         onOpenAutoFocus={(event) => event.preventDefault()}
-        // Solid at the top, so the site header doesn't show through the glass
-        className="fixed inset-0 z-60 overflow-hidden bg-linear-to-b from-white from-15% via-white/80 via-30% to-white/70 text-brand-navy outline-none backdrop-blur-sm dark:from-brand-navy dark:via-brand-navy/80 dark:to-brand-navy/70 dark:text-white [&[data-flying]_[data-portrait-frame]]:opacity-0"
+        className="fixed inset-0 z-60 overflow-hidden bg-white/75 text-brand-navy outline-none backdrop-blur-sm dark:bg-brand-navy/75 dark:text-white [&[data-flying]_[data-portrait-frame]]:opacity-0"
       >
         <DialogPrimitive.Title className="sr-only">
           Message from the {view.leader.role}

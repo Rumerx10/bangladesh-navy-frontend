@@ -32,8 +32,8 @@ const DirectApproach = () => {
 
       <div className="grid grid-cols-1 gap-6 sm:grid-cols-3">
         {/* Phone */}
-        <div className="rounded-2xl border border-border bg-light p-6 h-full">
-          <div className="w-10 h-10 rounded-full bg-blue-50 flex items-center justify-center shrink-0 mb-4">
+        <div className="rounded-2xl border border-light-silver bg-transparent backdrop-blur-xs p-6 h-full">
+          <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center shrink-0 mb-4">
             <Phone className="w-5 h-5 text-liteBlue" />
           </div>
           <p className="text-[10px] uppercase tracking-wider text-muted-foreground font-bold mb-2">
@@ -61,8 +61,8 @@ const DirectApproach = () => {
         </div>
 
         {/* Email */}
-        <div className="rounded-2xl border border-border bg-light p-6 h-full">
-          <div className="w-10 h-10 rounded-full bg-blue-50 flex items-center justify-center shrink-0 mb-4">
+        <div className="rounded-2xl border border-light-silver bg-transparent backdrop-blur-xs p-6 h-full">
+          <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center shrink-0 mb-4">
             <Mail className="w-5 h-5 text-liteBlue" />
           </div>
           <p className="text-[10px] uppercase tracking-wider text-muted-foreground font-bold mb-2">
@@ -90,8 +90,8 @@ const DirectApproach = () => {
         </div>
 
         {/* Office Address */}
-        <div className="rounded-2xl border border-border bg-light p-6 h-full">
-          <div className="w-10 h-10 rounded-full bg-blue-50 flex items-center justify-center shrink-0 mb-4">
+        <div className="rounded-2xl border border-light-silver bg-transparent backdrop-blur-xs p-6 h-full">
+          <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center shrink-0 mb-4">
             <MdLocationPin className="w-5 h-5 text-liteBlue" />
           </div>
           <p className="text-[10px] uppercase tracking-wider text-muted-foreground font-bold mb-2">
@@ -107,18 +107,18 @@ const DirectApproach = () => {
         </div>
       </div>
 
-      {/* Map */}
-      <div className="mt-8 rounded-2xl overflow-hidden shadow-inner border border-border">
+      {/* Map: BNS Issa Khan, Chattogram */}
+      <div className="mt-8 border border-border">
         <iframe
-          src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3691.674384666324!2d91.792451!3d22.253046!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x30acdf29143922d5%3A0x6758416d29994c6e!2sBangladesh%20Navy%20Hydrographic%20and%20Oceanographic%20Centre!5e0!3m2!1sen!2sbd!4v1714987044282!5m2!1sen!2sbd"
+          src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d17517.280019946455!2d91.77548593221356!3d22.281907961536067!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x30acdefdb5c91905%3A0x5e47aeb896fb1585!2sBNS%20ISSA%20KHAN!5e1!3m2!1sen!2sbd!4v1796712351615!5m2!1sen!2sbd"
           width="100%"
-          height="420"
+          height="450"
           style={{ border: 0 }}
           allowFullScreen
           loading="lazy"
-          referrerPolicy="no-referrer-when-downgrade"
-          title="BNHOC Location"
-          className="w-full"
+          referrerPolicy="strict-origin-when-cross-origin"
+          title="Map of BNS Issa Khan, Chattogram"
+          className="block w-full"
         ></iframe>
       </div>
     </div>

@@ -1,22 +1,22 @@
 "use client";
 
-import ControlledInputField from "@/src/components/shared/FromController/ControlledInputField";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useAuth } from "@/src/hooks/useAuth";
+import ModalSignupForm from "./ModalSignupForm";
 import {
   closeLoginModal,
   setUserInformation,
 } from "@/src/lib/redux/features/auth/authSlice";
-import { useAppDispatch, useAppSelector } from "@/src/lib/redux/hooks";
-import { isAdminRole } from "@/src/utils/UserRoleEnum";
 import { yupResolver } from "@hookform/resolvers/yup";
-import { Eye, EyeOff, Lock, ShieldCheck, X } from "lucide-react";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { isAdminRole } from "@/src/utils/UserRoleEnum";
 import { useCallback, useEffect, useState } from "react";
-import { FormProvider, SubmitHandler, useForm } from "react-hook-form";
 import ErrorMessage from "../../shared/Errors/ErrorMessage";
 import { LoginFormType, loginSchema } from "../Login/Schema";
-import ModalSignupForm from "./ModalSignupForm";
+import { Eye, EyeOff, Lock, ShieldCheck, X } from "lucide-react";
+import { useAppDispatch, useAppSelector } from "@/src/lib/redux/hooks";
+import { FormProvider, SubmitHandler, useForm } from "react-hook-form";
+import ControlledInputField from "@/src/components/shared/FromController/ControlledInputField";
 
 const LoginModal = () => {
   const dispatch = useAppDispatch();

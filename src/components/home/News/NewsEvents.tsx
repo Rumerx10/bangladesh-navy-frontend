@@ -2,7 +2,13 @@
 
 import Link from "next/link";
 import NewsCard from "./NewsCard";
-import { motion } from "framer-motion";
+import { motion, type Variants } from "framer-motion";
+import { A11y, Pagination } from "swiper/modules";
+import { Swiper, SwiperSlide } from "swiper/react";
+import "swiper/css";
+import "swiper/css/a11y";
+import "swiper/css/pagination";
+import { cn } from "@/src/lib/utils";
 import { INewsItem } from "../../types";
 import { useGet } from "@/src/hooks/useGet";
 import SectionTitle from "../../SectionTitle";
@@ -10,13 +16,27 @@ import { ArrowRight, Newspaper } from "lucide-react";
 import NavyWatermark from "@/src/components/shared/NavyWatermark";
 import Container from "@/src/components/shared/Container";
 
+/** How many of the latest stories the carousel holds; the rest are on the
+ *  news page. */
+const LATEST_COUNT = 9;
+
+// The cards rise in one after another when the carousel scrolls into view.
+const CAROUSEL_REVEAL: Variants = {
+  hidden: {},
+  shown: { transition: { staggerChildren: 0.1 } },
+};
+const CARD_REVEAL: Variants = {
+  hidden: { opacity: 0, y: 20 },
+  shown: { opacity: 1, y: 0, transition: { duration: 0.4 } },
+};
+
 const NewsEvents = () => {
   const { data, isLoading } = useGet<INewsItem[]>("/news-events/list", [
     "news-events-list",
   ]);
 
   const allNews = Array.isArray(data?.data) ? data.data : [];
-  const latestNews = allNews.slice(0, 3);
+  const latestNews = allNews.slice(0, LATEST_COUNT);
 
   return (
     <>
@@ -45,13 +65,18 @@ const NewsEvents = () => {
             />
           </div>
 
-          {/* News Cards Grid */}
+          {/* News Cards Carousel */}
           {isLoading ? (
-            <div className="flex flex-wrap justify-center gap-6">
+            // As many placeholders as the carousel shows at this width
+            <div className="grid gap-7.5 md:grid-cols-2 lg:grid-cols-3">
               {[...Array(3)].map((_, i) => (
                 <div
                   key={i}
-                  className="w-full md:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)] rounded-2xl bg-card border border-border overflow-hidden"
+                  className={cn(
+                    "rounded-md bg-card border border-border overflow-hidden",
+                    i === 1 && "hidden md:block",
+                    i === 2 && "hidden lg:block"
+                  )}
                 >
                   <div className="aspect-video bg-light-silver animate-pulse" />
                   <div className="p-5 lg:p-6 space-y-3">
@@ -70,26 +95,45 @@ const NewsEvents = () => {
               </p>
             </div>
           ) : (
-            <div className="flex flex-wrap justify-center gap-6">
-              {latestNews.map((item, i) => (
-                <motion.div
-                  key={item.id}
-                  className="w-full md:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)]"
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ duration: 0.4, delay: i * 0.1 }}
-                >
-                  <NewsCard item={item} />
-                </motion.div>
-              ))}
-            </div>
+            <motion.div
+              variants={CAROUSEL_REVEAL}
+              initial="hidden"
+              whileInView="shown"
+              viewport={{ once: true }}
+            >
+              {/* `!` because Swiper's unlayered stylesheet outranks plain
+                  utilities. Clip rather than hide, so focusing a card off
+                  screen can't scroll the carousel out of step with Swiper.
+                  The 16px overhang keeps a hovered card's shadow from being
+                  cut off, the bottom padding holds the bullets, and h-auto
+                  gives every slide the tallest card's height. */}
+              <Swiper
+                slidesPerView={1}
+                spaceBetween={30}
+                breakpoints={{
+                  768: { slidesPerView: 2 },
+                  1024: { slidesPerView: 3 },
+                }}
+                pagination={{ clickable: true }}
+                watchSlidesProgress
+                modules={[A11y, Pagination]}
+                className="-mx-4! overflow-clip! px-4! pb-12! [--swiper-pagination-bullet-inactive-color:var(--brand-ink)] [--swiper-pagination-bullet-inactive-opacity:0.25] [--swiper-pagination-color:var(--brand-ink-accent)]"
+              >
+                {latestNews.map((item) => (
+                  <SwiperSlide key={item.id} className="h-auto!">
+                    <motion.div variants={CARD_REVEAL} className="h-full">
+                      <NewsCard item={item} />
+                    </motion.div>
+                  </SwiperSlide>
+                ))}
+              </Swiper>
+            </motion.div>
           )}
 
           {/* View All Button */}
           {latestNews.length > 0 && (
             <motion.div
-              className="text-center mt-10"
+              className="text-center mt-6"
               initial={{ opacity: 0, y: 10 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}

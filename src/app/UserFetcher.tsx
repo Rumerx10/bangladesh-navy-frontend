@@ -49,7 +49,7 @@ export const UserFetcher = () => {
     }
   }, [accessToken]);
 
-  const { data, isSuccess, isError, isFetching } = useGet<IUserInformation>(
+  const { data, isSuccess, isError, isLoading } = useGet<IUserInformation>(
     `/user/${decodedUserId}`,
     ["user", decodedUserId || ""],
     undefined,
@@ -59,9 +59,12 @@ export const UserFetcher = () => {
     }
   );
 
+  // Loading only while a user's details are first fetched. The background
+  // refresh on returning to the tab once they're stale keeps the ones already
+  // shown, rather than flashing the headers back to a skeleton.
   useEffect(() => {
-    dispatch(setLoading(Boolean(decodedUserId) && isFetching));
-  }, [decodedUserId, isFetching, dispatch]);
+    dispatch(setLoading(Boolean(decodedUserId) && isLoading));
+  }, [decodedUserId, isLoading, dispatch]);
 
   // If user data is available, set it in the store
   useEffect(() => {

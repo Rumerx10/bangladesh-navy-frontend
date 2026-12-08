@@ -24,7 +24,7 @@ const ProductInfo = ({
   const { openDrawer } = useCartDrawer();
   const role = useAppSelector((state) => state.permission.role);
   // The cart lives in this browser until checkout, so visitors can fill it
-  // and log in when they check out. Admin accounts don't place orders.
+  // and check out as guests. Admins place orders from the admin panel.
   const isAdmin = role === "ADMIN" || role === "SUPER_ADMIN";
   const isGuest = role === "GUEST";
   const [quantity, setQuantity] = useState(1);
@@ -112,13 +112,13 @@ const ProductInfo = ({
         </button>
         {isAdmin && (
           <p className="w-full text-xs text-muted-foreground">
-            You&apos;re signed in as an admin. Use a customer account to place
-            orders.
+            You&apos;re signed in as an admin. Place orders for customers from
+            Orders in the admin panel.
           </p>
         )}
         {isGuest && (
           <p className="w-full text-xs text-muted-foreground">
-            You can add charts now and log in when you check out.
+            No account needed: you can check out as a guest.
           </p>
         )}
       </div>

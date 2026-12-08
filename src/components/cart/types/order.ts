@@ -29,7 +29,8 @@ export interface IOrderShippingAddress {
   /** The saved address it was copied from; null if that was deleted. */
   userAddressId: string | null;
   fullName: string;
-  email: string;
+  /** The account's email when ordering; null for a guest order. */
+  email: string | null;
   phone: string;
   address: string;
   city: string;
@@ -66,12 +67,18 @@ export interface IOrderPayment {
 export interface IOrder {
   id: string;
   orderNumber: string;
-  userId: string;
+  /** The customer's account; null for a guest order, or one staff placed
+   *  for a customer without an account. */
+  userId: string | null;
+  /** The mobile number the order was placed with; it also tracks the order
+   *  without signing in. */
+  phone: string;
   status: OrderStatus;
   paymentStatus: PaymentStatus;
   totalAmount: number;
   currency: string;
-  shippingAddress: IOrderShippingAddress;
+  /** Null when the order was placed without an address. */
+  shippingAddress: IOrderShippingAddress | null;
   note: string | null;
   paidAt: string | null;
   cancelledAt: string | null;
@@ -117,22 +124,42 @@ export interface IOrderTracking {
   updatedAt: string;
 }
 
-/** Body of POST /order — send `addressId` or `address`, never both. A type
- *  alias rather than an interface so it fits the mutation hooks'
+/** One product on a new order. The API prices it from the catalogue. */
+export type IOrderLinePayload = { productId: string; quantity: number };
+
+/** A delivery address typed in for an order. */
+export type IOrderAddressPayload = {
+  label?: string;
+  fullName: string;
+  phone: string;
+  address: string;
+  city: string;
+  postcode?: string;
+  country?: string;
+};
+
+/** Body of POST /order. `phone` (a Bangladesh mobile) and `items` always; a
+ *  guest must also send `address`, while a signed-in customer may send
+ *  `addressId` (a saved address) or `address` — never both. Type aliases
+ *  rather than interfaces, so they fit the mutation hooks'
  *  `Record<string, unknown>` body. */
 export type ICreateOrderPayload = {
-  items: { productId: string; quantity: number }[];
+  phone: string;
+  items: IOrderLinePayload[];
   addressId?: string;
-  address?: {
-    label?: string;
-    fullName: string;
-    phone: string;
-    address: string;
-    city: string;
-    postcode?: string;
-    country?: string;
-  };
+  address?: IOrderAddressPayload;
   note?: string;
+};
+
+/** Body of POST /order/admin: an order staff place for a customer who phoned
+ *  or walked in. The address is kept on the order only; `userId` links a
+ *  registered customer, so the order shows in their My Orders. */
+export type IAdminCreateOrderPayload = {
+  phone: string;
+  items: IOrderLinePayload[];
+  address: IOrderAddressPayload;
+  note?: string;
+  userId?: string;
 };
 
 /** Query-key roots, so a placed or cancelled order refreshes every list. */
@@ -141,4 +168,6 @@ export const ORDER_QUERY_KEYS = {
   detail: (id: string) => ["order", id],
   tracking: (id: string) => ["order-tracking", id],
   admin: ["admin-orders"],
+  /** The public lookup by order number and/or mobile, for guests. */
+  track: ["order-track"],
 };

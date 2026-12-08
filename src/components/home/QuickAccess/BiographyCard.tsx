@@ -48,7 +48,7 @@ const BiographyCard = ({ data }: BiographyCardProps) => {
           </p>
 
           <Link
-            href="/about/chief-hydrographer-message"
+            href="/about/leadership-message?leader=chief-hydrographer"
             className="mt-4 cursor-pointer flex items-center gap-2.5 pl-6 pr-1.5 py-1.5 bg-brand-navy hover:bg-brand-navy text-white text-sm font-semibold rounded-full transition-colors duration-200"
           >
             View Profile

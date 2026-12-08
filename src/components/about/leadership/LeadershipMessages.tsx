@@ -4,32 +4,119 @@ import {
   useCallback,
   useEffect,
   useLayoutEffect,
+  useMemo,
   useRef,
   useState,
 } from "react";
+import { EffectCoverflow, Pagination } from "swiper/modules";
+import { Swiper, SwiperSlide } from "swiper/react";
+import type { Swiper as SwiperType } from "swiper/types";
+import "swiper/css";
+import "swiper/css/effect-coverflow";
+import "swiper/css/pagination";
 import { cn } from "@/src/lib/utils";
-import LeaderCard, { CardSeat, LeaderCardSkeleton } from "./LeaderCard";
+import LeaderCard, { LeaderCardSkeleton } from "./LeaderCard";
 import LeaderMessageOverlay, {
   Closing,
   LeaderView,
 } from "./LeaderMessageOverlay";
 import { ILeaderMessage, useLeaders } from "./leaders";
-import { onScreen, startFrom } from "./portraitFlight";
+import { onScreen, startFrom } from "@/src/utils/flyTransition";
 
 // Our mark in history.state. The entry keeps the router's own fields (__NA),
 // so Next.js leaves the page underneath as it is on Back and Forward.
 const HISTORY_KEY = "__leaderMessage";
 const SITE_NAME = "Bangladesh Navy Hydrographic & Oceanographic Center";
 
-/** Seats in order of rank: the head in the middle, the next on his left,
- *  the third on his right. */
-const SEATS: CardSeat[] = ["center", "left", "right"];
-
-/** Each heading line rises in turn. */
-const RISE =
-  "animate-in fade-in-0 slide-in-from-bottom-3 duration-700 ease-out [--tw-animation-fill-mode:both]";
-
 type OverlayState = { view: LeaderView | null; closing: Closing | null };
+
+/** Narrow on a phone; wide from sm, where the message runs beside the
+ *  photo. Every card as tall as the tallest. Swiper's own styles beat
+ *  plain utilities, hence the `!`. */
+const SLIDE_CLASS = "h-auto! w-72! sm:w-136! lg:w-160!";
+
+/** How the coverflow turns the side cards; the loading carousel copies it. */
+const COVERFLOW = {
+  rotate: 50,
+  stretch: "-5%",
+  depth: 250,
+  modifier: 1,
+  slideShadows: true,
+} as const;
+
+/** The loading carousel's cards: left, middle, right. */
+const SKELETON_SIDES = [-1, 0, 1];
+
+/** Swiper's coverflow transform for a card one place to the side (-1 on
+ *  the left, 1 on the right). */
+const sideTransform = (side: number) => {
+  // The coverflow's offset from the centre, positive on the left
+  const offset = -side;
+  return `translate3d(${parseFloat(COVERFLOW.stretch) * offset}%, 0, ${-COVERFLOW.depth}px) rotateY(${COVERFLOW.rotate * offset}deg)`;
+};
+
+/**
+ * The carousel while the biographies load, drawn without Swiper: three
+ * skeleton cards where the coverflow puts them, the middle one in front
+ * where position 1 will stand, with Swiper's slide shadows and dots. Swiper
+ * lays itself out only once the page's scripts have run, so before them a
+ * loading Swiper showed its cards in a flat row; this one is right from the
+ * first paint.
+ */
+const CarouselSkeleton = () => (
+  <div
+    aria-hidden
+    // 1200px, Swiper's perspective for 3D effects
+    className="relative flex justify-center pt-4 pb-14 perspective-distant"
+  >
+    {SKELETON_SIDES.map((side) => (
+      <div
+        key={side}
+        style={side === 0 ? undefined : { transform: sideTransform(side) }}
+        // In 3D, so the turned cards' glass still blurs the page behind
+        className={cn("relative shrink-0 transform-3d", SLIDE_CLASS)}
+      >
+        <LeaderCardSkeleton />
+        {side !== 0 && (
+          // Darker towards the outer edge
+          <span
+            className={cn(
+              "absolute inset-0 rounded-lg",
+              side < 0
+                ? "bg-[linear-gradient(to_left,rgb(0_0_0/0.5),rgb(0_0_0/0))]"
+                : "bg-[linear-gradient(to_right,rgb(0_0_0/0.5),rgb(0_0_0/0))]"
+            )}
+          />
+        )}
+      </div>
+    ))}
+    <div className="absolute inset-x-0 bottom-2 flex justify-center gap-2">
+      {SKELETON_SIDES.map((side) => (
+        <span
+          key={side}
+          className={cn(
+            "size-2 rounded-full",
+            side === 0
+              ? "bg-sky-500"
+              : "scale-66 bg-[rgb(0_24_54/0.25)] dark:bg-white/25"
+          )}
+        />
+      ))}
+    </div>
+  </div>
+);
+
+/** Turns the carousel to a leader's card at once, if it isn't already in
+ *  the centre. */
+const bringForward = (swiper: SwiperType | null, id: string) => {
+  if (!swiper || swiper.destroyed) return;
+  const position = swiper.slides.findIndex((slide) =>
+    slide.querySelector(`[data-leader-photo="${CSS.escape(id)}"]`)
+  );
+  if (position >= 0 && position !== swiper.activeIndex) {
+    swiper.slideTo(position, 0);
+  }
+};
 
 /**
  * The leadership's messages as cards. Clicking one opens the full message
@@ -56,12 +143,24 @@ const LeadershipMessages = () => {
   // Set while our own history.back() is on its way, so its popstate isn't
   // read as the visitor pressing Back.
   const goingBack = useRef(false);
+  const swiperRef = useRef<SwiperType | null>(null);
+
+  // The leaders come in position order; on the carousel position 1 stands in
+  // the middle, 2 on its left and 3 on its right, the rest after.
+  const slides = useMemo(() => {
+    const [head, second, ...rest] = leaders;
+    return [second, head, ...rest].filter((leader) => leader !== undefined);
+  }, [leaders]);
+  const headSlide = Math.max(0, slides.indexOf(leaders[0]));
 
   const show = useCallback(
     (leader: ILeaderMessage, frame: HTMLElement | null) => {
       if (!overlayRef.current.view) pageTitle.current = document.title;
       ownTitle.current = `Message from the ${leader.role} | ${SITE_NAME}`;
       document.title = ownTitle.current;
+      // The carousel turns to this leader under the view, so the photo flies
+      // back to a card facing the screen (measured after the turn).
+      bringForward(swiperRef.current, leader.id);
       seq.current += 1;
       setOverlay({
         view: {
@@ -173,9 +272,9 @@ const LeadershipMessages = () => {
     return () => cancelAnimationFrame(frame);
   }, [leaders, isLoading, show]);
 
-  // While a message is open the page's heading and cards step back, so only
-  // the chart backdrop (and its compass) shows through the glass. They come
-  // back as it closes, ready for the photo to land.
+  // While a message is open the cards step back, so they don't show through
+  // the glass behind it. They come back as it closes, ready for the photo to
+  // land.
   const covered = overlay.view !== null && overlay.closing === null;
 
   return (
@@ -186,45 +285,42 @@ const LeadershipMessages = () => {
           covered && "pointer-events-none opacity-0"
         )}
       >
-        <div className="text-center">
-          <h1
-            className={cn(
-              "mt-3 text-3xl font-bold tracking-tight sm:text-4xl lg:text-5xl",
-              RISE,
-              "delay-100"
-            )}
+        {/* A coverflow starting on position 1: the centred card faces the
+            screen, the others turn away and recede, all the same size.
+            Pushed well back, so the near edges of the wide side cards come
+            no taller than the centred one, and they run on past the
+            container to the screen's edges. In 3D the track and the slides
+            are flat layers that would catch the pointer in front of
+            whatever is turned or tilted behind them, so they ignore it and
+            each card takes it back (LeaderCard); drags still reach Swiper
+            from the cards. Swiper starts only once the biographies are in,
+            as it reads initialSlide just the once. */}
+        {isLoading ? (
+          <CarouselSkeleton />
+        ) : (
+          <Swiper
+            effect="coverflow"
+            grabCursor
+            centeredSlides
+            slidesPerView="auto"
+            initialSlide={headSlide}
+            coverflowEffect={COVERFLOW}
+            pagination={{ dynamicBullets: true, clickable: true }}
+            modules={[EffectCoverflow, Pagination]}
+            onSwiper={(swiper) => {
+              swiperRef.current = swiper;
+              // Swiper renders the track itself, so it's styled here
+              swiper.wrapperEl.style.pointerEvents = "none";
+            }}
+            className="overflow-visible! pt-4! pb-14! [--swiper-pagination-bullet-inactive-color:rgb(0_24_54)] [--swiper-pagination-bullet-inactive-opacity:0.25] [--swiper-pagination-color:rgb(14_165_233)] dark:[--swiper-pagination-bullet-inactive-color:rgb(255_255_255)] [&_.swiper-slide-shadow-left]:rounded-lg [&_.swiper-slide-shadow-right]:rounded-lg"
           >
-            Leadership{" "}
-            <span className="text-sky-600 dark:text-sky-300">Message</span>
-          </h1>
-          <p
-            className={cn(
-              "mx-auto mt-3 max-w-xl text-base leading-relaxed text-secondary-foreground dark:text-white/70",
-              RISE,
-              "delay-200"
-            )}
-          >
-            Words from the leaders of the Bangladesh Navy and its hydrographic
-            service. Choose one to read the full message.
-          </p>
-        </div>
-
-        <ul className="mt-12 flex flex-wrap items-stretch justify-center gap-8 lg:mt-16 lg:grid lg:grid-cols-[repeat(3,auto)] lg:items-center lg:gap-10">
-          {leaders.map((leader, index) => (
-            <LeaderCard
-              key={leader.id}
-              leader={leader}
-              index={index}
-              position={index + 1}
-              seat={SEATS[index] ?? "right"}
-              featured={index === 0}
-              onOpen={open}
-            />
-          ))}
-          {isLoading && (
-            <LeaderCardSkeleton seat={SEATS[leaders.length] ?? "right"} />
-          )}
-        </ul>
+            {slides.map((leader, index) => (
+              <SwiperSlide key={leader.id} className={SLIDE_CLASS}>
+                <LeaderCard leader={leader} index={index} onOpen={open} />
+              </SwiperSlide>
+            ))}
+          </Swiper>
+        )}
       </div>
 
       {overlay.view && (

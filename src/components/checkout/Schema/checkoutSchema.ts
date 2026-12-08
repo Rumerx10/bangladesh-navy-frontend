@@ -4,6 +4,7 @@ import {
   addressFields,
   EMPTY_ADDRESS,
 } from "@/src/components/account/Address/Schema/addressSchema";
+import { orderPhoneField } from "@/src/components/order/orderPhone";
 
 export type AddressMode = "saved" | "new";
 
@@ -16,7 +17,11 @@ const whenNewAddress = (schema: Yup.StringSchema<string | undefined>) =>
     otherwise: (s) => s.optional(),
   });
 
+/** Checkout for guests and signed-in customers alike: the order's mobile
+ *  number, then a saved address (customers only) or a typed one. A typed
+ *  address takes its phone from the mobile number, so it isn't asked twice. */
 export const checkoutSchema = Yup.object({
+  phone: orderPhoneField,
   addressMode: Yup.mixed<AddressMode>().oneOf(["saved", "new"]).required(),
   addressId: Yup.string().when("addressMode", {
     is: "saved",
@@ -25,7 +30,6 @@ export const checkoutSchema = Yup.object({
   }),
   label: whenNewAddress(addressFields.label),
   fullName: whenNewAddress(addressFields.fullName),
-  phone: whenNewAddress(addressFields.phone),
   address: whenNewAddress(addressFields.address),
   city: whenNewAddress(addressFields.city),
   postcode: whenNewAddress(addressFields.postcode),
@@ -38,12 +42,13 @@ export const checkoutSchema = Yup.object({
 
 export type CheckoutSchemaForm = Yup.InferType<typeof checkoutSchema>;
 
+// A typed address until a signed-in customer's saved ones arrive.
 export const checkoutDefaultValues: CheckoutSchemaForm = {
-  addressMode: "saved",
+  phone: "",
+  addressMode: "new",
   addressId: "",
   label: EMPTY_ADDRESS.label,
   fullName: EMPTY_ADDRESS.fullName,
-  phone: EMPTY_ADDRESS.phone,
   address: EMPTY_ADDRESS.address,
   city: EMPTY_ADDRESS.city,
   postcode: EMPTY_ADDRESS.postcode,

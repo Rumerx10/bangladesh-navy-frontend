@@ -16,6 +16,8 @@ interface ControlledInputFieldProps {
   maxLength?: number;
   /** Upper bound for date/number inputs, e.g. today's date. */
   max?: string;
+  /** Lower bound for date/number inputs. */
+  min?: string;
   autoComplete?: string;
 
   // ✅ add this
@@ -37,6 +39,7 @@ const ControlledInputField: React.FC<ControlledInputFieldProps> = ({
   list,
   maxLength,
   max,
+  min,
   autoComplete,
   onKeyDown,
   formatOnBlur,
@@ -62,6 +65,7 @@ const ControlledInputField: React.FC<ControlledInputFieldProps> = ({
             list={list}
             maxLength={maxLength}
             max={max}
+            min={min}
             autoComplete={autoComplete}
             aria-invalid={!!error}
             showErrorMessage={!!error}
