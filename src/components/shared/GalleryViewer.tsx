@@ -514,7 +514,7 @@ function Viewer({ photos, opening, onClosed }: GalleryViewerProps) {
                   {photo.category}
                 </span>
               )}
-              <p className="mt-3 line-clamp-2 text-lg leading-snug font-bold text-balance text-pBlue sm:text-2xl">
+              <p className="mt-3 line-clamp-2 text-heading font-bold text-balance text-pBlue">
                 {photo.title}
               </p>
             </motion.div>

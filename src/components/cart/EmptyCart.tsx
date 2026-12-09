@@ -10,7 +10,7 @@ const EmptyCart = () => {
         <div className="w-20 h-20 flex items-center justify-center rounded-full bg-muted text-muted-foreground">
           <ShoppingCart size={32} />
         </div>
-        <h1 className="text-xl font-bold text-foreground">
+        <h1 className="text-heading font-bold text-foreground">
           Your cart is empty
         </h1>
         <p className="text-sm text-muted-foreground max-w-xs">

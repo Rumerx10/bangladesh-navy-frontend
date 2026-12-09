@@ -72,17 +72,17 @@ const QuickAccess = () => {
           className="mb-8 flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between lg:mb-10"
         >
           <div>
-            <p className="flex items-center gap-2 font-mono text-xs text-sky-700 dark:text-sky-300">
+            <p className="flex items-center gap-2 text-xs font-medium text-sky-700 dark:text-sky-300">
               <span aria-hidden className="relative flex size-1.5">
                 <span className="absolute inset-0 animate-ping rounded-full bg-sky-500/70 dark:bg-sky-400/70" />
                 <span className="relative size-1.5 rounded-full bg-sky-500 dark:bg-sky-400" />
               </span>
               Hydrographic services
             </p>
-            <h2 className="mt-3 text-3xl font-bold tracking-tight text-pBlue lg:text-5xl">
+            <h2 className="mt-3 text-section-title font-bold text-pBlue">
               Quick Access
             </h2>
-            <p className="mt-3 max-w-md text-sm leading-relaxed text-pretty text-secondary-foreground lg:text-base">
+            <p className="mt-3 max-w-md text-base leading-relaxed text-pretty text-secondary-foreground">
               The charts, tables and notices mariners ask for most, one click
               away.
             </p>

@@ -40,7 +40,7 @@ const BiographyCard = ({ data }: BiographyCardProps) => {
 
         {/* Name + button */}
         <div className="px-4 py-4 flex flex-col items-center text-center gap-1">
-          <h3 className="text-pBlue font-bold text-sm sm:text-base leading-snug">
+          <h3 className="text-pBlue font-bold text-base leading-snug">
             {data.nameEn}
           </h3>
           <p className="text-secondary-foreground text-xs font-medium">

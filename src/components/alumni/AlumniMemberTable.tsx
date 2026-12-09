@@ -16,7 +16,7 @@ const remarkTone = (remarks?: string | null) => {
 const RemarkBadge = ({ remarks }: { remarks?: string | null }) => (
   <span
     className={cn(
-      "inline-flex rounded-full px-2.5 py-1 text-[11px] font-semibold whitespace-nowrap ring-1 ring-inset",
+      "inline-flex rounded-full px-2.5 py-1 text-2xs font-semibold whitespace-nowrap ring-1 ring-inset",
       remarkTone(remarks)
     )}
   >
@@ -43,7 +43,7 @@ const AlumniMemberTable = ({ members }: { members: IAlumniMember[] }) => {
       <div className="hidden overflow-x-auto rounded-lg border border-border sm:block">
         <table className="min-w-full border-collapse text-left">
           <thead>
-            <tr className="bg-light text-[11px] font-bold uppercase tracking-wide text-secondary-foreground">
+            <tr className="bg-light text-2xs font-bold uppercase tracking-wide text-secondary-foreground">
               <th scope="col" className="w-14 px-4 py-3">
                 Ser
               </th>
@@ -104,7 +104,7 @@ const AlumniMemberTable = ({ members }: { members: IAlumniMember[] }) => {
             <p className="mt-1 text-sm font-medium leading-snug text-foreground">
               {member.rankAndName}
             </p>
-            <div className="mt-2 flex flex-wrap items-center gap-2 text-[11px] font-semibold">
+            <div className="mt-2 flex flex-wrap items-center gap-2 text-2xs font-semibold">
               <span className="rounded-md bg-blue-50 px-2 py-1 text-pBlue">
                 P. No {member.pNo || "—"}
               </span>

@@ -149,7 +149,7 @@ export const SectionMenu = ({
         <div key={section.label}>
           <p
             className={cn(
-              "pb-1.5 text-[11px] font-semibold tracking-wider whitespace-nowrap uppercase",
+              "pb-1.5 text-2xs font-semibold tracking-wider whitespace-nowrap uppercase",
               style.heading
             )}
           >

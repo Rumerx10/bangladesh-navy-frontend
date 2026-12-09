@@ -50,7 +50,7 @@ const CheckoutSuccessClient = () => {
         </div>
 
         <div className="space-y-2">
-          <h1 className="text-2xl font-bold text-foreground">
+          <h1 className="text-heading font-bold text-foreground">
             Your order is placed
           </h1>
           <p className="text-sm leading-relaxed text-muted-foreground">

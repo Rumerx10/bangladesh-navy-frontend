@@ -269,7 +269,7 @@ const PageHero = ({
 
         <h1
           className={cn(
-            "mt-4 max-w-4xl text-3xl leading-[1.15] font-bold tracking-tight text-balance sm:text-4xl lg:text-5xl",
+            "mt-4 max-w-4xl text-page-title font-bold text-balance",
             RISE,
             "motion-safe:delay-100"
           )}

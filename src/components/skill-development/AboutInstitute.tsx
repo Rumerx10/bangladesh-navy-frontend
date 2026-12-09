@@ -73,7 +73,7 @@ const AboutInstitute = () => {
                 <BookOpen size={24} />
               </div>
               <div>
-                <h2 className="text-2xl lg:text-3xl font-bold text-pBlue">
+                <h2 className="text-section-title font-bold text-pBlue">
                   {aboutInstitute.titleEn}
                 </h2>
                 {aboutInstitute.subTitleEn?.trim() && (

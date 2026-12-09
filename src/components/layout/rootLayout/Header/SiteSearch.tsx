@@ -137,7 +137,7 @@ const Highlight = ({ text, terms }: { text: string; terms: string[] }) => (
 );
 
 const Kbd = ({ children }: { children: React.ReactNode }) => (
-  <kbd className="inline-flex h-5 min-w-5 items-center justify-center rounded border border-border bg-card px-1 font-sans text-[10px] font-medium text-muted-foreground shadow-[0_1px_0_var(--border)]">
+  <kbd className="inline-flex h-5 min-w-5 items-center justify-center rounded border border-border bg-card px-1 font-sans text-2xs font-medium text-muted-foreground shadow-[0_1px_0_var(--border)]">
     {children}
   </kbd>
 );
@@ -314,7 +314,7 @@ const SiteSearch = () => {
       >
         <SearchIcon className="size-4 shrink-0 transition-transform duration-200 group-hover:scale-110" />
         <span className="flex-1 truncate text-left">Search charts, pages…</span>
-        <kbd className="rounded-md border border-nav-hairline bg-nav-ink/10 px-1.5 py-1 font-sans text-[11px] leading-none font-medium text-nav-ink-muted">
+        <kbd className="rounded-md border border-nav-hairline bg-nav-ink/10 px-1.5 py-1 font-sans text-2xs leading-none font-medium text-nav-ink-muted">
           {shortcut}
         </kbd>
       </button>
@@ -369,7 +369,7 @@ const SiteSearch = () => {
                 )}
                 <DialogPrimitive.Close
                   aria-label="Close search"
-                  className="hidden shrink-0 cursor-pointer rounded-md border border-border bg-muted/60 px-1.5 py-1 text-[11px] leading-none font-medium text-muted-foreground transition-colors hover:text-foreground sm:block"
+                  className="hidden shrink-0 cursor-pointer rounded-md border border-border bg-muted/60 px-1.5 py-1 text-2xs leading-none font-medium text-muted-foreground transition-colors hover:text-foreground sm:block"
                 >
                   Esc
                 </DialogPrimitive.Close>

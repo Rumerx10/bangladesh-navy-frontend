@@ -213,7 +213,7 @@ const QuickAccessCard = ({
           </span>
           <span
             aria-hidden
-            className="font-mono text-xs text-pBlue/35 tabular-nums dark:text-white/35"
+            className="text-xs text-pBlue/35 tabular-nums dark:text-white/35"
           >
             {String(index + 1).padStart(2, "0")}
           </span>

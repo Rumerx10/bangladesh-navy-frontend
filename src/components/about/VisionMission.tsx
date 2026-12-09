@@ -1,6 +1,5 @@
 "use client";
 import Link from "next/link";
-import { cn } from "@/src/lib/utils";
 import { motion } from "framer-motion";
 import Container from "@/src/components/shared/Container";
 import { ArrowUpRight, HistoryIcon, MapIcon, Ship } from "lucide-react";
@@ -8,7 +7,6 @@ import VisionMissionSlider from "@/src/components/about/VisionMissionSlider";
 import { useMissionVision } from "@/src/components/mission-vision/useMissionVision";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
-const SERIF = "[font-family:var(--font-source-serif),Georgia,serif]";
 
 const EXPLORE = [
   {
@@ -43,9 +41,7 @@ const Explore = () => (
       <p className="text-sm font-semibold tracking-[0.18em] text-liteBlue uppercase">
         Keep exploring
       </p>
-      <h2
-        className={cn("mt-2 text-3xl font-bold text-pBlue sm:text-4xl", SERIF)}
-      >
+      <h2 className="mt-2 text-section-title font-bold text-pBlue">
         See the mission at work
       </h2>
     </motion.div>

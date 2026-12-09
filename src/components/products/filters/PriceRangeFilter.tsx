@@ -45,7 +45,7 @@ const PriceRangeFilter = ({ min, max, onChange }: PriceRangeFilterProps) => {
     <div className="border border-border rounded-xl p-4 bg-card shadow-sm">
       <div className="flex items-center justify-between mb-4">
         <h3 className="text-sm font-semibold text-pBlue">Price Range (BDT)</h3>
-        <span className="text-[10px] font-medium text-muted-foreground bg-light px-2 py-0.5 rounded">
+        <span className="text-2xs font-medium text-muted-foreground bg-light px-2 py-0.5 rounded">
           Max: 20k
         </span>
       </div>
@@ -53,7 +53,7 @@ const PriceRangeFilter = ({ min, max, onChange }: PriceRangeFilterProps) => {
       {/* Visual Values */}
       <div className="flex items-center justify-between mb-6">
         <div className="text-center">
-          <span className="block text-[10px] text-muted-foreground uppercase font-medium mb-1">
+          <span className="block text-2xs text-muted-foreground uppercase font-medium mb-1">
             Min
           </span>
           <span className="text-sm font-bold text-liteBlue">
@@ -62,7 +62,7 @@ const PriceRangeFilter = ({ min, max, onChange }: PriceRangeFilterProps) => {
         </div>
         <div className="h-px w-8 bg-light-dark" />
         <div className="text-center">
-          <span className="block text-[10px] text-muted-foreground uppercase font-medium mb-1">
+          <span className="block text-2xs text-muted-foreground uppercase font-medium mb-1">
             Max
           </span>
           <span className="text-sm font-bold text-liteBlue">
@@ -106,7 +106,7 @@ const PriceRangeFilter = ({ min, max, onChange }: PriceRangeFilterProps) => {
         />
       </div>
 
-      <p className="mt-4 text-[10px] text-muted-foreground text-center italic">
+      <p className="mt-4 text-xs text-muted-foreground text-center italic">
         Drag the sliders to filter by price
       </p>
     </div>

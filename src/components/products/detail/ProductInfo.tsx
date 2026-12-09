@@ -55,7 +55,7 @@ const ProductInfo = ({
   return (
     <div className="flex flex-col">
       {/* Title */}
-      <h1 className="text-2xl lg:text-5xl font-bold text-pBlue leading-tight">
+      <h1 className="text-section-title font-bold text-pBlue">
         {product.nameEn}
       </h1>
       {/* Price */}

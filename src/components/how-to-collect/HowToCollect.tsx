@@ -153,11 +153,11 @@ const HowToCollect = () => {
                             </div>
                             <div className="min-w-0">
                               <span
-                                className={`text-[11px] font-bold uppercase tracking-widest ${theme.phase}`}
+                                className={`text-2xs font-bold uppercase tracking-widest ${theme.phase}`}
                               >
                                 {step.stepName}
                               </span>
-                              <h3 className="mt-1 text-base lg:text-lg font-semibold text-pBlue leading-snug">
+                              <h3 className="mt-1 text-lg font-semibold text-pBlue leading-snug">
                                 {step.title}
                               </h3>
                             </div>
@@ -235,7 +235,7 @@ const HowToCollect = () => {
       {/* Help Banner */}
       <section className="py-14 bg-brand-blue">
         <Container className="text-center">
-          <h3 className="text-xl lg:text-2xl font-bold text-white mb-3">
+          <h3 className="text-heading font-bold text-white mb-3">
             Need Assistance with Your Collection?
           </h3>
           <p className="text-blue-200 mb-6 max-w-lg mx-auto text-sm">

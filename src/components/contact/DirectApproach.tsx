@@ -36,7 +36,7 @@ const DirectApproach = () => {
           <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center shrink-0 mb-4">
             <Phone className="w-5 h-5 text-liteBlue" />
           </div>
-          <p className="text-[10px] uppercase tracking-wider text-muted-foreground font-bold mb-2">
+          <p className="text-2xs uppercase tracking-wider text-muted-foreground font-bold mb-2">
             Phone Numbers
           </p>
           {isLoading ? (
@@ -65,7 +65,7 @@ const DirectApproach = () => {
           <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center shrink-0 mb-4">
             <Mail className="w-5 h-5 text-liteBlue" />
           </div>
-          <p className="text-[10px] uppercase tracking-wider text-muted-foreground font-bold mb-2">
+          <p className="text-2xs uppercase tracking-wider text-muted-foreground font-bold mb-2">
             Email Addresses
           </p>
           {isLoading ? (
@@ -94,7 +94,7 @@ const DirectApproach = () => {
           <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center shrink-0 mb-4">
             <MdLocationPin className="w-5 h-5 text-liteBlue" />
           </div>
-          <p className="text-[10px] uppercase tracking-wider text-muted-foreground font-bold mb-2">
+          <p className="text-2xs uppercase tracking-wider text-muted-foreground font-bold mb-2">
             Office Address
           </p>
           {isLoading ? (

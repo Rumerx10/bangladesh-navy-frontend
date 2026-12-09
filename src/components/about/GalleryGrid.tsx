@@ -187,10 +187,10 @@ const GalleryGrid = () => {
                     initial={false}
                     animate={shouldReduceMotion ? undefined : { y: 0 }}
                   >
-                    <span className="inline-block px-2 py-0.5 rounded-md bg-blue-500 text-white text-[10px] font-bold uppercase tracking-wider mb-2">
+                    <span className="inline-block px-2 py-0.5 rounded-md bg-blue-500 text-white text-2xs font-bold uppercase tracking-wider mb-2">
                       {item.galleryCategory?.nameEn}
                     </span>
-                    <h4 className="text-white text-base lg:text-lg font-bold leading-tight line-clamp-2">
+                    <h4 className="text-white text-lg font-bold leading-tight line-clamp-2">
                       {item.titleEn}
                     </h4>
                   </motion.div>

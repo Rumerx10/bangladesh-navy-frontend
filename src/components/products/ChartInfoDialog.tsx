@@ -20,7 +20,7 @@ const SpecTile = ({ label, value }: ChartInfoSpec) => {
   if (!value) return null;
   return (
     <div className="rounded-lg border border-border bg-light px-3 py-2">
-      <p className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
+      <p className="text-2xs font-medium uppercase tracking-wide text-muted-foreground">
         {label}
       </p>
       <p className="mt-0.5 text-sm font-semibold wrap-break-word text-foreground">
@@ -161,7 +161,7 @@ const ChartInfoDialog = ({
             fallback && (
               <div className="space-y-4">
                 <div className="rounded-xl border border-dashed border-border bg-light py-8 text-center">
-                  <p className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
+                  <p className="text-2xs font-medium uppercase tracking-wider text-muted-foreground">
                     {fallback.label}
                   </p>
                   <p className="mt-1 text-4xl font-extrabold tracking-wide text-pBlue">

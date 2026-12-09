@@ -28,13 +28,13 @@ const NoticeCard = ({ notice }: { notice: INotice }) => {
       <div className="flex flex-wrap items-center gap-2">
         <span
           className={cn(
-            "rounded-full px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide ring-1 ring-inset",
+            "rounded-full px-2.5 py-1 text-2xs font-semibold uppercase tracking-wide ring-1 ring-inset",
             NOTICE_TYPE_BADGE[notice.type]
           )}
         >
           {NOTICE_TYPE_LABELS[notice.type]}
         </span>
-        <span className="rounded-md bg-light-dark px-2 py-1 text-[11px] font-semibold text-secondary-foreground">
+        <span className="rounded-md bg-light-dark px-2 py-1 text-2xs font-semibold text-secondary-foreground">
           {notice.noticeNumber}
         </span>
       </div>

@@ -80,10 +80,7 @@ const RelatedNews = ({
     className="border-t border-brand-navy/10 dark:border-white/10"
   >
     <div className="mx-auto max-w-7xl px-5 py-12 sm:px-8 lg:py-16">
-      <h2
-        id="news-view-related"
-        className="text-xl font-bold text-pBlue lg:text-2xl"
-      >
+      <h2 id="news-view-related" className="text-heading font-bold text-pBlue">
         More {category ? `in ${category}` : "news"}
       </h2>
       <ul className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
@@ -174,7 +171,7 @@ const NewsArticle = memo(function NewsArticle({
 
           <h1
             data-reveal
-            className="mt-5 text-3xl leading-tight font-bold text-balance text-pBlue sm:text-4xl"
+            className="mt-5 text-section-title font-bold text-balance text-pBlue"
           >
             {news.titleEn}
           </h1>

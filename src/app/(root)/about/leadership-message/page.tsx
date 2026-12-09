@@ -26,9 +26,7 @@ const LeadershipMessagePage = () => {
 
       <Container className="relative">
         <div className="text-center">
-          <h1
-            className={`mt-3 text-3xl font-bold tracking-tight sm:text-4xl lg:text-5xl ${RISE} delay-100`}
-          >
+          <h1 className={`mt-3 text-page-title font-bold ${RISE} delay-100`}>
             Leadership{" "}
             <span className="text-sky-600 dark:text-sky-300">Message</span>
           </h1>

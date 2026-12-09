@@ -90,7 +90,9 @@ const TrackOrderClient = () => {
           <div className="mx-auto grid size-14 place-items-center rounded-full bg-primary/10 text-primary">
             <PackageSearch size={28} />
           </div>
-          <h1 className="text-2xl font-bold text-foreground">Track an order</h1>
+          <h1 className="text-heading font-bold text-foreground">
+            Track an order
+          </h1>
           <p className="text-sm text-muted-foreground">
             Enter the order number from your confirmation, the mobile number you
             ordered with, or both. No account needed.

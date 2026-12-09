@@ -70,10 +70,10 @@ const Footer = () => {
                 className="w-11 h-11"
               />
               <div>
-                <h2 className="text-[12px] font-semibold text-nav-ink leading-tight">
+                <h2 className="text-xs font-semibold text-nav-ink leading-tight">
                   {siteConfig.name}
                 </h2>
-                <p className="text-[12px] font-semibold text-nav-ink leading-tight">
+                <p className="text-xs font-semibold text-nav-ink leading-tight">
                   {siteConfig.description}
                 </p>
               </div>

@@ -59,7 +59,7 @@ const useFloat = (
 
 /** Marks stand-in text, so it isn't mistaken for a published message. */
 export const SampleTag = () => (
-  <span className="rounded-full bg-amber-400 px-2 py-0.5 text-[10px] font-bold tracking-wider text-brand-navy uppercase">
+  <span className="rounded-full bg-amber-400 px-2 py-0.5 text-2xs font-bold tracking-wider text-brand-navy uppercase">
     Sample
   </span>
 );
@@ -254,7 +254,7 @@ const LeaderCard = ({ leader, index, onOpen }: LeaderCardProps) => {
 
               <motion.div style={textFloat} className="px-2 pt-4 pb-2">
                 <div className="flex flex-wrap items-center gap-2">
-                  <p className="text-[11px] font-semibold tracking-[0.16em] text-sky-700 uppercase dark:text-sky-300">
+                  <p className="text-2xs font-semibold tracking-[0.16em] text-sky-700 uppercase dark:text-sky-300">
                     {leader.role}
                   </p>
                   {leader.isSample && <SampleTag />}

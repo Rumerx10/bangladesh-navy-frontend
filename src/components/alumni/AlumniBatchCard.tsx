@@ -25,7 +25,7 @@ const AlumniBatchCard = ({ batch }: AlumniBatchCardProps) => {
         </span>
 
         <div className="min-w-0 flex-1">
-          <h4 className="text-sm font-bold leading-snug text-pBlue sm:text-base">
+          <h4 className="text-base font-bold leading-snug text-pBlue">
             {batch.name}
           </h4>
           <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-secondary-foreground">

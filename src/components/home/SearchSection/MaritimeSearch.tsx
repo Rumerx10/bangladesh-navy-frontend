@@ -418,7 +418,7 @@ const MaritimeSearch = () => {
                     return (
                       <div key={group.category}>
                         {activeTab === "all" && (
-                          <p className="px-4 pt-3 pb-1 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                          <p className="px-4 pt-3 pb-1 text-2xs font-semibold uppercase tracking-wide text-muted-foreground">
                             {meta.label}
                           </p>
                         )}

@@ -51,10 +51,10 @@ const CourseOverview = () => {
           <>
             {/* Intro */}
             <div>
-              <h2 className="text-2xl lg:text-3xl font-bold text-pBlue mb-4">
+              <h2 className="text-section-title font-bold text-pBlue mb-4">
                 {courseInfo.titleEn}
               </h2>
-              <p className="text-secondary-foreground leading-relaxed text-[15px] mb-6">
+              <p className="text-secondary-foreground leading-relaxed text-base mb-6">
                 {courseInfo.introductionEn}
               </p>
               {courseInfo.courseSequenceEn.length > 0 && (

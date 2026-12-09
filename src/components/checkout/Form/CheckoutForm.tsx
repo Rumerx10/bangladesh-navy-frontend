@@ -37,7 +37,7 @@ const Panel = ({
   children: React.ReactNode;
 }) => (
   <section className="rounded-xl border border-border bg-card p-4 sm:p-6">
-    <h2 className="mb-4 flex items-center gap-2 text-sm font-bold text-foreground sm:mb-5 sm:text-base">
+    <h2 className="mb-4 flex items-center gap-2 text-base font-bold text-foreground sm:mb-5">
       <Icon size={18} className="text-primary" />
       {title}
     </h2>
@@ -117,7 +117,7 @@ const CheckoutForm = ({
       noValidate
     >
       <div className="below-site-header pb-20 lg:pb-16">
-        <h1 className="mb-4 text-lg font-bold text-foreground sm:mb-6 sm:text-xl lg:text-2xl">
+        <h1 className="mb-4 text-heading font-bold text-foreground sm:mb-6">
           Checkout
         </h1>
 
@@ -196,12 +196,12 @@ const CheckoutForm = ({
                                   {address.fullName}
                                 </span>
                                 {address.label && (
-                                  <span className="rounded bg-light-dark px-1.5 py-0.5 text-[11px] font-medium text-secondary-foreground">
+                                  <span className="rounded bg-light-dark px-1.5 py-0.5 text-2xs font-medium text-secondary-foreground">
                                     {address.label}
                                   </span>
                                 )}
                                 {address.isDefault && (
-                                  <span className="rounded bg-primary/10 px-1.5 py-0.5 text-[11px] font-medium text-primary">
+                                  <span className="rounded bg-primary/10 px-1.5 py-0.5 text-2xs font-medium text-primary">
                                     Default
                                   </span>
                                 )}
@@ -295,7 +295,7 @@ const CheckoutForm = ({
                       <p className="line-clamp-1 text-xs font-medium text-foreground sm:text-sm">
                         {item.name}
                       </p>
-                      <p className="text-[11px] text-muted-foreground sm:text-xs">
+                      <p className="text-xs text-muted-foreground">
                         {item.quantity} × {formatMoney(item.price)}
                       </p>
                     </div>
@@ -336,7 +336,7 @@ const CheckoutForm = ({
                 {isPending ? "Placing order…" : "Place order"}
               </button>
 
-              <p className="mt-3 text-center text-[11px] leading-relaxed text-muted-foreground">
+              <p className="mt-3 text-center text-xs leading-relaxed text-muted-foreground">
                 Final prices are taken from the catalogue when the order is
                 placed. Orders start as pending and unpaid;{" "}
                 {isSignedIn

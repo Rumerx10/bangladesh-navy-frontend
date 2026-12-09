@@ -53,7 +53,7 @@ const QueryForm = () => {
     // the fields stay solid so what's typed reads clearly
     <div className="rounded-3xl border border-light-silver bg-transparent backdrop-blur-xs p-6 lg:p-10">
       <div className="mb-10">
-        <h2 className="text-2xl lg:text-3xl font-bold text-pBlue mb-4">
+        <h2 className="text-section-title font-bold text-pBlue mb-4">
           Query or Suggestion
         </h2>
         <p className="max-w-2xl text-secondary-foreground text-sm lg:text-base leading-relaxed">

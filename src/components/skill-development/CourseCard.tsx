@@ -26,7 +26,7 @@ const CourseCard = ({ course }: CourseCardProps) => {
           className="object-cover transition-transform duration-500 group-hover:scale-105"
         />
         <div className="absolute top-4 left-4">
-          <span className="px-3 py-1 bg-card/90 backdrop-blur-md text-pBlue text-[10px] font-bold uppercase tracking-wider rounded-full shadow-sm">
+          <span className="px-3 py-1 bg-card/90 backdrop-blur-md text-pBlue text-2xs font-bold uppercase tracking-wider rounded-full shadow-sm">
             {course.category}
           </span>
         </div>
@@ -44,7 +44,7 @@ const CourseCard = ({ course }: CourseCardProps) => {
           </div>
         </div>
 
-        <h3 className="text-xl font-bold text-pBlue mb-3 group-hover:text-liteBlue transition-colors line-clamp-2">
+        <h3 className="text-lg font-bold text-pBlue mb-3 group-hover:text-liteBlue transition-colors line-clamp-2">
           {course.title}
         </h3>
 

@@ -50,7 +50,7 @@ const CartDrawer = () => {
         <div className="flex items-center justify-between px-5 py-4 border-b border-border">
           <div className="flex items-center gap-2">
             <ShoppingCart size={18} className="text-liteBlue" />
-            <h2 className="text-base font-bold text-pBlue">
+            <h2 className="text-lg font-bold text-pBlue">
               Cart ({totalItems})
             </h2>
           </div>

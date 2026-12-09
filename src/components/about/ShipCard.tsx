@@ -54,7 +54,7 @@ const ShipCard = ({ ship, index }: { ship: SurveyShipItem; index: number }) => {
               </div>
             )}
             <span
-              className={`absolute top-3 right-3 px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider backdrop-blur-md ${
+              className={`absolute top-3 right-3 px-3 py-1 rounded-full text-2xs font-bold uppercase tracking-wider backdrop-blur-md ${
                 ship.status === "ACTIVE"
                   ? "bg-green-500 text-white border border-green-400/30"
                   : "bg-gray-500/20 text-gray-300 border border-input/30"

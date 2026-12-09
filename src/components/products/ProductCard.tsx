@@ -98,7 +98,7 @@ const ProductCard = ({ product }: ProductCardProps) => {
         )}
 
         {/* Category badge */}
-        <span className="absolute bottom-3 left-3 px-2.5 py-1 rounded-md bg-black/40 backdrop-blur-sm text-white text-[11px] font-medium">
+        <span className="absolute bottom-3 left-3 px-2.5 py-1 rounded-md bg-black/40 backdrop-blur-sm text-white text-2xs font-medium">
           {product.category.nameEn}
         </span>
       </div>
