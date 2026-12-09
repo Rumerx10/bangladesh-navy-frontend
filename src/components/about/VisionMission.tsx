@@ -1,12 +1,11 @@
 "use client";
-
-import { motion } from "framer-motion";
-import { ArrowUpRight, HistoryIcon, MapIcon, Ship } from "lucide-react";
 import Link from "next/link";
+import { cn } from "@/src/lib/utils";
+import { motion } from "framer-motion";
+import Container from "@/src/components/shared/Container";
+import { ArrowUpRight, HistoryIcon, MapIcon, Ship } from "lucide-react";
 import VisionMissionSlider from "@/src/components/about/VisionMissionSlider";
 import { useMissionVision } from "@/src/components/mission-vision/useMissionVision";
-import Container from "@/src/components/shared/Container";
-import { cn } from "@/src/lib/utils";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 const SERIF = "[font-family:var(--font-source-serif),Georgia,serif]";
@@ -86,8 +85,7 @@ const Explore = () => (
   </div>
 );
 
-/** The vision & mission page: the two statements in a slider filling the
- *  screen under the header, then where to see the mission at work. */
+
 const VisionMission = () => {
   const { missionVision, isLoading } = useMissionVision();
 

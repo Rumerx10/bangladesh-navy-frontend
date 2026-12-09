@@ -114,7 +114,7 @@ const NewsEvents = () => {
                   768: { slidesPerView: 2 },
                   1024: { slidesPerView: 3 },
                 }}
-                pagination={{ clickable: true }}
+                pagination={{ dynamicBullets: true, clickable: true }}
                 watchSlidesProgress
                 modules={[A11y, Pagination]}
                 className="-mx-4! overflow-clip! px-4! pb-12! [--swiper-pagination-bullet-inactive-color:var(--brand-ink)] [--swiper-pagination-bullet-inactive-opacity:0.25] [--swiper-pagination-color:var(--brand-ink-accent)]"

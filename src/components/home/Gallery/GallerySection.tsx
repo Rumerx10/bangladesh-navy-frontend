@@ -3,7 +3,10 @@
 import { ImageOff } from "lucide-react";
 import SectionTitle from "../../SectionTitle";
 import { useState } from "react";
-import GalleryLightbox from "@/src/components/shared/GalleryLightbox";
+import GalleryViewer, {
+  viewerOpening,
+  type GalleryViewerOpening,
+} from "@/src/components/shared/GalleryViewer";
 import { useGalleryList } from "./useGalleryList";
 import Container from "@/src/components/shared/Container";
 import GalleryLiveTiles, {
@@ -12,16 +15,13 @@ import GalleryLiveTiles, {
 } from "./GalleryLiveTiles";
 
 const GallerySection = () => {
-  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+  const [viewing, setViewing] = useState<GalleryViewerOpening | null>(null);
 
   const { galleryItems, isLoading } = useGalleryList();
 
   // The lowest positions, as many as the tiles hold — the hook has already
   // ordered them ascending.
   const galleryImages = galleryItems.slice(0, LIVE_TILE_PHOTOS);
-
-  const openLightbox = (index: number) => setLightboxIndex(index);
-  const closeLightbox = () => setLightboxIndex(null);
 
   // Both bring their own section, sized to the screen under the header
   if (isLoading) return <GalleryLiveTilesSkeleton />;
@@ -46,18 +46,25 @@ const GallerySection = () => {
 
   return (
     <>
-      <GalleryLiveTiles items={galleryImages} onOpen={openLightbox} />
-
-      <GalleryLightbox
-        images={galleryImages.map((image) => ({
-          id: image.id,
-          src: image.imageUrl,
-          alt: image.titleEn,
-        }))}
-        activeIndex={lightboxIndex}
-        onClose={closeLightbox}
-        onIndexChange={setLightboxIndex}
+      <GalleryLiveTiles
+        items={galleryImages}
+        more={galleryItems.slice(LIVE_TILE_PHOTOS)}
+        paused={viewing !== null}
+        onOpen={(index, frame) => setViewing(viewerOpening(index, frame))}
       />
+
+      {viewing && (
+        <GalleryViewer
+          photos={galleryImages.map((image) => ({
+            id: image.id,
+            src: image.imageUrl,
+            title: image.titleEn,
+            category: image.galleryCategory?.nameEn,
+          }))}
+          opening={viewing}
+          onClosed={() => setViewing(null)}
+        />
+      )}
     </>
   );
 };

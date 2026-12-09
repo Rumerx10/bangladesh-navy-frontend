@@ -1,6 +1,6 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
 import { ArrowRightIcon, ImagesIcon } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
@@ -10,6 +10,7 @@ import {
   useRef,
   useState,
   type CSSProperties,
+  type PointerEvent as ReactPointerEvent,
   type ReactNode,
   type RefObject,
 } from "react";
@@ -276,16 +277,19 @@ const LiveTile = ({
   item,
   size,
   style,
+  paused,
   onOpen,
 }: {
   item: IGalleryItem;
   size: TileSize;
   style: CSSProperties;
-  onOpen: () => void;
+  paused: boolean;
+  /** `frame` is the photo's frame, for the photo to fly out of. */
+  onOpen: (frame: HTMLElement | null) => void;
 }) => {
   const [peek, setPeek] = useState(false);
   const [held, setHeld] = useState(false);
-  const showCaption = peek && !held;
+  const showCaption = peek && !held && !paused;
 
   useEffect(() => {
     if (size === "small") return;
@@ -302,7 +306,9 @@ const LiveTile = ({
     <motion.button
       type="button"
       whileTap={PRESS}
-      onClick={onOpen}
+      onClick={(event) =>
+        onOpen(event.currentTarget.querySelector("[data-gallery-photo]"))
+      }
       onPointerEnter={() => setHeld(true)}
       onPointerLeave={() => setHeld(false)}
       onFocus={() => setHeld(true)}
@@ -316,7 +322,10 @@ const LiveTile = ({
         animate={{ y: showCaption ? "-100%" : "0%" }}
         transition={{ duration: 0.7, ease: [0.7, 0, 0.25, 1] }}
       >
-        <span className="relative h-full w-full shrink-0 overflow-hidden">
+        <span
+          data-gallery-photo={item.id}
+          className="relative h-full w-full shrink-0 overflow-hidden"
+        >
           <Image
             src={item.imageUrl}
             alt={item.titleEn}
@@ -342,11 +351,134 @@ const LiveTile = ({
   );
 };
 
+/** How far an accent tile leans toward the pointer, in degrees. */
+const TILT = 12;
+const LEAN = { stiffness: 220, damping: 20 };
+// A little past and back: the tile lands with some weight.
+const FLIP = { type: "spring", stiffness: 70, damping: 12 } as const;
+
+/** An accent tile with two faces. Now and then it flips over, top to bottom
+ *  like a Windows Phone flip tile, each on its own random clock. Pointed at,
+ *  it lifts and leans in 3D, pressed in under the pointer, and holds the face
+ *  it shows. The back is drawn for each `turn`, so it can change while it's
+ *  out of sight. With `href` it is a link. */
+const FlipTile = ({
+  style,
+  href,
+  label,
+  front,
+  back,
+}: {
+  style: CSSProperties;
+  href?: string;
+  label?: string;
+  front: ReactNode;
+  back: (turn: number) => ReactNode;
+}) => {
+  const [flipped, setFlipped] = useState(false);
+  const [held, setHeld] = useState(false);
+  // Flips back to the front so far.
+  const [turn, setTurn] = useState(0);
+
+  useEffect(() => {
+    if (held) return;
+    let timer = setTimeout(
+      function flip() {
+        setFlipped((f) => !f);
+        timer = setTimeout(flip, 3000 + Math.random() * 4000);
+      },
+      1500 + Math.random() * 4500
+    );
+    return () => clearTimeout(timer);
+  }, [held]);
+
+  // Where the pointer is over the tile, 0–1 each way; the middle at rest.
+  const pointerX = useMotionValue(0.5);
+  const pointerY = useMotionValue(0.5);
+  const x = useSpring(pointerX, LEAN);
+  const y = useSpring(pointerY, LEAN);
+  const rotateY = useTransform(x, [0, 1], [-TILT, TILT]);
+  const rotateX = useTransform(y, [0, 1], [TILT, -TILT]);
+
+  // Measured on the outer element, which never moves, so the lean can't
+  // feed back into itself.
+  const lean = (event: ReactPointerEvent<HTMLElement>) => {
+    const rect = event.currentTarget.getBoundingClientRect();
+    pointerX.set((event.clientX - rect.left) / rect.width);
+    pointerY.set((event.clientY - rect.top) / rect.height);
+  };
+  const outer = {
+    style,
+    "aria-label": label,
+    onPointerEnter: () => setHeld(true),
+    onPointerMove: lean,
+    onPointerLeave: () => {
+      setHeld(false);
+      pointerX.set(0.5);
+      pointerY.set(0.5);
+    },
+    onFocus: () => setHeld(true),
+    onBlur: () => setHeld(false),
+    // Lifted above its neighbours while it leans out over them
+    className:
+      "relative block perspective-midrange hover:z-10 focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500",
+  };
+
+  const faces = (
+    <motion.span
+      className="block h-full w-full transform-3d"
+      style={{ rotateX, rotateY }}
+      initial={false}
+      animate={{ scale: held ? 1.04 : 1 }}
+      whileTap={PRESS}
+    >
+      <motion.span
+        className="relative block h-full w-full transform-3d"
+        initial={false}
+        animate={{ rotateX: flipped ? 180 : 0 }}
+        transition={FLIP}
+        onAnimationComplete={() => {
+          if (!flipped) setTurn((t) => t + 1);
+        }}
+      >
+        <span className="absolute inset-0 overflow-hidden backface-hidden">
+          {front}
+        </span>
+        <span
+          aria-hidden
+          className="absolute inset-0 rotate-x-180 overflow-hidden backface-hidden"
+        >
+          {back(turn)}
+        </span>
+      </motion.span>
+    </motion.span>
+  );
+
+  return href ? (
+    <Link href={href} {...outer}>
+      {faces}
+    </Link>
+  ) : (
+    <div {...outer}>{faces}</div>
+  );
+};
+
+/** `n` photos from `pool` from `start` on, round and round. */
+const pick = (pool: IGalleryItem[], start: number, n: number) =>
+  Array.from({ length: n }, (_, k) => pool[(start + k) % pool.length]);
+
+const LABEL = "text-xs lowercase [text-shadow:0_1px_3px_rgb(0_0_0/0.6)]";
+
 interface GalleryLiveTilesProps {
   /** Up to `LIVE_TILE_PHOTOS` images, in display order. Never empty. */
   items: IGalleryItem[];
-  /** Opens the lightbox on `items[index]`. */
-  onOpen: (index: number) => void;
+  /** The gallery's photos past the wall, shown on the accent tiles' backs. */
+  more?: IGalleryItem[];
+  /** Opens the viewer on `items[index]`; `frame` is its tile's photo frame. */
+  onOpen: (index: number, frame: HTMLElement | null) => void;
+  /** Holds every tile on its photo (while one is open full screen), so the
+   *  photo has its tile to fly home to. */
+  paused?: boolean;
 }
 
 /**
@@ -354,7 +486,15 @@ interface GalleryLiveTilesProps {
  * under a lowercase pivot header, whose names filter the tiles by category.
  * The whole wall fits the screen under the header, whatever its size.
  */
-const GalleryLiveTiles = ({ items, onOpen }: GalleryLiveTilesProps) => {
+const GalleryLiveTiles = ({
+  items,
+  more = [],
+  onOpen,
+  paused = false,
+}: GalleryLiveTilesProps) => {
+  // The accent tiles' backs tease the photos past the wall, when there are
+  // any.
+  const pool = more.length ? more : items;
   const categories = useMemo(
     () => [...new Set(items.map(categoryOf))],
     [items]
@@ -414,36 +554,86 @@ const GalleryLiveTiles = ({ items, onOpen }: GalleryLiveTilesProps) => {
             const style = placeAt(placements[i]);
             if (tile.kind === "count") {
               return (
-                <div
+                <FlipTile
                   key={tile.key}
                   style={style}
-                  className="@container relative flex flex-col justify-between overflow-hidden bg-sky-700 p-3 text-white"
-                >
-                  <ImagesIcon
-                    aria-hidden
-                    className="size-6 self-end opacity-90 lg:size-7"
-                  />
-                  {/* Scales with the tile, which the layout resizes */}
-                  <span className="text-[clamp(2rem,40cqw,4.5rem)] leading-none font-extralight tabular-nums">
-                    {shown.length}
-                  </span>
-                  <span className="text-xs lowercase">photos</span>
-                </div>
+                  front={
+                    <span className="@container flex h-full flex-col justify-between bg-sky-700 p-3 text-white">
+                      <ImagesIcon
+                        aria-hidden
+                        className="size-6 self-end opacity-90 lg:size-7"
+                      />
+                      {/* Scales with the tile, which the layout resizes */}
+                      <span className="text-[clamp(2rem,40cqw,4.5rem)] leading-none font-extralight tabular-nums">
+                        {shown.length}
+                      </span>
+                      <span className="text-xs lowercase">photos</span>
+                    </span>
+                  }
+                  // A mosaic, like the photos hub's tile: four more each turn
+                  back={(turn) => (
+                    <span className="relative grid h-full grid-cols-2 grid-rows-2 gap-0.5 bg-sky-700 text-white">
+                      {pick(pool, turn * 4, 4).map((item, k) => (
+                        <span key={k} className="relative overflow-hidden">
+                          <Image
+                            src={item.imageUrl}
+                            alt=""
+                            fill
+                            sizes="(min-width: 1024px) 10vw, 25vw"
+                            className="object-cover"
+                          />
+                        </span>
+                      ))}
+                      <span className={`absolute bottom-2 left-3 ${LABEL}`}>
+                        photos
+                      </span>
+                    </span>
+                  )}
+                />
               );
             }
             if (tile.kind === "all") {
               return (
-                <motion.div key={tile.key} style={style} whileTap={PRESS}>
-                  <Link
-                    href="/about/gallery"
-                    className="flex h-full flex-col items-center justify-center gap-3 bg-brand-blue p-3 text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500"
-                  >
-                    <span className="flex size-12 items-center justify-center rounded-full border-2 border-white">
-                      <ArrowRightIcon aria-hidden className="size-6" />
+                <FlipTile
+                  key={tile.key}
+                  style={style}
+                  href="/about/gallery"
+                  label="All photos"
+                  front={
+                    <span className="flex h-full flex-col items-center justify-center gap-3 bg-brand-blue p-3 text-white">
+                      <span className="flex size-12 items-center justify-center rounded-full border-2 border-white">
+                        <ArrowRightIcon aria-hidden className="size-6" />
+                      </span>
+                      <span className="text-xs lowercase">all photos</span>
                     </span>
-                    <span className="text-xs lowercase">all photos</span>
-                  </Link>
-                </motion.div>
+                  }
+                  // A photo past the wall each turn, walking the other way
+                  // round from the mosaic so the two rarely meet
+                  back={(turn) => {
+                    const item = pool[pool.length - 1 - (turn % pool.length)];
+                    return (
+                      <span className="@container relative flex h-full flex-col justify-between bg-brand-blue p-3 text-white">
+                        <Image
+                          src={item.imageUrl}
+                          alt=""
+                          fill
+                          sizes="(min-width: 1024px) 15vw, 50vw"
+                          className="object-cover"
+                        />
+                        <span className="absolute inset-0 bg-linear-to-t from-brand-navy/85 via-brand-navy/25 to-brand-navy/10" />
+                        <span className="relative text-[clamp(1.75rem,30cqw,3.5rem)] leading-none font-extralight tabular-nums">
+                          {more.length > 0 && `+${more.length}`}
+                        </span>
+                        <span
+                          className={`relative flex items-center gap-1.5 ${LABEL}`}
+                        >
+                          all photos
+                          <ArrowRightIcon aria-hidden className="size-3.5" />
+                        </span>
+                      </span>
+                    );
+                  }}
+                />
               );
             }
             return (
@@ -452,7 +642,8 @@ const GalleryLiveTiles = ({ items, onOpen }: GalleryLiveTilesProps) => {
                 item={tile.item}
                 size={tile.size}
                 style={style}
-                onOpen={() => onOpen(tile.index)}
+                paused={paused}
+                onOpen={(frame) => onOpen(tile.index, frame)}
               />
             );
           })}

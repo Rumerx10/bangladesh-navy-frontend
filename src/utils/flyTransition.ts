@@ -1,8 +1,9 @@
 // The "fly" transition between a card and the view it opens (leadership
-// messages, news stories): a copy of the card's photo, laid out at the bigger
-// end of the flight so it stays sharp, moved only with transform, and landing
-// exactly on the other frame. Both frames must crop the photo alike: the same
-// aspect ratio, object-fit: cover and object-position.
+// messages, news stories, gallery photos): a copy of the card's photo, laid
+// out at the bigger end of the flight so it stays sharp, moved only with
+// transform, and landing exactly on the other frame. Either both frames crop
+// the photo alike (the same aspect ratio, object-fit: cover and
+// object-position), or the copy's crop is animated too (clipOnto).
 
 import type { Swiper as SwiperType } from "swiper/types";
 
@@ -43,11 +44,10 @@ export const radiiOf = (el: Element): Radii => {
 export const radiiCss = (radii: Radii, scale = 1) =>
   radii.map((radius) => `${radius / scale}px`).join(" ");
 
-/** Whether most of `el` can be seen: inside the window, and not cut off by
- *  an ancestor that clips (a carousel's track, a scrolling panel). */
-export const onScreen = (el: Element) => {
+/** The part of `el` that can be seen: its box inside the window, less what
+ *  an ancestor that clips (a carousel's track, a scrolling panel) cuts off. */
+export const visibleBox = (el: Element): Box => {
   const rect = el.getBoundingClientRect();
-  if (!rect.width || !rect.height) return false;
   let left = Math.max(rect.left, 0);
   let top = Math.max(rect.top, 0);
   let right = Math.min(rect.right, window.innerWidth);
@@ -69,8 +69,57 @@ export const onScreen = (el: Element) => {
       bottom = Math.min(bottom, clip.bottom);
     }
   }
-  const seen = Math.max(0, right - left) * Math.max(0, bottom - top);
-  return seen >= rect.width * rect.height * 0.5;
+  return {
+    left,
+    top,
+    width: Math.max(0, right - left),
+    height: Math.max(0, bottom - top),
+  };
+};
+
+/** Whether most of `el` can be seen: inside the window, and not cut off by
+ *  an ancestor that clips. */
+export const onScreen = (el: Element) => {
+  const rect = el.getBoundingClientRect();
+  if (!rect.width || !rect.height) return false;
+  const seen = visibleBox(el);
+  return seen.width * seen.height >= rect.width * rect.height * 0.5;
+};
+
+/** Where the whole photo lies when `img` crops it (object-fit: cover, at its
+ *  object-position, with any hover zoom): over and around the img's box.
+ *  `ratio` is the photo's width ÷ height. */
+export const coverBox = (img: HTMLImageElement, ratio: number): Box => {
+  const rect = img.getBoundingClientRect();
+  const width = Math.max(rect.width, rect.height * ratio);
+  const height = width / ratio;
+  const [x = "50%", y = "50%"] =
+    getComputedStyle(img).objectPosition.split(" ");
+  const along = (value: string, spare: number) =>
+    value.endsWith("%") ? (spare * parseFloat(value)) / 100 : parseFloat(value);
+  return {
+    left: rect.left + along(x, rect.width - width),
+    top: rect.top + along(y, rect.height - height),
+    width,
+    height,
+  };
+};
+
+/** The clip-path that shows only `clip` (on screen, with `radii` corners) of
+ *  a copy laid out at `at` and moved onto `onto` (placeOnto). Lets a photo a
+ *  card crops fly into a view that shows it whole: the crop opens up on the
+ *  way. */
+export const clipOnto = (at: Box, onto: Box, clip: Box, radii: Radii) => {
+  const scaleX = onto.width / at.width;
+  const scaleY = onto.height / at.height;
+  const inset = (value: number, scale: number) =>
+    `${Math.max(0, value) / scale}px`;
+  return `inset(${[
+    inset(clip.top - onto.top, scaleY),
+    inset(onto.left + onto.width - clip.left - clip.width, scaleX),
+    inset(onto.top + onto.height - clip.top - clip.height, scaleY),
+    inset(clip.left - onto.left, scaleX),
+  ].join(" ")} round ${radiiCss(radii, scaleX)})`;
 };
 
 /** Measures a photo frame for a flight, or nothing when it has no photo. */
