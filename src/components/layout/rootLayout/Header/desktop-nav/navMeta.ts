@@ -34,9 +34,9 @@ const categoryDescription = (slug: string) =>
 
 /** Icon and one-line description per nav link, for the menus that show them. */
 const LINK_META: Record<string, LinkMeta> = {
-  "/about/chief-hydrographer-message": {
+  "/about/leadership-message": {
     icon: QuoteIcon,
-    description: "A message from the Chief Hydrographer",
+    description: "From the CNS, the ACNS (O) and the Chief Hydrographer",
   },
   "/about/history": {
     icon: HistoryIcon,

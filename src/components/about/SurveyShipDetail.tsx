@@ -41,7 +41,7 @@ const SurveyShipDetail = ({ ship }: SurveyShipDetailProps) => {
                 <p className="text-blue-200 text-xs font-semibold uppercase tracking-widest mb-1">
                   {ship.designation}
                 </p>
-                <h1 className="text-2xl lg:text-3xl font-bold text-white">
+                <h1 className="text-section-title font-bold text-white">
                   {ship.name}
                 </h1>
               </div>
@@ -84,7 +84,7 @@ const SurveyShipDetail = ({ ship }: SurveyShipDetailProps) => {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.45, delay: 0.15 }}
         >
-          <h2 className="text-base font-bold text-pBlue mb-4 uppercase tracking-wide">
+          <h2 className="text-heading font-bold text-pBlue mb-4">
             Specifications
           </h2>
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
@@ -93,7 +93,7 @@ const SurveyShipDetail = ({ ship }: SurveyShipDetailProps) => {
                 key={key}
                 className="rounded-xl border border-border bg-card p-4 text-center hover:shadow-md hover:border-liteBlue/15 transition-all duration-300 flex flex-col items-center justify-center"
               >
-                <p className="text-[10px] text-muted-foreground uppercase tracking-wider font-semibold mb-1.5">
+                <p className="text-2xs text-muted-foreground uppercase tracking-wider font-semibold mb-1.5">
                   {key}
                 </p>
                 <p className="text-sm lg:text-base text-pBlue font-bold">
@@ -110,7 +110,7 @@ const SurveyShipDetail = ({ ship }: SurveyShipDetailProps) => {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.45, delay: 0.2 }}
         >
-          <h2 className="text-base font-bold text-pBlue mb-4 uppercase tracking-wide">
+          <h2 className="text-heading font-bold text-pBlue mb-4">
             About {ship.name}
           </h2>
           <div className="space-y-4">

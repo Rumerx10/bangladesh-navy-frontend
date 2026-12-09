@@ -171,7 +171,7 @@ export function DataTable<T>({
                     </div>
                   ) : (
                     showSearch && (
-                      <div className="flex items-center border border-light-dark px-3 rounded-[6px] h-11 w-full max-w-60">
+                      <div className="flex bg-white dark:bg-gray-800 items-center border border-light-dark px-3 rounded-[6px] h-11 w-full max-w-60">
                         <Search className="text-muted-foreground" />
                         <Input
                           placeholder={searchPlaceholder}

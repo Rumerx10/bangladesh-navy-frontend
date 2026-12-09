@@ -16,9 +16,11 @@ export const SEARCH_PAGES: SearchPage[] = [
   { label: "Home", href: "/", section: "Main" },
   { label: "About Us", href: "/about", section: "About", keywords: "bnhoc" },
   {
-    label: "Chief Hydrographer Message",
-    href: "/about/chief-hydrographer-message",
+    label: "Leadership Message",
+    href: "/about/leadership-message",
     section: "About",
+    keywords:
+      "chief hydrographer chief of naval staff cns assistant acns operations message",
   },
   { label: "History", href: "/about/history", section: "About" },
   {

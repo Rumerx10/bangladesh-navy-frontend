@@ -61,7 +61,7 @@ const NodeCard = ({
       transition={{ duration: 0.3, delay: Math.min(depth * 0.06, 0.3) }}
       className="w-full rounded-xl border border-border bg-card px-3 py-2.5 text-left shadow-[0_1px_3px_rgba(15,23,42,0.08)] transition-shadow duration-200 hover:shadow-[0_6px_18px_rgba(15,23,42,0.12)]"
     >
-      <span className="block hyphens-dash text-[13px] leading-snug font-semibold text-center wrap-break-word text-foreground">
+      <span className="block hyphens-dash text-xs leading-snug font-semibold text-center wrap-break-word text-foreground">
         {node.title}
       </span>
     </motion.div>
@@ -286,7 +286,7 @@ const MobileNode = ({
 // ─── Legend ───────────────────────────────────────────────────────────────────
 
 const Legend = () => (
-  <div className="mt-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[11px] text-secondary-foreground">
+  <div className="mt-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-secondary-foreground">
     {(
       [
         ["command", "Chief / Addl Chief Hydrographer"],

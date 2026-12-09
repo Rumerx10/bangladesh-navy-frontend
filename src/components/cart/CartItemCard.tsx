@@ -21,7 +21,7 @@ const CartItemCard = ({ item, index }: CartItemCardProps) => {
   return (
     <div className="relative border border-border rounded-xl bg-card overflow-hidden hover:shadow-md hover:border-primary/20 transition-all">
       {/* Item number badge */}
-      <div className="absolute top-0 left-0 w-6 h-6 flex items-center justify-center text-[10px] font-bold bg-primary text-primary-foreground rounded-br-lg z-10">
+      <div className="absolute top-0 left-0 w-6 h-6 flex items-center justify-center text-2xs font-bold bg-primary text-primary-foreground rounded-br-lg z-10">
         {index + 1}
       </div>
 
@@ -60,7 +60,7 @@ const CartItemCard = ({ item, index }: CartItemCardProps) => {
                 {Object.entries(item.selectedAttributes).map(([key, value]) => (
                   <span
                     key={key}
-                    className="inline-flex items-center gap-1 text-[10px] sm:text-xs font-medium px-2 py-0.5 rounded-full bg-primary/8 text-primary border border-primary/15"
+                    className="inline-flex items-center gap-1 text-2xs font-medium px-2 py-0.5 rounded-full bg-primary/8 text-primary border border-primary/15"
                   >
                     <Tag size={10} />
                     {key}: {value}
@@ -89,7 +89,7 @@ const CartItemCard = ({ item, index }: CartItemCardProps) => {
 
           {/* Free shipping badge */}
           {item.freeShipping && (
-            <div className="inline-flex items-center gap-1 text-[10px] sm:text-xs font-semibold text-green-600 bg-green-50 border border-green-200 rounded-full px-2 py-0.5 w-fit">
+            <div className="inline-flex items-center gap-1 text-2xs font-semibold text-green-600 bg-green-50 border border-green-200 rounded-full px-2 py-0.5 w-fit">
               <Truck size={12} />
               Free Shipping
             </div>

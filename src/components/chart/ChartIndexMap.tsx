@@ -196,7 +196,7 @@ const ChartIndexMap = () => {
           <div className="absolute inset-0 flex items-center justify-center">
             <p className="max-w-md rounded-lg border border-dashed border-input bg-light p-6 text-center text-sm text-secondary-foreground">
               Chart index image not found. Place the image at
-              <span className="mx-1 font-mono text-pBlue">
+              <span className="mx-1 font-medium text-pBlue">
                 public/chart/chart-index.jpg
               </span>
               and reload.

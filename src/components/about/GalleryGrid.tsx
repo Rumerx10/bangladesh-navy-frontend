@@ -9,7 +9,10 @@ import {
 import Image from "next/image";
 import { useState } from "react";
 import { BiExpandAlt } from "react-icons/bi";
-import GalleryLightbox from "@/src/components/shared/GalleryLightbox";
+import GalleryViewer, {
+  viewerOpening,
+  type GalleryViewerOpening,
+} from "@/src/components/shared/GalleryViewer";
 import { useGalleryList } from "@/src/components/home/Gallery/useGalleryList";
 import Container from "@/src/components/shared/Container";
 
@@ -43,7 +46,7 @@ const cardVariants: Variants = {
 
 const GalleryGrid = () => {
   const [activeCategory, setActiveCategory] = useState("All");
-  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+  const [viewing, setViewing] = useState<GalleryViewerOpening | null>(null);
   const shouldReduceMotion = useReducedMotion();
 
   // Ordered by `position` ascending — filtering by category preserves it.
@@ -129,7 +132,10 @@ const GalleryGrid = () => {
                       ? undefined
                       : { y: -10, scale: 1.02, rotate: -0.3 }
                   }
-                  onClick={() => setLightboxIndex(i)}
+                  onClick={(event) =>
+                    setViewing(viewerOpening(i, event.currentTarget))
+                  }
+                  data-gallery-photo={item.id}
                   className="group relative aspect-4/5 rounded-md overflow-hidden bg-light-dark cursor-pointer shadow-sm hover:shadow-2xl hover:shadow-blue-900/10 transition-all duration-500"
                 >
                   {!shouldReduceMotion ? (
@@ -181,10 +187,10 @@ const GalleryGrid = () => {
                     initial={false}
                     animate={shouldReduceMotion ? undefined : { y: 0 }}
                   >
-                    <span className="inline-block px-2 py-0.5 rounded-md bg-blue-500 text-white text-[10px] font-bold uppercase tracking-wider mb-2">
+                    <span className="inline-block px-2 py-0.5 rounded-md bg-blue-500 text-white text-2xs font-bold uppercase tracking-wider mb-2">
                       {item.galleryCategory?.nameEn}
                     </span>
-                    <h4 className="text-white text-base lg:text-lg font-bold leading-tight line-clamp-2">
+                    <h4 className="text-white text-lg font-bold leading-tight line-clamp-2">
                       {item.titleEn}
                     </h4>
                   </motion.div>
@@ -195,16 +201,18 @@ const GalleryGrid = () => {
         </Container>
       </motion.section>
 
-      <GalleryLightbox
-        images={filteredItems.map((item) => ({
-          id: item.id,
-          src: item.imageUrl,
-          alt: item.titleEn,
-        }))}
-        activeIndex={lightboxIndex}
-        onClose={() => setLightboxIndex(null)}
-        onIndexChange={setLightboxIndex}
-      />
+      {viewing && (
+        <GalleryViewer
+          photos={filteredItems.map((item) => ({
+            id: item.id,
+            src: item.imageUrl,
+            title: item.titleEn,
+            category: item.galleryCategory?.nameEn,
+          }))}
+          opening={viewing}
+          onClosed={() => setViewing(null)}
+        />
+      )}
     </>
   );
 };

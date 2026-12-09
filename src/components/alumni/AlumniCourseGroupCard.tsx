@@ -54,7 +54,7 @@ const AlumniCourseGroupCard = ({
         </span>
 
         <div className="min-w-0 flex-1">
-          <h3 className="text-base font-bold leading-snug text-pBlue sm:text-lg">
+          <h3 className="text-lg font-bold leading-snug text-pBlue">
             {group.name}
           </h3>
 

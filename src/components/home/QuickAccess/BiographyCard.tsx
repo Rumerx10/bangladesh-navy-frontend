@@ -40,7 +40,7 @@ const BiographyCard = ({ data }: BiographyCardProps) => {
 
         {/* Name + button */}
         <div className="px-4 py-4 flex flex-col items-center text-center gap-1">
-          <h3 className="text-pBlue font-bold text-sm sm:text-base leading-snug">
+          <h3 className="text-pBlue font-bold text-base leading-snug">
             {data.nameEn}
           </h3>
           <p className="text-secondary-foreground text-xs font-medium">
@@ -48,7 +48,7 @@ const BiographyCard = ({ data }: BiographyCardProps) => {
           </p>
 
           <Link
-            href="/about/chief-hydrographer-message"
+            href="/about/leadership-message?leader=chief-hydrographer"
             className="mt-4 cursor-pointer flex items-center gap-2.5 pl-6 pr-1.5 py-1.5 bg-brand-navy hover:bg-brand-navy text-white text-sm font-semibold rounded-full transition-colors duration-200"
           >
             View Profile

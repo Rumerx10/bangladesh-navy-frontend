@@ -38,7 +38,7 @@ const PublicationCard = ({ publication }: { publication: IPublication }) => {
 
       <div className="flex flex-1 flex-col p-5">
         {publication.code && (
-          <span className="w-fit rounded-md bg-light-dark px-2 py-1 text-[11px] font-semibold text-secondary-foreground">
+          <span className="w-fit rounded-md bg-light-dark px-2 py-1 text-2xs font-semibold text-secondary-foreground">
             {publication.code}
           </span>
         )}

@@ -54,7 +54,7 @@ const AlumniCourseFilter = ({
             {option.label}
             <span
               className={cn(
-                "rounded-full px-1.5 py-0.5 text-[11px] font-bold tabular-nums",
+                "rounded-full px-1.5 py-0.5 text-2xs font-bold tabular-nums",
                 isActive
                   ? "bg-white/20 text-white"
                   : "bg-light-dark text-secondary-foreground"

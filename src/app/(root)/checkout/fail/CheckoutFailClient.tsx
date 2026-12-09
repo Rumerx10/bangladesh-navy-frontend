@@ -34,23 +34,11 @@ const CheckoutFailClient = () => {
           <AlertTriangle size={40} color="#ef4444" />
         </div>
 
-        <h1
-          style={{
-            fontSize: "1.5rem",
-            fontWeight: 700,
-            color: "var(--foreground)",
-          }}
-        >
+        <h1 className="text-heading font-bold text-foreground">
           Payment Failed
         </h1>
 
-        <p
-          style={{
-            fontSize: "0.9rem",
-            color: "var(--muted-foreground)",
-            lineHeight: 1.6,
-          }}
-        >
+        <p className="text-sm leading-relaxed text-muted-foreground">
           Something went wrong with your payment. Don&apos;t worry — your cart
           items are still saved. Please try again.
         </p>
@@ -66,6 +54,7 @@ const CheckoutFailClient = () => {
         >
           <Link
             href="/checkout"
+            className="text-sm font-semibold"
             style={{
               flex: 1,
               display: "flex",
@@ -73,8 +62,6 @@ const CheckoutFailClient = () => {
               justifyContent: "center",
               padding: "0.7rem",
               borderRadius: "0.5rem",
-              fontSize: "0.85rem",
-              fontWeight: 600,
               background: "var(--primary)",
               color: "var(--primary-foreground)",
               textDecoration: "none",
@@ -84,6 +71,7 @@ const CheckoutFailClient = () => {
           </Link>
           <Link
             href="/"
+            className="text-sm font-semibold"
             style={{
               flex: 1,
               display: "flex",
@@ -91,8 +79,6 @@ const CheckoutFailClient = () => {
               justifyContent: "center",
               padding: "0.7rem",
               borderRadius: "0.5rem",
-              fontSize: "0.85rem",
-              fontWeight: 600,
               border: "1px solid var(--border)",
               color: "var(--foreground)",
               textDecoration: "none",

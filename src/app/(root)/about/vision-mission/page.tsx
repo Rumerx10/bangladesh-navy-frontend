@@ -1,6 +1,5 @@
 import { Metadata } from "next";
 import VisionMission from "@/src/components/about/VisionMission";
-import VisionMissionHero from "@/src/components/about/VisionMissionHero";
 
 export const metadata: Metadata = {
   title:
@@ -8,13 +7,6 @@ export const metadata: Metadata = {
   description: "Our guiding principles and strategic direction.",
 };
 
-const VisionMissionPage = () => {
-  return (
-    <>
-      <VisionMissionHero />
-      <VisionMission />
-    </>
-  );
-};
+const VisionMissionPage = () => <VisionMission />;
 
 export default VisionMissionPage;

@@ -50,7 +50,7 @@ const PaymentMethodsClient = () => {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-xl lg:text-2xl font-bold text-foreground">
+          <h1 className="text-heading font-bold text-foreground">
             Payment Methods
           </h1>
           <p className="text-sm text-secondary-foreground mt-1">

@@ -79,7 +79,7 @@ const ProductListingCard = ({ product }: ProductListingCardProps) => {
               <Package size={40} className="text-white/20" />
             </div>
           )}
-          <span className="absolute bottom-2 left-2 max-w-[calc(100%-1rem)] truncate px-2 py-0.5 rounded-md bg-black/40 backdrop-blur-sm text-white text-[11px] font-medium @[17rem]:bottom-3 @[17rem]:left-3 @[17rem]:max-w-[calc(100%-1.5rem)] @[17rem]:px-2.5 @[17rem]:py-1">
+          <span className="absolute bottom-2 left-2 max-w-[calc(100%-1rem)] truncate px-2 py-0.5 rounded-md bg-black/40 backdrop-blur-sm text-white text-2xs font-medium @[17rem]:bottom-3 @[17rem]:left-3 @[17rem]:max-w-[calc(100%-1.5rem)] @[17rem]:px-2.5 @[17rem]:py-1">
             {product.category
               ? PRODUCT_CATEGORY_LABELS[product.category]
               : "Tidal Product"}
@@ -89,7 +89,7 @@ const ProductListingCard = ({ product }: ProductListingCardProps) => {
           <h3 className="text-sm font-semibold text-pBlue line-clamp-2 min-h-[2lh] wrap-break-word group-hover:text-liteBlue transition-colors leading-snug">
             {product.nameEn}
           </h3>
-          <p className="text-xs text-muted-foreground font-mono min-h-lh truncate">
+          <p className="text-xs text-muted-foreground tabular-nums min-h-lh truncate">
             {product.chartCode ? `Chart #${product.chartCode}` : ""}
           </p>
           {details.length > 0 && (

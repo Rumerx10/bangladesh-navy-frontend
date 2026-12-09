@@ -52,7 +52,7 @@ const NoticeTypeFilter = ({
             {counts && (
               <span
                 className={cn(
-                  "ml-1.5 rounded-full px-1.5 py-0.5 text-[10px] font-semibold",
+                  "ml-1.5 rounded-full px-1.5 py-0.5 text-2xs font-semibold",
                   isActive
                     ? "bg-white/20"
                     : "bg-light-dark text-secondary-foreground"

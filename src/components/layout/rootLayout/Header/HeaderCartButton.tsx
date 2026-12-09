@@ -25,7 +25,7 @@ const HeaderCartButton = () => {
     >
       <ShoppingCart size={20} />
       {count > 0 && (
-        <span className="absolute -top-0.5 -right-0.5 flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white tabular-nums">
+        <span className="absolute -top-0.5 -right-0.5 flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-red-500 px-1 text-2xs font-bold text-white tabular-nums">
           {count > 99 ? "99+" : count}
         </span>
       )}

@@ -103,7 +103,10 @@ const CreateUpdateGalleryItem = ({
   const onSubmit = (values: GalleryItemFormValues) => {
     const formData = new FormData();
     formData.append("titleEn", values.titleEn);
-    formData.append("titleBn", values.titleBn || "");
+    // Optional, but the API rejects an empty one (min 2 characters), so only
+    // send it when there is one. The field itself is hidden for now.
+    const titleBn = values.titleBn?.trim();
+    if (titleBn) formData.append("titleBn", titleBn);
     formData.append("galleryCategoryId", values.galleryCategoryId);
     formData.append("position", String(values.position));
 

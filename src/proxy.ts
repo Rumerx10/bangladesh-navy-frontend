@@ -16,11 +16,12 @@ const AUTH_PAGE_PREFIXES = [
   "/auth/signup",
   "/auth/forgot-password",
 ];
-const CUSTOMER_ONLY_PREFIXES = ["/checkout", "/orders", "/account/orders"];
+const CUSTOMER_ONLY_PREFIXES = ["/orders", "/account/orders"];
 
-// The cart lives in the browser, so visitors may open it; signing in is
-// asked for at checkout. Admins don't buy, so they're still sent away.
-const NOT_FOR_ADMIN_PREFIXES = ["/cart"];
+// The cart lives in the browser, and checkout takes guests as well as
+// customers, so visitors may open both. Admins place orders for customers
+// from the admin panel, so they're still sent away.
+const NOT_FOR_ADMIN_PREFIXES = ["/cart", "/checkout"];
 
 const SIGNED_IN_PREFIXES = ["/account"];
 
@@ -73,8 +74,8 @@ export default function proxy(request: NextRequest) {
     return NextResponse.next();
   }
 
-  // Cart / checkout / orders: signed-in customers only (admins manage
-  // orders from the admin panel, not the storefront).
+  // A customer's orders: signed-in customers only (admins manage orders from
+  // the admin panel, and guests track theirs at /track-order).
   if (matchesPrefix(pathname, CUSTOMER_ONLY_PREFIXES)) {
     if (!isLoggedIn) {
       const loginUrl = new URL("/auth/login", request.url);

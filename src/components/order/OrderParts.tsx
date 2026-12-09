@@ -31,7 +31,7 @@ export const OrderSection = ({
 }) => (
   <section className={cn("rounded-xl border border-border bg-card", className)}>
     <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-3 sm:px-5">
-      <h2 className="flex items-center gap-2 text-sm font-bold text-foreground">
+      <h2 className="flex items-center gap-2 text-base font-bold text-foreground">
         <Icon size={16} className="text-primary" />
         {title}
       </h2>

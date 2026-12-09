@@ -71,7 +71,7 @@ const OrderDetailClient = ({ params }: { params: Promise<{ id: string }> }) => {
             <div className="grid size-16 place-items-center rounded-full bg-light-dark text-muted-foreground">
               <Package size={28} />
             </div>
-            <h1 className="text-lg font-bold text-foreground">
+            <h1 className="text-heading font-bold text-foreground">
               Order not found
             </h1>
             <p className="max-w-xs text-sm text-muted-foreground">
@@ -82,7 +82,7 @@ const OrderDetailClient = ({ params }: { params: Promise<{ id: string }> }) => {
           <>
             <header className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
               <div>
-                <h1 className="text-lg font-bold text-foreground sm:text-xl lg:text-2xl">
+                <h1 className="text-heading font-bold text-foreground">
                   Order {order.orderNumber}
                 </h1>
                 <p className="mt-1 text-sm text-secondary-foreground">
@@ -138,7 +138,13 @@ const OrderDetailClient = ({ params }: { params: Promise<{ id: string }> }) => {
 
               <div className="flex flex-col gap-6">
                 <OrderSection title="Delivery address" icon={MapPin}>
-                  <OrderAddressBlock address={order.shippingAddress} />
+                  {order.shippingAddress ? (
+                    <OrderAddressBlock address={order.shippingAddress} />
+                  ) : (
+                    <p className="text-sm text-muted-foreground">
+                      No delivery address on this order.
+                    </p>
+                  )}
                 </OrderSection>
 
                 <OrderSection title="Payment" icon={CreditCard}>

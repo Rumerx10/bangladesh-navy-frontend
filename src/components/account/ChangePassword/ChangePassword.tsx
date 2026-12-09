@@ -48,7 +48,7 @@ const ChangePassword = () => {
   return (
     <div className="space-y-6 rounded-xl bg-light p-5">
       <div className="rounded-xl bg-primary/10 p-3">
-        <h1 className="text-xl font-bold text-foreground lg:text-2xl">
+        <h1 className="text-heading font-bold text-foreground">
           Change Password
         </h1>
         <p className="mt-1 text-sm text-secondary-foreground">

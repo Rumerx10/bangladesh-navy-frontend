@@ -9,7 +9,7 @@ import { DesktopNavState, NavEntry, flatLinks } from "./useDesktopNav";
 /** The teal that marks the current page — on its menu card, its "More" row
  *  and its item in the bar. */
 export const ACTIVE_FILL =
-  "border-sky-400/20 bg-[linear-gradient(160deg,rgb(14_116_144/0.4),rgb(8_47_73/0.25))]";
+  "animate-pulse border-sky-400/20 bg-[linear-gradient(160deg,rgb(14_116_144/0.4),rgb(8_47_73/0.25))]";
 
 const MORE_MENU: MenuStyle = {
   link: "rounded-lg border border-transparent py-2 pr-4 pl-2 text-sm text-white/65 hover:bg-white/5 hover:text-white data-active:border-sky-400/20 data-active:bg-[linear-gradient(160deg,rgb(14_116_144/0.4),rgb(8_47_73/0.25))] data-active:text-white",

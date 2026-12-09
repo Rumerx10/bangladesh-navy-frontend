@@ -136,7 +136,7 @@ const ProductListingPage = () => {
     <Container as="section" className="py-8 lg:py-16 mt-24 lg:mt-28">
       {/* Page header */}
       <div className="mb-8">
-        <h1 className="text-2xl lg:text-3xl font-bold text-pBlue">
+        <h1 className="text-section-title font-bold text-pBlue">
           Products &amp; Services
         </h1>
         <p className="mt-2 text-sm text-secondary-foreground">

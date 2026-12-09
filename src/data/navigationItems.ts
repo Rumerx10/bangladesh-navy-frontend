@@ -52,10 +52,7 @@ export const NavigationItems: NavItem[] = [
     label: "About Us",
     link: "/about",
     subLinks: [
-      {
-        label: "Chief Hydrographer Message",
-        link: "/about/chief-hydrographer-message",
-      },
+      { label: "Leadership Message", link: "/about/leadership-message" },
       { label: "History", link: "/about/history" },
       { label: "Vision & Mission", link: "/about/vision-mission" },
       { label: "Organogram", link: "/about/organogram" },

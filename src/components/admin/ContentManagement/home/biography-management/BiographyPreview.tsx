@@ -1,17 +1,18 @@
 "use client";
 
 import Image from "next/image";
-import { Edit } from "lucide-react";
+import { Edit, UserRound } from "lucide-react";
 import { IBiographyManagement } from "./types";
 import { Button } from "@/src/components/ui/button";
 import Paragraph from "@/src/components/shared/Paragraph";
 
 interface BiographyPreviewProps {
-  data: IBiographyManagement;
+  /** In display order, by position. */
+  biographies: IBiographyManagement[];
   onEdit: () => void;
 }
 
-const BiographyPreview = ({ data, onEdit }: BiographyPreviewProps) => {
+const BiographyPreview = ({ biographies, onEdit }: BiographyPreviewProps) => {
   return (
     <div className="bg-transparent backdrop-blur-md rounded-2xl shadow-sm border border-border overflow-hidden">
       <div className="relative bg-linear-to-r from-primary/5 via-primary/10 to-transparent px-8 py-6 border-b border-border">
@@ -20,7 +21,8 @@ const BiographyPreview = ({ data, onEdit }: BiographyPreviewProps) => {
             Biography Preview
           </Paragraph>
           <Paragraph className="text-sm! text-secondary-foreground">
-            {data.nameEn || "No biography configured"}
+            {biographies.length}{" "}
+            {biographies.length === 1 ? "biography" : "biographies"}
           </Paragraph>
         </div>
 
@@ -29,82 +31,56 @@ const BiographyPreview = ({ data, onEdit }: BiographyPreviewProps) => {
           className="absolute -bottom-5 right-8 flex items-center gap-2 bg-primary hover:bg-primary/90 text-white shadow-lg shadow-primary/25 px-5 py-5 rounded-xl transition-all hover:scale-105"
         >
           <Edit className="w-4 h-4" />
-          Edit Biography
+          Edit Biographies
         </Button>
       </div>
 
-      <div className="p-8 pt-10 space-y-4">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div className="bg-light rounded-xl p-4 border border-border">
-            <Paragraph className="text-xs! text-secondary-foreground uppercase tracking-wider mb-1">
-              English Name
-            </Paragraph>
-            <Paragraph className="text-sm! font-medium text-secondary-dark">
-              {data.nameEn || "—"}
-            </Paragraph>
-          </div>
-          {/* Bangla content hidden
-          <div className="bg-light rounded-xl p-4 border border-border">
-            <Paragraph className="text-xs! text-secondary-foreground uppercase tracking-wider mb-1">
-              Bengali Name
-            </Paragraph>
-            <Paragraph className="text-sm! font-medium text-secondary-dark">
-              {data.nameBn || "—"}
-            </Paragraph>
-          </div>
-          */}
-          <div className="bg-light rounded-xl p-4 border border-border">
-            <Paragraph className="text-xs! text-secondary-foreground uppercase tracking-wider mb-1">
-              English Designation
-            </Paragraph>
-            <Paragraph className="text-sm! font-medium text-secondary-dark">
-              {data.designationEn || "—"}
-            </Paragraph>
-          </div>
-          {/* Bangla content hidden
-          <div className="bg-light rounded-xl p-4 border border-border">
-            <Paragraph className="text-xs! text-secondary-foreground uppercase tracking-wider mb-1">
-              Bengali Designation
-            </Paragraph>
-            <Paragraph className="text-sm! font-medium text-secondary-dark">
-              {data.designationBn || "—"}
-            </Paragraph>
-          </div>
-          */}
-        </div>
-
-        <div className="bg-light rounded-xl p-4 border border-border">
-          <Paragraph className="text-xs! text-secondary-foreground uppercase tracking-wider mb-2">
-            Profile Image
-          </Paragraph>
-          {data.imageUrl ? (
-            <div className="relative w-24 h-24 rounded-lg overflow-hidden border border-border">
-              <Image
-                src={data.imageUrl}
-                alt={data.nameEn}
-                fill
-                className="object-cover"
-              />
-            </div>
-          ) : (
-            <Paragraph className="text-sm! text-muted-foreground">
-              No image uploaded
-            </Paragraph>
-          )}
-        </div>
-
-        <div className="flex items-center gap-2">
-          <span className="text-xs text-secondary-foreground">Status:</span>
-          <span
-            className={`text-xs px-2 py-0.5 rounded-full font-medium ${
-              data.status === "ACTIVE"
-                ? "bg-green-100 text-green-700"
-                : "bg-light-silver text-secondary-foreground"
-            }`}
+      <div className="p-8 pt-10 space-y-3">
+        {biographies.map((biography, index) => (
+          <div
+            key={biography.id ?? index}
+            className="flex items-center gap-4 bg-light rounded-xl p-4 border border-border"
           >
-            {data.status}
-          </span>
-        </div>
+            <span
+              title="Position"
+              className="w-6 shrink-0 font-mono text-xs text-secondary-foreground tabular-nums"
+            >
+              {String(biography.position ?? index + 1).padStart(2, "0")}
+            </span>
+            <div className="relative w-16 h-16 shrink-0 rounded-lg overflow-hidden border border-border bg-card">
+              {biography.imageUrl ? (
+                <Image
+                  src={biography.imageUrl}
+                  alt={biography.nameEn}
+                  fill
+                  className="object-cover"
+                />
+              ) : (
+                <UserRound
+                  aria-label="No image uploaded"
+                  className="absolute inset-0 m-auto w-6 h-6 text-muted-foreground"
+                />
+              )}
+            </div>
+            <div className="min-w-0 flex-1">
+              <Paragraph className="text-sm! font-medium text-secondary-dark truncate">
+                {biography.nameEn || "—"}
+              </Paragraph>
+              <Paragraph className="text-xs! text-secondary-foreground truncate">
+                {biography.designationEn || "—"}
+              </Paragraph>
+            </div>
+            <span
+              className={`shrink-0 text-xs px-2 py-0.5 rounded-full font-medium ${
+                biography.status === "ACTIVE"
+                  ? "bg-green-100 text-green-700"
+                  : "bg-light-silver text-secondary-foreground"
+              }`}
+            >
+              {biography.status}
+            </span>
+          </div>
+        ))}
       </div>
     </div>
   );

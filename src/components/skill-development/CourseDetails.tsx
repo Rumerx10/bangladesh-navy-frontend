@@ -40,10 +40,10 @@ const CourseDetails = ({ course }: CourseDetailsProps) => {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
           >
-            <span className="px-3 py-1 bg-blue-500 text-white text-[10px] font-bold uppercase tracking-widest rounded-full mb-4 inline-block">
+            <span className="px-3 py-1 bg-blue-500 text-white text-2xs font-bold uppercase tracking-widest rounded-full mb-4 inline-block">
               {course.category}
             </span>
-            <h1 className="text-3xl lg:text-5xl font-bold text-white mb-6 max-w-4xl">
+            <h1 className="text-page-title font-bold text-white mb-6 max-w-4xl">
               {course.title}
             </h1>
             <div className="flex flex-wrap gap-6 text-white/90">
@@ -75,7 +75,7 @@ const CourseDetails = ({ course }: CourseDetailsProps) => {
             {/* Left Content */}
             <div className="flex-1">
               <div className="mb-12">
-                <h2 className="text-2xl font-bold text-pBlue mb-6 flex items-center gap-3">
+                <h2 className="text-heading font-bold text-pBlue mb-6 flex items-center gap-3">
                   <BookOpen className="text-blue-600" />
                   Course Overview
                 </h2>
@@ -88,7 +88,7 @@ const CourseDetails = ({ course }: CourseDetailsProps) => {
               </div>
 
               <div className="mb-12">
-                <h2 className="text-2xl font-bold text-pBlue mb-6">
+                <h2 className="text-heading font-bold text-pBlue mb-6">
                   What You Will Learn
                 </h2>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -114,7 +114,7 @@ const CourseDetails = ({ course }: CourseDetailsProps) => {
               </div>
 
               <div>
-                <h2 className="text-2xl font-bold text-pBlue mb-8">
+                <h2 className="text-heading font-bold text-pBlue mb-8">
                   Course Plan & Curriculum
                 </h2>
                 <div className="space-y-4">
@@ -138,7 +138,7 @@ const CourseDetails = ({ course }: CourseDetailsProps) => {
                         <div className="bg-light rounded-2xl p-6 border border-border group-hover:border-blue-200 group-hover:shadow-md transition-all">
                           <h4 className="font-bold text-pBlue mb-2 flex items-center justify-between">
                             Week {step.week}: {step.title}
-                            <span className="text-[10px] uppercase text-blue-500 font-bold bg-blue-50 px-2 py-1 rounded">
+                            <span className="text-2xs uppercase text-blue-500 font-bold bg-blue-50 px-2 py-1 rounded">
                               Module {index + 1}
                             </span>
                           </h4>
@@ -160,7 +160,7 @@ const CourseDetails = ({ course }: CourseDetailsProps) => {
                   {/* Decorative circles */}
                   <div className="absolute top-0 right-0 w-32 h-32 bg-white/5 rounded-full -mr-16 -mt-16" />
 
-                  <h3 className="text-xl font-bold mb-6">
+                  <h3 className="text-lg font-bold mb-6">
                     Enroll in this Course
                   </h3>
                   <div className="space-y-4 mb-8">
@@ -184,7 +184,7 @@ const CourseDetails = ({ course }: CourseDetailsProps) => {
                   >
                     Apply Now
                   </button>
-                  <p className="text-[10px] text-white/40 text-center mt-4 uppercase tracking-widest font-medium">
+                  <p className="text-2xs text-white/40 text-center mt-4 uppercase tracking-widest font-medium">
                     Limited seats available for each batch
                   </p>
                 </div>

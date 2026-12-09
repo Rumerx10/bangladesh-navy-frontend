@@ -49,9 +49,7 @@ const AccountOrdersClient = () => {
   return (
     <div className="space-y-4 sm:space-y-5">
       <div>
-        <h1 className="text-xl font-bold text-foreground lg:text-2xl">
-          My Orders
-        </h1>
+        <h1 className="text-heading font-bold text-foreground">My Orders</h1>
         <p className="mt-0.5 text-sm text-secondary-foreground">
           Follow your orders from placement to delivery.
         </p>

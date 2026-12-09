@@ -69,6 +69,8 @@ export interface IBiography {
   messageEn: string;
   messageBn: string;
   imageUrl: string;
+  /** Display order, from 1 (set in the admin). */
+  position: number;
   status: "ACTIVE" | "INACTIVE";
   createdAt: string;
   updatedAt: string;

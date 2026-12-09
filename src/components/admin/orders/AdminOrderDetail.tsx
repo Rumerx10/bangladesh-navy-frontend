@@ -20,6 +20,7 @@ import {
   OrderSection,
   OrderTrackingView,
 } from "@/src/components/order/OrderParts";
+import { compactPhone } from "@/src/components/order/orderPhone";
 import { useGet } from "@/src/hooks/useGet";
 import {
   ArrowLeft,
@@ -85,7 +86,12 @@ const AdminOrderDetail = ({ id }: { id: string }) => {
             </h1>
             <p className="text-sm text-secondary-foreground">
               Placed {formatOrderDate(order.createdAt, true)} by{" "}
-              {order.shippingAddress.fullName}
+              {order.shippingAddress?.fullName ?? order.phone}
+              {!order.userId && (
+                <span className="ml-2 rounded bg-light-dark px-1.5 py-0.5 text-xs font-medium">
+                  Guest
+                </span>
+              )}
             </p>
           </div>
           <div className="flex flex-wrap gap-1.5">
@@ -125,7 +131,24 @@ const AdminOrderDetail = ({ id }: { id: string }) => {
           </OrderSection>
 
           <OrderSection title="Customer & delivery" icon={MapPin}>
-            <OrderAddressBlock address={order.shippingAddress} />
+            {order.shippingAddress ? (
+              <OrderAddressBlock address={order.shippingAddress} />
+            ) : (
+              <p className="text-sm text-muted-foreground">
+                No delivery address on this order.
+              </p>
+            )}
+            {/* The number the order was placed (and is tracked) with, when
+                it isn't the delivery phone already shown */}
+            {compactPhone(order.phone) !==
+              compactPhone(order.shippingAddress?.phone ?? "") && (
+              <p className="mt-3 border-t border-border pt-3 text-sm text-secondary-foreground">
+                Ordered with{" "}
+                <span className="font-medium text-foreground">
+                  {order.phone}
+                </span>
+              </p>
+            )}
           </OrderSection>
 
           <OrderSection title="Payment" icon={CreditCard}>

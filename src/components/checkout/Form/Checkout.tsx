@@ -3,7 +3,7 @@
 import { yupResolver } from "@hookform/resolvers/yup";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef } from "react";
-import { FormProvider, useForm } from "react-hook-form";
+import { FormProvider, useForm, useWatch } from "react-hook-form";
 import { toast } from "react-toastify";
 
 import { toAddressPayload } from "@/src/components/account/Address/Schema/addressSchema";
@@ -17,8 +17,15 @@ import {
   MAX_ORDER_ITEM_QUANTITY,
   ORDER_QUERY_KEYS,
 } from "@/src/components/cart/types/order";
+import { useAccountStatus } from "@/src/components/layout/rootLayout/Header/useAccountStatus";
+import {
+  compactPhone,
+  isBangladeshMobile,
+} from "@/src/components/order/orderPhone";
+import { savePlacedOrder } from "@/src/components/order/placedOrder";
 import { useGet } from "@/src/hooks/useGet";
 import { usePost } from "@/src/hooks/usePost";
+import { openLoginModal } from "@/src/lib/redux/features/auth/authSlice";
 import { clearCart } from "@/src/lib/redux/features/cart/cartSlice";
 import { useAppDispatch, useAppSelector } from "@/src/lib/redux/hooks";
 
@@ -34,35 +41,52 @@ const Checkout = () => {
   const { userInformation } = useAppSelector((state) => state.auth);
   const dispatch = useAppDispatch();
   const router = useRouter();
+  // Visitors check out as guests. Logging in from the form turns this into
+  // a customer's checkout, with their saved addresses.
+  const accountStatus = useAccountStatus();
+  const isSignedIn = accountStatus === "signed-in";
   // Set once the order is placed, so emptying the cart doesn't bounce the
   // customer to /cart on the way to the confirmation page.
   const placedRef = useRef(false);
 
-  const { data: addressData, isLoading: isAddressesLoading } = useGet<
+  const { data: addressData, isLoading: isAddressListLoading } = useGet<
     IAddress[]
-  >("/address", ADDRESSES_QUERY_KEY);
+  >("/address", ADDRESSES_QUERY_KEY, undefined, { enabled: isSignedIn });
   const addresses = useMemo(
-    () => (Array.isArray(addressData?.data) ? addressData.data : []),
-    [addressData]
+    () =>
+      isSignedIn && Array.isArray(addressData?.data) ? addressData.data : [],
+    [isSignedIn, addressData]
   );
+  // Until we know whether this is a guest, and a customer's addresses arrive.
+  const isAddressesLoading =
+    accountStatus === "loading" || (isSignedIn && isAddressListLoading);
 
   const methods = useForm<CheckoutSchemaForm>({
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     resolver: yupResolver(checkoutSchema) as any,
     defaultValues: checkoutDefaultValues,
   });
-  const { getValues, setValue } = methods;
+  const {
+    control,
+    getValues,
+    setValue,
+    formState: { dirtyFields },
+  } = methods;
+  const addressId = useWatch({ control, name: "addressId" });
 
-  // Pre-select the default address (the API lists it first), or open the
-  // new-address form when there are none saved yet.
+  // A customer starts on their default address (the API lists it first),
+  // unless they began typing one as a guest before logging in. Only
+  // customers have saved addresses.
   useEffect(() => {
-    if (isAddressesLoading) return;
-    if (addresses.length === 0) {
-      setValue("addressMode", "new");
-    } else if (!getValues("addressId")) {
-      setValue("addressId", addresses[0].id);
+    if (!isSignedIn) {
+      if (getValues("addressMode") === "saved") setValue("addressMode", "new");
+      return;
     }
-  }, [isAddressesLoading, addresses, getValues, setValue]);
+    if (isAddressesLoading || addresses.length === 0) return;
+    if (getValues("addressId")) return;
+    setValue("addressId", addresses[0].id);
+    if (!getValues("address")?.trim()) setValue("addressMode", "saved");
+  }, [isSignedIn, isAddressesLoading, addresses, getValues, setValue]);
 
   // Start a typed address with the account holder's name.
   useEffect(() => {
@@ -74,6 +98,24 @@ const Checkout = () => {
     userInformation?.firstName,
     userInformation?.lastName,
     getValues,
+    setValue,
+  ]);
+
+  // Suggest the mobile number from the account, or else the chosen saved
+  // address, until the customer types their own.
+  const selectedAddressPhone = addresses.find(
+    (address) => address.id === addressId
+  )?.phone;
+  useEffect(() => {
+    if (dirtyFields.phone) return;
+    const suggestion = [userInformation?.phone, selectedAddressPhone].find(
+      isBangladeshMobile
+    );
+    if (suggestion) setValue("phone", compactPhone(suggestion));
+  }, [
+    dirtyFields.phone,
+    userInformation?.phone,
+    selectedAddressPhone,
     setValue,
   ]);
 
@@ -94,7 +136,12 @@ const Checkout = () => {
       placedRef.current = true;
       dispatch(clearCart());
       toast.success(`Order ${order.orderNumber} placed`);
-      router.replace(`/checkout/success?order=${order.id}`);
+      // A guest can't fetch the order by id afterwards, so the confirmation
+      // page shows what came back here.
+      savePlacedOrder(order);
+      router.replace(
+        `/checkout/success?order=${order.id}&number=${encodeURIComponent(order.orderNumber)}`
+      );
     },
     [ADDRESSES_QUERY_KEY, ORDER_QUERY_KEYS.mine]
   );
@@ -109,18 +156,25 @@ const Checkout = () => {
       );
     }
 
+    const phone = compactPhone(values.phone);
+    const useSavedAddress =
+      isSignedIn && values.addressMode === "saved" && !!values.addressId;
+
     const payload: ICreateOrderPayload = {
+      phone,
       items: [...quantities].map(([productId, quantity]) => ({
         productId,
         quantity: Math.min(quantity, MAX_ORDER_ITEM_QUANTITY),
       })),
-      ...(values.addressMode === "saved" && values.addressId
+      ...(useSavedAddress
         ? { addressId: values.addressId }
         : {
             address: toAddressPayload({
-              label: values.label ?? "",
+              // A label names an address-book entry; a guest's address is
+              // kept on the order only.
+              label: isSignedIn ? (values.label ?? "") : "",
               fullName: values.fullName ?? "",
-              phone: values.phone ?? "",
+              phone,
               address: values.address ?? "",
               city: values.city ?? "",
               postcode: values.postcode ?? "",
@@ -139,11 +193,13 @@ const Checkout = () => {
     <FormProvider {...methods}>
       <CheckoutForm
         items={items}
+        accountStatus={accountStatus}
         addresses={addresses}
         isAddressesLoading={isAddressesLoading}
         isPending={isPending}
         error={error}
         onSubmit={onSubmit}
+        onLogIn={() => dispatch(openLoginModal())}
       />
     </FormProvider>
   );
