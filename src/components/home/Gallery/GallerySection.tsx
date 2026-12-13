@@ -1,8 +1,7 @@
 "use client";
-
+import { useState } from "react";
 import { ImageOff } from "lucide-react";
 import SectionTitle from "../../SectionTitle";
-import { useState } from "react";
 import GalleryViewer, {
   viewerOpening,
   type GalleryViewerOpening,
@@ -16,14 +15,9 @@ import GalleryLiveTiles, {
 
 const GallerySection = () => {
   const [viewing, setViewing] = useState<GalleryViewerOpening | null>(null);
-
   const { galleryItems, isLoading } = useGalleryList();
-
-  // The lowest positions, as many as the tiles hold — the hook has already
-  // ordered them ascending.
   const galleryImages = galleryItems.slice(0, LIVE_TILE_PHOTOS);
-
-  // Both bring their own section, sized to the screen under the header
+ 
   if (isLoading) return <GalleryLiveTilesSkeleton />;
 
   if (galleryImages.length === 0) {
