@@ -79,7 +79,7 @@ const UpdateQuerySuggestionStatus = ({
         if (!open) handleClose();
       }}
     >
-      <DialogContent className="bg-card min-w-[40vw] max-h-[90vh] overflow-y-auto">
+      <DialogContent className="bg-card min-w-[40vw] max-h-[90vh] overflow-y-auto overflow-x-hidden scrollbar-modern">
         <DialogHeader>
           <DialogTitle className="text-secondary text-xl font-semibold">
             Query / Suggestion Details
@@ -107,7 +107,7 @@ const UpdateQuerySuggestionStatus = ({
                     {item.label}
                   </p>
 
-                  <p className="text-sm font-medium text-secondary-dark">
+                  <p className="text-sm font-medium text-secondary-dark wrap-anywhere">
                     {item.value || "—"}
                   </p>
                 </div>
@@ -121,7 +121,7 @@ const UpdateQuerySuggestionStatus = ({
               </p>
 
               <div className="rounded-lg border border-border bg-card p-4 sm:p-5">
-                <p className="text-sm leading-6 text-secondary-dark whitespace-pre-wrap">
+                <p className="text-sm leading-6 text-secondary-dark whitespace-pre-wrap wrap-anywhere">
                   {initialValues.message || "No message provided."}
                 </p>
               </div>

@@ -5,6 +5,7 @@ import { useGet } from "@/src/hooks/useGet";
 import { mapToSelectOptions } from "@/src/utils/mapToSelectOptions";
 import { Button } from "@/src/components/ui/button";
 import InputLabel from "@/src/components/shared/InputLabel";
+import Paragraph from "@/src/components/shared/Paragraph";
 import SubmitButton from "@/src/components/shared/SubmitButton";
 import ErrorMessage from "@/src/components/shared/Errors/ErrorMessage";
 import ControlledInputField from "@/src/components/shared/FromController/ControlledInputField";
@@ -12,6 +13,15 @@ import ControlledSelectField from "@/src/components/shared/FromController/Contro
 import { ErrorType } from "@/src/components/shared/types/common";
 import { TidalStationFormValues } from "../Schema/tidalStationSchema";
 import { ITidalProductOption } from "../types";
+import { normalizeCoordinate } from "../../Schema/chartFormats";
+
+// On blur, a readable coordinate is rewritten in chart format ("22 14.5" →
+// "22°14.50'N"); one that can't be read is left as typed so the validation
+// message explains it.
+const tidyLatitude = (value: string) =>
+  normalizeCoordinate(value, "lat") ?? value;
+const tidyLongitude = (value: string) =>
+  normalizeCoordinate(value, "lon") ?? value;
 
 interface TidalStationFormProps {
   isEditMode?: boolean;
@@ -75,23 +85,35 @@ const TidalStationForm = ({
         />
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div>
-          <InputLabel label="Latitude" required />
-          <ControlledInputField
-            className="bg-light"
-            name="latitude"
-            placeholder="e.g. 22° 14.5' N"
-          />
+      <div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <InputLabel label="Latitude" required />
+            <ControlledInputField
+              className="bg-light"
+              name="latitude"
+              maxLength={24}
+              autoComplete="off"
+              placeholder="e.g. 22°14.50'N or 22 14.5"
+              formatOnBlur={tidyLatitude}
+            />
+          </div>
+          <div>
+            <InputLabel label="Longitude" required />
+            <ControlledInputField
+              className="bg-light"
+              name="longitude"
+              maxLength={24}
+              autoComplete="off"
+              placeholder="e.g. 091°48.20'E or 91 48.2"
+              formatOnBlur={tidyLongitude}
+            />
+          </div>
         </div>
-        <div>
-          <InputLabel label="Longitude" required />
-          <ControlledInputField
-            className="bg-light"
-            name="longitude"
-            placeholder="e.g. 91° 48.2' E"
-          />
-        </div>
+        <Paragraph className="mt-2 text-xs! text-secondary-foreground">
+          No need to type ° or &apos; — enter 22 14.5 or 22.2417, and it&apos;s
+          put into chart format (22°14.50&apos;N) when you move on.
+        </Paragraph>
       </div>
 
       <div>

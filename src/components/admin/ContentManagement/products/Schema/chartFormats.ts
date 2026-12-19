@@ -47,30 +47,46 @@ export const parseCoordinate = (
   input: string | null | undefined,
   axis: CoordinateAxis
 ): ParsedCoordinate | null => {
+  const reading = readCoordinate(input, axis);
+  return typeof reading === "string" ? null : reading;
+};
+
+/** Why a coordinate couldn't be read. */
+type CoordinateProblem = "format" | "range" | "sixty" | "hemisphere" | "sign";
+
+/** parseCoordinate's reader: null when empty, otherwise the coordinate or the
+ *  reason it was rejected. */
+const readCoordinate = (
+  input: string | null | undefined,
+  axis: CoordinateAxis
+): ParsedCoordinate | CoordinateProblem | null => {
   let rest = (input ?? "").trim().toUpperCase();
   if (!rest) return null;
 
   // Hemisphere letter, before or after the numbers.
+  const [positive, negativeHemisphere] = HEMISPHERES[axis];
   let hemisphere: string | null = null;
   const letter = rest.match(/^([NSEW])\s*|\s*([NSEW])\.?$/);
   if (letter && letter.index !== undefined) {
     hemisphere = letter[1] ?? letter[2];
+    if (hemisphere !== positive && hemisphere !== negativeHemisphere)
+      return "hemisphere";
     rest =
       rest.slice(0, letter.index) + rest.slice(letter.index + letter[0].length);
   }
 
   const negative = rest.startsWith("-");
   if (negative) {
-    if (hemisphere) return null;
+    if (hemisphere) return "sign";
     rest = rest.slice(1);
   }
 
   // A lone decimal comma ("22,5") is a decimal point.
   rest = rest.replace(/^(\d+),(\d+)$/, "$1.$2");
 
-  if (!COORDINATE_FILLER.test(rest)) return null;
+  if (!COORDINATE_FILLER.test(rest)) return "format";
   const parts = rest.match(/\d+(?:\.\d+)?/g);
-  if (!parts || parts.length > 3) return null;
+  if (!parts || parts.length > 3) return "format";
   const [first, second, third] = parts.map(Number);
 
   let degrees: number;
@@ -82,13 +98,15 @@ export const parseCoordinate = (
     degrees = Math.floor(first);
     minutes = (first - degrees) * 60;
   } else {
-    if (!Number.isInteger(first) || second >= 60) return null;
+    if (!Number.isInteger(first)) return "format";
+    if (second >= 60) return "sixty";
     degrees = first;
     if (parts.length === 2) {
       minutes = second;
       places = Math.min(3, Math.max(2, parts[1].split(".")[1]?.length ?? 0));
     } else {
-      if (!Number.isInteger(second) || third >= 60) return null;
+      if (!Number.isInteger(second)) return "format";
+      if (third >= 60) return "sixty";
       minutes = second + third / 60;
     }
   }
@@ -101,15 +119,8 @@ export const parseCoordinate = (
   }
 
   const decimal = degrees + rounded / 60;
-  if (decimal > MAX_DEGREES[axis]) return null;
+  if (decimal > MAX_DEGREES[axis]) return "range";
 
-  const [positive, negativeHemisphere] = HEMISPHERES[axis];
-  if (
-    hemisphere &&
-    hemisphere !== positive &&
-    hemisphere !== negativeHemisphere
-  )
-    return null;
   const h = hemisphere ?? (negative ? negativeHemisphere : positive);
 
   const degreesText = String(degrees).padStart(axis === "lat" ? 2 : 3, "0");
@@ -126,6 +137,36 @@ export const normalizeCoordinate = (
   input: string | null | undefined,
   axis: CoordinateAxis
 ) => parseCoordinate(input, axis)?.text ?? null;
+
+/**
+ * What's wrong with a coordinate, worded for the form — "Longitude can't be
+ * more than 180°" rather than just the example again. Null when it's empty
+ * or reads fine.
+ */
+export const coordinateError = (
+  input: string | null | undefined,
+  axis: CoordinateAxis
+): string | null => {
+  const reading = readCoordinate(input, axis);
+  if (typeof reading !== "string") return null;
+
+  const label = axis === "lat" ? "Latitude" : "Longitude";
+  const [positive, negative] = HEMISPHERES[axis];
+  switch (reading) {
+    case "range":
+      return `${label} can't be more than ${MAX_DEGREES[axis]}°`;
+    case "sixty":
+      return "Minutes and seconds must be less than 60";
+    case "hemisphere":
+      return `${label} must be ${positive} or ${negative}`;
+    case "sign":
+      return `Use a minus sign or ${positive}/${negative}, not both`;
+    default:
+      return axis === "lat"
+        ? "Enter a latitude like 22°29.00'N (or just 22 29)"
+        : "Enter a longitude like 089°27.40'E (or just 89 27.4)";
+  }
+};
 
 // ─── Scale ────────────────────────────────────────────────────────────────────
 

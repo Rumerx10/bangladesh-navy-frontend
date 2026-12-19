@@ -1,5 +1,6 @@
 import * as Yup from "yup";
 import {
+  coordinateError,
   normalizeCoordinate,
   normalizeEdition,
   normalizePlace,
@@ -16,6 +17,30 @@ const SUPPORTED_FORMATS = [
 ];
 const MAX_FILE_SIZE = 5 * 1024 * 1024;
 
+// ── English-only text ────────────────────────────────────────────────────────
+// The English name and description reject any letter, digit or mark outside
+// A–Z / 0–9, so Bangla (or any other script) can't slip in, whether on its own
+// or mixed in with English words. Punctuation and symbols such as °, – and ’
+// are still fine, but there must be at least one English letter.
+
+const NON_ENGLISH_CHARACTER = /(?![A-Za-z0-9])[\p{L}\p{M}\p{N}]/u;
+const ENGLISH_LETTER = /[A-Za-z]/;
+
+/** Trimmed text that, when filled in, has to be written in English. */
+const englishText = (label: string) =>
+  Yup.string()
+    .trim()
+    .test(
+      "english-only",
+      `${label} must be in English — remove any Bangla or other non-English characters`,
+      (value) => !value || !NON_ENGLISH_CHARACTER.test(value)
+    )
+    .test(
+      "has-english",
+      `${label} must contain English text`,
+      (value) => !value || ENGLISH_LETTER.test(value)
+    );
+
 // ── Nautical chart details ───────────────────────────────────────────────────
 // All optional. Each field accepts whatever its reader in ./chartFormats can
 // make sense of — "22 29.5 N", "1:12500", "3rd edition" — and is saved in the
@@ -25,7 +50,7 @@ const MAX_FILE_SIZE = 5 * 1024 * 1024;
 /** Optional text field, validated and normalised by `normalize`. */
 const chartField = (
   normalize: (value: string) => string | null,
-  message: string
+  message: Yup.Message
 ) =>
   Yup.string()
     .transform((value) =>
@@ -40,11 +65,11 @@ const chartField = (
 
 const latitude = chartField(
   (value) => normalizeCoordinate(value, "lat"),
-  "Enter a latitude like 22°29.00'N (or just 22 29)"
+  ({ value }) => coordinateError(value, "lat")
 );
 const longitude = chartField(
   (value) => normalizeCoordinate(value, "lon"),
-  "Enter a longitude like 089°27.40'E (or just 89 27.4)"
+  ({ value }) => coordinateError(value, "lon")
 );
 
 const chartDate = (label: string) =>
@@ -58,11 +83,11 @@ const chartDate = (label: string) =>
     .optional();
 
 export const productSchema = Yup.object({
-  nameEn: Yup.string()
+  nameEn: englishText("Name")
     .required("English name is required")
     .max(200, "Max 200 characters"),
   nameBn: Yup.string().max(200, "Max 200 characters").optional(),
-  descriptionEn: Yup.string().optional(),
+  descriptionEn: englishText("Description").optional(),
   descriptionBn: Yup.string().optional(),
   category: Yup.string()
     .oneOf(["", "PAPPER_CHART", "ELECTRONIC_NAVIGATIONAL_CHART", "TIDAL"])
