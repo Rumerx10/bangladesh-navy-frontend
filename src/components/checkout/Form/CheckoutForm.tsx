@@ -338,11 +338,7 @@ const CheckoutForm = ({
 
               <p className="mt-3 text-center text-xs leading-relaxed text-muted-foreground">
                 Final prices are taken from the catalogue when the order is
-<<<<<<< HEAD
-                placed. Orders start as pending and unpaid;{" "}
-=======
                 placed. You&apos;ll then pay on Trust Bank&apos;s secure page;{" "}
->>>>>>> 0a998ec4e61138313728a37a60482e387ad8a2ad
                 {isSignedIn
                   ? "you can follow each step from My Orders."
                   : "you can follow each step with your order number or mobile number."}

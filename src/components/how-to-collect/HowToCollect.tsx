@@ -160,19 +160,11 @@ const HowToCollect = () => {
                             </div>
                             <div className="min-w-0">
                               <span
-<<<<<<< HEAD
                                 className={`block text-2xs font-bold uppercase tracking-widest wrap-break-word ${theme.phase}`}
                               >
                                 {step.stepName}
                               </span>
                               <h3 className="mt-1 text-lg font-semibold text-pBlue leading-snug wrap-break-word">
-=======
-                                className={`text-2xs font-bold uppercase tracking-widest ${theme.phase}`}
-                              >
-                                {step.stepName}
-                              </span>
-                              <h3 className="mt-1 text-lg font-semibold text-pBlue leading-snug">
->>>>>>> 0a998ec4e61138313728a37a60482e387ad8a2ad
                                 {step.title}
                               </h3>
                             </div>

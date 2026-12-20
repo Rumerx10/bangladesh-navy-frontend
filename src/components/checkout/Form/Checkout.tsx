@@ -3,11 +3,7 @@
 import { yupResolver } from "@hookform/resolvers/yup";
 import { Loader2 } from "lucide-react";
 import { useRouter } from "next/navigation";
-<<<<<<< HEAD
-import { useEffect, useMemo, useRef } from "react";
-=======
 import { useEffect, useMemo, useRef, useState } from "react";
->>>>>>> 0a998ec4e61138313728a37a60482e387ad8a2ad
 import { FormProvider, useForm, useWatch } from "react-hook-form";
 import { toast } from "react-toastify";
 
@@ -28,10 +24,7 @@ import {
   isBangladeshMobile,
 } from "@/src/components/order/orderPhone";
 import { savePlacedOrder } from "@/src/components/order/placedOrder";
-<<<<<<< HEAD
-=======
 import { useStartPayment } from "@/src/components/order/useStartPayment";
->>>>>>> 0a998ec4e61138313728a37a60482e387ad8a2ad
 import { useGet } from "@/src/hooks/useGet";
 import { usePost } from "@/src/hooks/usePost";
 import { openLoginModal } from "@/src/lib/redux/features/auth/authSlice";
@@ -155,11 +148,6 @@ const Checkout = () => {
       // A guest can't fetch the order by id afterwards, so the confirmation
       // page shows what came back here.
       savePlacedOrder(order);
-<<<<<<< HEAD
-      router.replace(
-        `/checkout/success?order=${order.id}&number=${encodeURIComponent(order.orderNumber)}`
-      );
-=======
 
       if (order.totalAmount <= 0) {
         router.replace(confirmationHref(order));
@@ -172,7 +160,6 @@ const Checkout = () => {
         returnTo: confirmationHref(order),
         onError: () => router.replace(confirmationHref(order)),
       });
->>>>>>> 0a998ec4e61138313728a37a60482e387ad8a2ad
     },
     [ADDRESSES_QUERY_KEY, ORDER_QUERY_KEYS.mine]
   );

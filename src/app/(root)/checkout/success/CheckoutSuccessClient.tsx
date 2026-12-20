@@ -11,10 +11,7 @@ import {
   formatMoney,
   itemCountLabel,
 } from "@/src/components/order/orderDisplay";
-<<<<<<< HEAD
-=======
 import PayNowButton from "@/src/components/order/PayNowButton";
->>>>>>> 0a998ec4e61138313728a37a60482e387ad8a2ad
 import {
   PlacedOrder,
   usePlacedOrder,

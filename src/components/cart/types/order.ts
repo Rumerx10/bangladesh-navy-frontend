@@ -125,8 +125,6 @@ export interface IOrderTracking {
   updatedAt: string;
 }
 
-<<<<<<< HEAD
-=======
 /** POST /payment/orders/:orderId/trust-bank: one payment attempt. The API
  *  takes the amount from the order. */
 export interface IPaymentSession {
@@ -166,7 +164,6 @@ export interface IPaymentTransaction {
   >;
 }
 
->>>>>>> 0a998ec4e61138313728a37a60482e387ad8a2ad
 /** One product on a new order. The API prices it from the catalogue. */
 export type IOrderLinePayload = { productId: string; quantity: number };
 
