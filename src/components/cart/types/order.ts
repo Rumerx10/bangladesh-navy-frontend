@@ -56,9 +56,10 @@ export interface IOrderPayment {
   tranId: string;
   status: PaymentAttemptStatus;
   amount: number;
-  /** Payment type, e.g. MOBILEBANKING, VISA. */
+  /** Trust Bank channel: ITCL, VM (Visa/Mastercard) or MB (mobile
+   *  banking). */
   cardBrand: string | null;
-  /** Exact channel, e.g. BKASH-BKash. */
+  /** Exact channel, e.g. "VM-Visa Master Card". */
   cardType: string | null;
   paidAt: string | null;
   createdAt: string;
@@ -122,6 +123,45 @@ export interface IOrderTracking {
   events: IOrderTrackingEvent[];
   createdAt: string;
   updatedAt: string;
+}
+
+/** POST /payment/orders/:orderId/trust-bank: one payment attempt. The API
+ *  takes the amount from the order. */
+export interface IPaymentSession {
+  tranId: string;
+  orderNumber: string;
+  amount: number;
+  currency: string;
+  /** Trust Bank's hosted page. Open it in the whole tab: the bank refuses to
+   *  be framed. */
+  paymentUrl: string;
+}
+
+/** The `status` the API puts on /payment/result when the bank sends the
+ *  customer back. Anyone can type that URL, so it only chooses wording; the
+ *  order's own paymentStatus says whether it was paid. */
+export type PaymentResultStatus =
+  "success" | "failed" | "cancelled" | "pending";
+
+/** POST /payment/transactions/:id/verify (admins): a payment attempt after
+ *  checking it with Trust Bank again. */
+export interface IPaymentTransaction {
+  id: string;
+  tranId: string;
+  orderId: string;
+  status: PaymentAttemptStatus;
+  amount: number;
+  currency: string;
+  cardBrand: string | null;
+  cardType: string | null;
+  /** Trust Bank's own reference for the payment. */
+  bankTranId: string | null;
+  paidAt: string | null;
+  gatewayResponse: Record<string, unknown> | null;
+  order: Pick<
+    IOrder,
+    "id" | "orderNumber" | "status" | "paymentStatus" | "totalAmount" | "items"
+  >;
 }
 
 /** One product on a new order. The API prices it from the catalogue. */

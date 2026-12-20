@@ -7,9 +7,11 @@ import {
   PaymentStatusBadge,
 } from "@/src/components/order/OrderBadges";
 import {
+  canPayOrder,
   formatMoney,
   itemCountLabel,
 } from "@/src/components/order/orderDisplay";
+import PayNowButton from "@/src/components/order/PayNowButton";
 import {
   PlacedOrder,
   usePlacedOrder,
@@ -107,6 +109,21 @@ const CheckoutSuccessClient = () => {
                 the order in My Orders.
               </p>
             )}
+          </div>
+        )}
+
+        {order && canPayOrder(order) && (
+          <div className="w-full space-y-2">
+            <PayNowButton
+              orderId={order.id}
+              status={order.status}
+              paymentStatus={order.paymentStatus}
+              className="w-full py-3"
+            />
+            <p className="text-xs text-muted-foreground">
+              The order is waiting for payment. You&apos;ll pay on Trust
+              Bank&apos;s secure page, then come back here.
+            </p>
           </div>
         )}
 

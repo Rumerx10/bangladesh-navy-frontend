@@ -17,6 +17,7 @@ import {
   compactPhone,
   isBangladeshMobile,
 } from "@/src/components/order/orderPhone";
+import PayNowButton from "@/src/components/order/PayNowButton";
 import { sanitizePhone } from "@/src/components/shared/FromController/ControlledPhoneField";
 import { useGet } from "@/src/hooks/useGet";
 import { Loader2, Package, PackageSearch } from "lucide-react";
@@ -171,9 +172,17 @@ const TrackOrderClient = () => {
               </div>
             }
           >
-            <p className="mb-5 text-xs text-muted-foreground">
-              Placed {formatOrderDate(tracking.createdAt, true)}
-            </p>
+            <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+              <p className="text-xs text-muted-foreground">
+                Placed {formatOrderDate(tracking.createdAt, true)}
+              </p>
+              <PayNowButton
+                orderId={tracking.orderId}
+                status={tracking.status}
+                paymentStatus={tracking.paymentStatus}
+                className="py-2"
+              />
+            </div>
             <OrderTrackingView tracking={tracking} />
           </OrderSection>
         ))}
