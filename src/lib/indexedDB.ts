@@ -25,7 +25,7 @@ function openDB(): Promise<IDBDatabase> {
 export async function getCartData<T>(key: string): Promise<T | undefined> {
   try {
     const db = await openDB();
-    return new Promise((resolve, reject) => {
+    return await new Promise((resolve, reject) => {
       const tx = db.transaction(STORE_NAME, "readonly");
       const store = tx.objectStore(STORE_NAME);
       const req = store.get(key);
@@ -40,7 +40,7 @@ export async function getCartData<T>(key: string): Promise<T | undefined> {
 export async function saveCartData<T>(key: string, data: T): Promise<void> {
   try {
     const db = await openDB();
-    return new Promise((resolve, reject) => {
+    return await new Promise((resolve, reject) => {
       const tx = db.transaction(STORE_NAME, "readwrite");
       const store = tx.objectStore(STORE_NAME);
       const req = store.put(data, key);
@@ -55,7 +55,7 @@ export async function saveCartData<T>(key: string, data: T): Promise<void> {
 export async function deleteCartData(key: string): Promise<void> {
   try {
     const db = await openDB();
-    return new Promise((resolve, reject) => {
+    return await new Promise((resolve, reject) => {
       const tx = db.transaction(STORE_NAME, "readwrite");
       const store = tx.objectStore(STORE_NAME);
       const req = store.delete(key);

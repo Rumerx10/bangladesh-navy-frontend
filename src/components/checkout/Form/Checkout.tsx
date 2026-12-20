@@ -1,8 +1,13 @@
 "use client";
 
 import { yupResolver } from "@hookform/resolvers/yup";
+import { Loader2 } from "lucide-react";
 import { useRouter } from "next/navigation";
+<<<<<<< HEAD
 import { useEffect, useMemo, useRef } from "react";
+=======
+import { useEffect, useMemo, useRef, useState } from "react";
+>>>>>>> 0a998ec4e61138313728a37a60482e387ad8a2ad
 import { FormProvider, useForm, useWatch } from "react-hook-form";
 import { toast } from "react-toastify";
 
@@ -23,6 +28,10 @@ import {
   isBangladeshMobile,
 } from "@/src/components/order/orderPhone";
 import { savePlacedOrder } from "@/src/components/order/placedOrder";
+<<<<<<< HEAD
+=======
+import { useStartPayment } from "@/src/components/order/useStartPayment";
+>>>>>>> 0a998ec4e61138313728a37a60482e387ad8a2ad
 import { useGet } from "@/src/hooks/useGet";
 import { usePost } from "@/src/hooks/usePost";
 import { openLoginModal } from "@/src/lib/redux/features/auth/authSlice";
@@ -36,6 +45,10 @@ import {
 } from "../Schema/checkoutSchema";
 import CheckoutForm from "./CheckoutForm";
 
+/** The confirmation page, which also offers Pay now. */
+const confirmationHref = (order: IOrder) =>
+  `/checkout/success?order=${order.id}&number=${encodeURIComponent(order.orderNumber)}`;
+
 const Checkout = () => {
   const { items, initialized } = useAppSelector((state) => state.cart);
   const { userInformation } = useAppSelector((state) => state.auth);
@@ -48,6 +61,9 @@ const Checkout = () => {
   // Set once the order is placed, so emptying the cart doesn't bounce the
   // customer to /cart on the way to the confirmation page.
   const placedRef = useRef(false);
+  // The order placed, while the tab is on its way to Trust Bank.
+  const [payingFor, setPayingFor] = useState<IOrder | null>(null);
+  const { startPayment } = useStartPayment();
 
   const { data: addressData, isLoading: isAddressListLoading } = useGet<
     IAddress[]
@@ -139,9 +155,24 @@ const Checkout = () => {
       // A guest can't fetch the order by id afterwards, so the confirmation
       // page shows what came back here.
       savePlacedOrder(order);
+<<<<<<< HEAD
       router.replace(
         `/checkout/success?order=${order.id}&number=${encodeURIComponent(order.orderNumber)}`
       );
+=======
+
+      if (order.totalAmount <= 0) {
+        router.replace(confirmationHref(order));
+        return;
+      }
+      // Straight on to Trust Bank. If the payment can't start, the
+      // confirmation page offers Pay now; Back from the bank lands there too.
+      setPayingFor(order);
+      startPayment(order.id, {
+        returnTo: confirmationHref(order),
+        onError: () => router.replace(confirmationHref(order)),
+      });
+>>>>>>> 0a998ec4e61138313728a37a60482e387ad8a2ad
     },
     [ADDRESSES_QUERY_KEY, ORDER_QUERY_KEYS.mine]
   );
@@ -186,6 +217,26 @@ const Checkout = () => {
 
     placeOrder({ data: payload });
   };
+
+  if (payingFor) {
+    return (
+      <div className="container px-4">
+        <div
+          role="status"
+          className="below-site-header mx-auto flex max-w-md flex-col items-center gap-4 pb-16 text-center lg:pb-24"
+        >
+          <Loader2 size={36} className="animate-spin text-primary" />
+          <h1 className="text-heading font-bold text-foreground">
+            Taking you to Trust Bank
+          </h1>
+          <p className="text-sm leading-relaxed text-muted-foreground">
+            Order {payingFor.orderNumber} is placed. You&apos;ll pay for it on
+            Trust Bank&apos;s secure page. Please don&apos;t close this tab.
+          </p>
+        </div>
+      </div>
+    );
+  }
 
   if (!initialized || items.length === 0) return null;
 

@@ -33,6 +33,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import UpdateOrderStatus from "./Form/UpdateOrderStatus";
+import VerifyPaymentButton from "./VerifyPaymentButton";
 
 const AdminOrderDetail = ({ id }: { id: string }) => {
   const { data, isLoading, isError } = useGet<IOrder>(
@@ -172,23 +173,32 @@ const AdminOrderDetail = ({ id }: { id: string }) => {
               ) : (
                 <ul className="space-y-2 border-t border-border pt-2">
                   {order.payments.map((payment) => (
-                    <li key={payment.id} className="text-xs">
-                      <p className="font-medium text-secondary-dark">
-                        {payment.tranId}{" "}
-                        <span className="font-normal text-muted-foreground lowercase">
-                          {payment.status}
-                        </span>
-                      </p>
-                      <p className="text-muted-foreground">
-                        {[
-                          payment.cardType ?? payment.cardBrand,
-                          formatMoney(payment.amount, order.currency),
-                        ]
-                          .filter(Boolean)
-                          .join(", ")}
-                        {" — "}
-                        {formatOrderDate(payment.createdAt, true)}
-                      </p>
+                    <li
+                      key={payment.id}
+                      className="flex items-start justify-between gap-3 text-xs"
+                    >
+                      <div className="min-w-0">
+                        <p className="font-medium break-all text-secondary-dark">
+                          {payment.tranId}{" "}
+                          <span className="font-normal text-muted-foreground lowercase">
+                            {payment.status}
+                          </span>
+                        </p>
+                        <p className="text-muted-foreground">
+                          {[
+                            payment.cardType ?? payment.cardBrand,
+                            formatMoney(payment.amount, order.currency),
+                          ]
+                            .filter(Boolean)
+                            .join(", ")}
+                          {" — "}
+                          {formatOrderDate(payment.createdAt, true)}
+                        </p>
+                      </div>
+                      <VerifyPaymentButton
+                        orderId={order.id}
+                        payment={payment}
+                      />
                     </li>
                   ))}
                 </ul>

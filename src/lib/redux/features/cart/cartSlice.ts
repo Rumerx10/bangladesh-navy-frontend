@@ -1,7 +1,13 @@
 "use client";
 
 import { ICartItem } from "@/src/components/cart/types/cart";
-import { createSlice, PayloadAction, createAsyncThunk } from "@reduxjs/toolkit";
+import {
+  createAsyncThunk,
+  createSlice,
+  current,
+  isDraft,
+  PayloadAction,
+} from "@reduxjs/toolkit";
 import { getCartData, saveCartData } from "@/src/lib/indexedDB";
 
 interface CartState {
@@ -22,9 +28,11 @@ export const initCart = createAsyncThunk("cart/init", async () => {
 
 const persistCart = (state: CartState) => {
   if (typeof window !== "undefined") {
-    saveCartData("cartState", {
-      items: state.items,
-    });
+    // Inside a reducer `state.items` is an Immer draft, which is revoked as
+    // soon as the reducer returns: before IndexedDB, which opens
+    // asynchronously, gets to clone it. Save a plain snapshot instead.
+    const items = isDraft(state.items) ? current(state.items) : state.items;
+    saveCartData("cartState", { items });
   }
 };
 

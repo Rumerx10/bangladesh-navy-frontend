@@ -74,6 +74,13 @@ export const canCustomerCancel = (
   order.status === OrderStatus.PENDING &&
   order.paymentStatus === PaymentStatus.UNPAID;
 
+/** An order can be paid through Trust Bank while it is open and unpaid, or
+ *  after a failed attempt. */
+export const canPayOrder = (order: Pick<IOrder, "status" | "paymentStatus">) =>
+  order.status !== OrderStatus.CANCELLED &&
+  (order.paymentStatus === PaymentStatus.UNPAID ||
+    order.paymentStatus === PaymentStatus.FAILED);
+
 /** Where an admin can move an order next. PROCESSING → DELIVERED covers
  *  digital charts, which are never shipped; CANCELLED is allowed from any
  *  state before SHIPPED. */
