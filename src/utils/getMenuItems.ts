@@ -1,6 +1,7 @@
 import {
   AlertTriangle,
   BookOpen,
+  CreditCard,
   GraduationCap,
   Home,
   Info,
@@ -133,6 +134,12 @@ const getMenuItems = (): MenuItem[] => {
       label: "Orders",
       icon: ShoppingCart,
       href: "/admin/orders",
+    },
+    {
+      segment: "Order Management",
+      label: "Payments",
+      icon: CreditCard,
+      href: "/admin/payments",
     },
     {
       segment: "User Management",

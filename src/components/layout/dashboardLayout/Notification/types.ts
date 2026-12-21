@@ -1,4 +1,5 @@
-export type NotificationType = "ORDER_PLACED" | "CONTACT_SUBMITTED";
+export type NotificationType =
+  "ORDER_PLACED" | "PAYMENT_RECEIVED" | "CONTACT_SUBMITTED";
 
 export interface INotification {
   id: string;
@@ -8,6 +9,9 @@ export interface INotification {
   data: {
     orderId?: string;
     orderNo?: string;
+    tranId?: string;
+    /** The order was already paid: this payment needs a refund. */
+    isDuplicate?: boolean;
     contactId?: string;
     contactType?: "CONTACT_INFORMATION" | "QUERY_SUGGESTION";
   } | null;
@@ -35,7 +39,10 @@ export const NOTIFICATION_LIST_LIMIT = 15;
 /** Where clicking a notification takes the admin; null when no admin page
  *  lists that record (general contact messages have none yet). */
 export const notificationHref = (n: INotification): string | null => {
-  if (n.type === "ORDER_PLACED" && n.data?.orderId) {
+  if (
+    (n.type === "ORDER_PLACED" || n.type === "PAYMENT_RECEIVED") &&
+    n.data?.orderId
+  ) {
     return `/admin/orders/${n.data.orderId}`;
   }
   if (

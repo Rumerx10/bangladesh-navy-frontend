@@ -11,8 +11,10 @@ import { usePatch } from "@/src/hooks/usePatch";
 import { cn } from "@/src/lib/utils";
 import { formatDistanceToNow } from "date-fns";
 import {
+  AlertTriangle,
   Bell,
   CheckCheck,
+  CreditCard,
   MessageSquare,
   ShoppingBag,
   Volume2,
@@ -182,6 +184,31 @@ const NotificationBell = () => {
   );
 };
 
+const notificationIcon = (n: INotification) => {
+  if (n.type === "PAYMENT_RECEIVED" && n.data?.isDuplicate) {
+    return {
+      icon: AlertTriangle,
+      className: "bg-red-500/10 text-red-600 dark:text-red-400",
+    };
+  }
+  if (n.type === "PAYMENT_RECEIVED") {
+    return {
+      icon: CreditCard,
+      className: "bg-violet-500/10 text-violet-600 dark:text-violet-400",
+    };
+  }
+  if (n.type === "ORDER_PLACED") {
+    return {
+      icon: ShoppingBag,
+      className: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400",
+    };
+  }
+  return {
+    icon: MessageSquare,
+    className: "bg-sky-500/10 text-sky-600 dark:text-sky-400",
+  };
+};
+
 const NotificationItem = ({
   notification,
   onClick,
@@ -189,9 +216,9 @@ const NotificationItem = ({
   notification: INotification;
   onClick: () => void;
 }) => {
-  const isOrder = notification.type === "ORDER_PLACED";
   const isUnread = !notification.readAt;
-  const Icon = isOrder ? ShoppingBag : MessageSquare;
+  const { icon: Icon, className: iconClassName } =
+    notificationIcon(notification);
 
   return (
     <li>
@@ -206,9 +233,7 @@ const NotificationItem = ({
         <span
           className={cn(
             "mt-0.5 grid size-8 shrink-0 place-items-center rounded-full",
-            isOrder
-              ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
-              : "bg-sky-500/10 text-sky-600 dark:text-sky-400"
+            iconClassName
           )}
         >
           <Icon className="size-4" aria-hidden />

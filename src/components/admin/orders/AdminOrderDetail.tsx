@@ -1,5 +1,6 @@
 "use client";
 
+import { paymentMethodLabel } from "@/src/components/admin/payments/paymentDisplay";
 import {
   IOrder,
   IOrderTracking,
@@ -179,14 +180,19 @@ const AdminOrderDetail = ({ id }: { id: string }) => {
                     >
                       <div className="min-w-0">
                         <p className="font-medium break-all text-secondary-dark">
-                          {payment.tranId}{" "}
+                          <Link
+                            href={`/admin/payments/${payment.id}`}
+                            className="hover:text-primary hover:underline"
+                          >
+                            {payment.tranId}
+                          </Link>{" "}
                           <span className="font-normal text-muted-foreground lowercase">
                             {payment.status}
                           </span>
                         </p>
                         <p className="text-muted-foreground">
                           {[
-                            payment.cardType ?? payment.cardBrand,
+                            paymentMethodLabel(payment),
                             formatMoney(payment.amount, order.currency),
                           ]
                             .filter(Boolean)

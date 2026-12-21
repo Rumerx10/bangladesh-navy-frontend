@@ -1,13 +1,18 @@
 "use client";
 
 import {
+  ITransactionDetail,
+  PAYMENT_ENDPOINTS,
+  PAYMENT_QUERY_KEYS,
+} from "@/src/components/admin/payments/types";
+import {
   IOrderPayment,
-  IPaymentTransaction,
   ORDER_QUERY_KEYS,
   PaymentAttemptStatus,
 } from "@/src/components/cart/types/order";
 import { IGenericErrorResponse } from "@/src/components/shared/types/common";
 import { usePost } from "@/src/hooks/usePost";
+import { cn } from "@/src/lib/utils";
 import { Loader2, ShieldCheck } from "lucide-react";
 import { toast } from "react-toastify";
 
@@ -30,12 +35,18 @@ const verifyErrorMessage = (error: IGenericErrorResponse) => {
 const VerifyPaymentButton = ({
   orderId,
   payment,
+  className,
 }: {
+  className?: string;
   orderId: string;
-  payment: IOrderPayment;
+  payment: Pick<IOrderPayment, "id" | "status"> & {
+    /** Null when the attempt never reached the bank; left out where the API
+     *  doesn't say. */
+    bankTranId?: string | null;
+  };
 }) => {
-  const { mutate, isPending } = usePost<IPaymentTransaction>(
-    `/payment/transactions/${payment.id}/verify`,
+  const { mutate, isPending } = usePost<ITransactionDetail>(
+    PAYMENT_ENDPOINTS.verify(payment.id),
     (transaction) => {
       const message = `${transaction.tranId}: Trust Bank reports ${transaction.status.toLowerCase()}`;
       if (transaction.status === "SUCCESS") toast.success(message);
@@ -45,10 +56,13 @@ const VerifyPaymentButton = ({
       ORDER_QUERY_KEYS.detail(orderId),
       ORDER_QUERY_KEYS.tracking(orderId),
       ORDER_QUERY_KEYS.admin,
+      PAYMENT_QUERY_KEYS.all,
     ]
   );
 
-  if (!VERIFIABLE.includes(payment.status)) return null;
+  if (!VERIFIABLE.includes(payment.status) || payment.bankTranId === null) {
+    return null;
+  }
 
   return (
     <button
@@ -61,7 +75,10 @@ const VerifyPaymentButton = ({
       }
       disabled={isPending}
       title="Check this payment with Trust Bank again"
-      className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-md border border-border px-2 py-1 text-xs font-medium text-secondary-dark transition-colors hover:bg-light-dark disabled:cursor-not-allowed disabled:opacity-60"
+      className={cn(
+        "inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-md border border-border px-2 py-1 text-xs font-medium text-secondary-dark transition-colors hover:bg-light-dark disabled:cursor-not-allowed disabled:opacity-60",
+        className
+      )}
     >
       {isPending ? (
         <Loader2 size={12} className="animate-spin" />

@@ -8,6 +8,7 @@ import {
 import { PRODUCT_CATEGORY_LABELS } from "@/src/components/admin/ContentManagement/products/types";
 import { Check, ImageIcon, Truck, X, type LucideIcon } from "lucide-react";
 import Image from "next/image";
+import type { IconType } from "react-icons";
 import {
   ORDER_STATUS_LABELS,
   formatMoney,
@@ -19,20 +20,35 @@ import {
 export const OrderSection = ({
   title,
   icon: Icon,
+  iconTile,
   action,
   children,
   className,
 }: {
   title: string;
-  icon: LucideIcon;
+  icon: LucideIcon | IconType;
+  /** Colours for a tile behind the icon; without it the icon stands alone. */
+  iconTile?: string;
   action?: React.ReactNode;
   children: React.ReactNode;
   className?: string;
 }) => (
   <section className={cn("rounded-xl border border-border bg-card", className)}>
     <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-3 sm:px-5">
-      <h2 className="flex items-center gap-2 text-base font-bold text-foreground">
-        <Icon size={16} className="text-primary" />
+      <h2 className="flex items-center gap-2.5 text-base font-bold text-foreground">
+        {iconTile ? (
+          <span
+            aria-hidden
+            className={cn(
+              "grid size-9 shrink-0 place-items-center rounded-lg",
+              iconTile
+            )}
+          >
+            <Icon size={22} />
+          </span>
+        ) : (
+          <Icon size={16} className="text-primary" />
+        )}
         {title}
       </h2>
       {action}
@@ -196,12 +212,20 @@ export const OrderItemThumb = ({
   </div>
 );
 
-export const OrderItemsList = ({ order }: { order: IOrder }) => (
+export const OrderItemsList = ({
+  order,
+  showImages = true,
+}: {
+  order: Pick<IOrder, "items" | "currency" | "totalAmount">;
+  showImages?: boolean;
+}) => (
   <div>
     <ul className="divide-y divide-border">
       {order.items.map((item) => (
         <li key={item.id} className="flex items-center gap-3 py-3 first:pt-0">
-          <OrderItemThumb src={item.image} alt={item.productNameEn} />
+          {showImages && (
+            <OrderItemThumb src={item.image} alt={item.productNameEn} />
+          )}
           <div className="min-w-0 flex-1">
             <p className="line-clamp-2 text-sm font-medium text-foreground">
               {item.productNameEn}

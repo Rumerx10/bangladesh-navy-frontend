@@ -1,3 +1,4 @@
+import PaymentSummary from "@/src/components/admin/payments/PaymentSummary";
 import { Metadata } from "next";
 import Link from "next/link";
 import {
@@ -8,6 +9,8 @@ import {
   GraduationCap,
   Phone,
   Users,
+  ShoppingCart,
+  CreditCard,
   ArrowRight,
   type LucideIcon,
 } from "lucide-react";
@@ -20,6 +23,18 @@ interface QuickLink {
 }
 
 const quickLinks: QuickLink[] = [
+  {
+    title: "Orders",
+    desc: "Review customer orders and move them along.",
+    href: "/admin/orders",
+    icon: ShoppingCart,
+  },
+  {
+    title: "Payments",
+    desc: "Trust Bank payments, sales totals and re-checks.",
+    href: "/admin/payments",
+    icon: CreditCard,
+  },
   {
     title: "Product Management",
     desc: "Manage nautical charts, products and categories.",
@@ -81,6 +96,32 @@ const AdminDashboardPage = () => {
           everything you need, in one place.
         </p>
       </header>
+
+      <section aria-labelledby="sales-heading">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h2
+              id="sales-heading"
+              className="text-xl font-bold text-pBlue lg:text-2xl"
+            >
+              Sales &amp; Payments
+            </h2>
+            <p className="mt-1 text-sm text-secondary-gray lg:text-base">
+              Totals for all orders so far.
+            </p>
+          </div>
+          <Link
+            href="/admin/payments"
+            className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline"
+          >
+            View payments
+            <ArrowRight className="size-4" />
+          </Link>
+        </div>
+        <div className="mt-6">
+          <PaymentSummary />
+        </div>
+      </section>
 
       {/* Quick access */}
       <div>
