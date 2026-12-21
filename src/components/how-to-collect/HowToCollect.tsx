@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import HowToCollectStepsSkeleton from "./Skeleton/HowToCollectStepsSkeleton";
 import Container from "@/src/components/shared/Container";
+import { cn } from "@/src/lib/utils";
 
 /* The accent tints are per-step brand colour, not semantic tokens, so each one
    needs an explicit dark cut: the light `-50` fills sit on a white card, and on
@@ -57,6 +58,12 @@ const detailHref = (value: string) => {
   }
   return undefined;
 };
+
+/** A detail sits on one line as "Label ······ value" while it's short; past
+ * about a line's worth of text the value drops under its label, left-aligned,
+ * instead of a right-aligned paragraph squeezed beside it. */
+const isLongDetail = (key: string, value: string) =>
+  key.length + value.length > 48 || value.includes("\n");
 
 const FlowPill = ({
   icon: Icon,
@@ -153,17 +160,17 @@ const HowToCollect = () => {
                             </div>
                             <div className="min-w-0">
                               <span
-                                className={`text-2xs font-bold uppercase tracking-widest ${theme.phase}`}
+                                className={`block text-2xs font-bold uppercase tracking-widest wrap-break-word ${theme.phase}`}
                               >
                                 {step.stepName}
                               </span>
-                              <h3 className="mt-1 text-lg font-semibold text-pBlue leading-snug">
+                              <h3 className="mt-1 text-lg font-semibold text-pBlue leading-snug wrap-break-word">
                                 {step.title}
                               </h3>
                             </div>
                           </div>
 
-                          <p className="mt-3 text-sm text-justify text-secondary-foreground leading-relaxed whitespace-pre-line">
+                          <p className="mt-3 text-sm text-justify text-secondary-foreground leading-relaxed whitespace-pre-line wrap-break-word">
                             {step.description}
                           </p>
 
@@ -173,12 +180,26 @@ const HowToCollect = () => {
                             >
                               {extraFields.map((detail, index) => {
                                 const href = detailHref(detail.value);
+                                const stacked = isLongDetail(
+                                  detail.key,
+                                  detail.value
+                                );
                                 return (
                                   <div
                                     key={`${detail.key}-${index}`}
-                                    className="flex items-start justify-between gap-3 text-sm"
+                                    className={cn(
+                                      "text-sm",
+                                      stacked
+                                        ? "space-y-0.5"
+                                        : "flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5"
+                                    )}
                                   >
-                                    <span className="shrink-0 font-medium text-foreground">
+                                    <span
+                                      className={cn(
+                                        "min-w-0 font-medium text-foreground wrap-break-word",
+                                        stacked && "block"
+                                      )}
+                                    >
                                       {detail.key}
                                     </span>
                                     {href ? (
@@ -194,12 +215,25 @@ const HowToCollect = () => {
                                             ? "noopener noreferrer"
                                             : undefined
                                         }
-                                        className={`text-right font-semibold hover:underline ${theme.phase}`}
+                                        className={cn(
+                                          "min-w-0 font-semibold hover:underline wrap-break-word",
+                                          stacked
+                                            ? "block"
+                                            : "ml-auto text-right",
+                                          theme.phase
+                                        )}
                                       >
                                         {detail.value}
                                       </a>
                                     ) : (
-                                      <span className="text-right text-secondary-foreground">
+                                      <span
+                                        className={cn(
+                                          "min-w-0 text-secondary-foreground whitespace-pre-line wrap-break-word",
+                                          stacked
+                                            ? "block"
+                                            : "ml-auto text-right"
+                                        )}
+                                      >
                                         {detail.value}
                                       </span>
                                     )}

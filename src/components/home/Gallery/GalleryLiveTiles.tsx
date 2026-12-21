@@ -5,6 +5,8 @@ import { ArrowRightIcon, ImagesIcon } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import {
+  memo,
+  useCallback,
   useEffect,
   useMemo,
   useRef,
@@ -20,9 +22,6 @@ import { IGalleryItem } from "./types";
 
 type TileSize = "small" | "medium" | "wide";
 
-/** The start screen's rhythm: photos in three sizes, two accent tiles set
- *  among them. Photo slots past the last image are skipped. Twelve photo
- *  slots, so the section shows up to twelve images. */
 type TileSlot =
   { kind: "photo"; size: TileSize } | { kind: "count" } | { kind: "all" };
 const RHYTHM: TileSlot[] = [
@@ -57,7 +56,6 @@ type WallTile =
   | { kind: "count"; size: "medium"; key: string }
   | { kind: "all"; size: "medium"; key: string };
 
-/** The tiles in order for these photos; accent tiles are medium. */
 const wallFor = (shown: { item: IGalleryItem; index: number }[]) => {
   let next = 0;
   return RHYTHM.flatMap((slot, k): WallTile[] => {
@@ -78,23 +76,15 @@ const wallFor = (shown: { item: IGalleryItem; index: number }[]) => {
 };
 
 /* ---------------------------------------------------------------------------
-   Layout. The wall fills the space under the header exactly, at any screen
-   size, and never leaves a hole. It is built in bands two rows tall: a wide
-   tile is four columns of a band, a medium one two, and small tiles stack in
-   pairs, one column each. A band that comes up short widens its widest tiles
-   until it is full. The column count is then whichever keeps the tiles
-   closest to their intended shapes (wide 2:1, the rest square) once
-   stretched over the space — few columns on a phone, more on a wide screen.
+   Layout (unchanged)
 --------------------------------------------------------------------------- */
 
 const BASE_WIDTH: Record<TileSize, number> = { small: 1, medium: 2, wide: 4 };
-/** Intended width ÷ height of each size. */
 const IDEAL_ASPECT: Record<TileSize, number> = {
   small: 1,
   medium: 1,
   wide: 2,
 };
-/** Gap between tiles in px (`gap-1.5`). */
 const GAP = 6;
 const MIN_COLUMNS = 4;
 const MAX_COLUMNS = 12;
@@ -107,7 +97,6 @@ interface Placement {
   h: number;
 }
 
-/** A block one band tall: a single tile, or two small ones stacked. */
 interface Piece {
   width: number;
   tiles: number[];
@@ -131,7 +120,6 @@ const piecesFor = (sizes: TileSize[]) => {
   return pieces;
 };
 
-/** Where each tile goes (by index into `sizes`), and the rows it all takes. */
 const layoutFor = (sizes: TileSize[], columns: number) => {
   const bands: Piece[][] = [];
   let band: Piece[] = [];
@@ -150,8 +138,6 @@ const layoutFor = (sizes: TileSize[], columns: number) => {
 
   const placements: Placement[] = [];
   bands.forEach((pieces, b) => {
-    // Spare columns go to the widest tiles first: a column more changes
-    // their shape least
     let spare = columns - pieces.reduce((sum, piece) => sum + piece.width, 0);
     const widest = [...pieces].sort((a, c) => c.width - a.width);
     for (let k = 0; spare > 0; k++, spare--) {
@@ -172,8 +158,6 @@ const layoutFor = (sizes: TileSize[], columns: number) => {
   return { rows: bands.length * 2, placements };
 };
 
-/** How far the tiles stray from their intended shapes, on average, with this
- *  many columns stretched over `width` × `height`. */
 const skewFor = (
   sizes: TileSize[],
   columns: number,
@@ -212,22 +196,32 @@ const placeAt = ({ col, row, w, h }: Placement): CSSProperties => ({
   gridRow: `${row} / span ${h}`,
 });
 
-/**
- * Exactly the screen under the fixed site header (`--site-header-h`, which the
- * header keeps up to date), so the whole wall shows at once. The small-viewport
- * unit keeps it steady while a phone's address bar slides in and out. Never
- * shorter than 30rem: below that the tiles would be too small to make out, so
- * very short screens scroll instead.
- */
 const SECTION =
   "flex h-[calc(100svh-var(--site-header-h,8.75rem))] min-h-[30rem] flex-col py-6 lg:py-8";
 
+/* ---------------------------------------------------------------------------
+   Highlight config + helpers
+--------------------------------------------------------------------------- */
+
+/** The one loud accent color, applied to at most two random tiles at a time. */
+const HIGHLIGHT_BG = "bg-[#df1e2f]";
+const HIGHLIGHT_COUNT = 2;
+const HIGHLIGHT_INTERVAL_MS = 5000;
+const NO_HIGHLIGHTS: ReadonlySet<string> = new Set();
+
 const PRESS = { scale: 0.95 };
+const LABEL = "text-xs lowercase [text-shadow:0_1px_3px_rgb(0_0_0/0.6)]";
 
 const categoryOf = (item: IGalleryItem) =>
   item.galleryCategory?.nameEn ?? "Gallery";
 
-/** The size of an element, kept up to date. Null until first measured. */
+const pick = (pool: IGalleryItem[], start: number, n: number) =>
+  Array.from({ length: n }, (_, k) => pool[(start + k) % pool.length]);
+
+/** Base tile background, swapped for the accent when highlighted. */
+const tileBg = (highlighted: boolean, baseClass: string) =>
+  highlighted ? HIGHLIGHT_BG : baseClass;
+
 const useElementSize = () => {
   const ref = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState<{ width: number; height: number } | null>(
@@ -245,7 +239,34 @@ const useElementSize = () => {
   return [ref, size] as const;
 };
 
-/** Takes all the height left in the section, split into equal rows. */
+/**
+ * Picks up to `count` keys at random and swaps the pick every `interval`.
+ * Starts empty (so server HTML and first client paint agree) and fills in
+ * on mount. Re-rolls immediately when `keys` changes (e.g. pivot switch).
+ */
+const useHighlights = (
+  keys: string[],
+  count = HIGHLIGHT_COUNT,
+  interval = HIGHLIGHT_INTERVAL_MS
+) => {
+  const [highlighted, setHighlighted] = useState<ReadonlySet<string>>(
+    () => new Set()
+  );
+
+  useEffect(() => {
+    if (keys.length === 0) return;
+    const shuffle = () => {
+      const shuffled = [...keys].sort(() => Math.random() - 0.5);
+      setHighlighted(new Set(shuffled.slice(0, Math.min(count, keys.length))));
+    };
+    shuffle();
+    const timer = setInterval(shuffle, interval);
+    return () => clearInterval(timer);
+  }, [keys, count, interval]);
+
+  return keys.length === 0 ? NO_HIGHLIGHTS : highlighted;
+};
+
 const TileWall = ({
   columns,
   rows,
@@ -270,23 +291,27 @@ const TileWall = ({
   </div>
 );
 
-/** A photo tile. Medium and wide ones are live: now and then the photo slides
- *  up to show its caption, then back, each on its own random clock. Pointing
- *  at a tile (or focusing it) brings its photo back and holds it there. */
-const LiveTile = ({
+/* ---------------------------------------------------------------------------
+   LiveTile
+--------------------------------------------------------------------------- */
+
+const LiveTile = memo(function LiveTile({
   item,
   size,
   style,
   paused,
+  highlighted,
+  index,
   onOpen,
 }: {
   item: IGalleryItem;
   size: TileSize;
   style: CSSProperties;
   paused: boolean;
-  /** `frame` is the photo's frame, for the photo to fly out of. */
-  onOpen: (frame: HTMLElement | null) => void;
-}) => {
+  highlighted: boolean;
+  index: number;
+  onOpen: (index: number, frame: HTMLElement | null) => void;
+}) {
   const [peek, setPeek] = useState(false);
   const [held, setHeld] = useState(false);
   const showCaption = peek && !held && !paused;
@@ -302,12 +327,31 @@ const LiveTile = ({
     return () => clearTimeout(timer);
   }, [size]);
 
+  // The photo is the expensive subtree; keep it stable across peek/held.
+  const photo = useMemo(
+    () => (
+      <span
+        data-gallery-photo={item.id}
+        className="relative h-full w-full shrink-0 overflow-hidden"
+      >
+        <Image
+          src={item.imageUrl}
+          alt={item.titleEn}
+          fill
+          sizes={size === "small" ? "15vw" : "(min-width: 1024px) 50vw, 100vw"}
+          className="object-cover transition-transform duration-700 group-hover:scale-105"
+        />
+      </span>
+    ),
+    [item.id, item.imageUrl, item.titleEn, size]
+  );
+
   return (
     <motion.button
       type="button"
       whileTap={PRESS}
       onClick={(event) =>
-        onOpen(event.currentTarget.querySelector("[data-gallery-photo]"))
+        onOpen(index, event.currentTarget.querySelector("[data-gallery-photo]"))
       }
       onPointerEnter={() => setHeld(true)}
       onPointerLeave={() => setHeld(false)}
@@ -315,28 +359,23 @@ const LiveTile = ({
       onBlur={() => setHeld(false)}
       aria-label={`Open ${item.titleEn}`}
       style={style}
-      className="group relative overflow-hidden bg-brand-blue text-left text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500"
+      className={cn(
+        "group relative overflow-hidden text-left text-white transition-colors duration-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500",
+        tileBg(highlighted, "bg-brand-blue")
+      )}
     >
       <motion.span
-        className="absolute inset-0 flex flex-col"
+        className="absolute inset-0 flex flex-col will-change-transform"
         animate={{ y: showCaption ? "-100%" : "0%" }}
         transition={{ duration: 0.7, ease: [0.7, 0, 0.25, 1] }}
       >
+        {photo}
         <span
-          data-gallery-photo={item.id}
-          className="relative h-full w-full shrink-0 overflow-hidden"
+          className={cn(
+            "flex h-full w-full shrink-0 flex-col justify-end p-3 pb-8 transition-colors duration-500",
+            tileBg(highlighted, "bg-brand-blue")
+          )}
         >
-          <Image
-            src={item.imageUrl}
-            alt={item.titleEn}
-            fill
-            sizes={
-              size === "small" ? "15vw" : "(min-width: 1024px) 50vw, 100vw"
-            }
-            className="object-cover transition-transform duration-700 group-hover:scale-105"
-          />
-        </span>
-        <span className="flex h-full w-full shrink-0 flex-col justify-end bg-brand-blue p-3 pb-8">
           <span className="line-clamp-2 text-lg leading-tight font-light lg:text-2xl">
             {item.titleEn}
           </span>
@@ -349,20 +388,17 @@ const LiveTile = ({
       )}
     </motion.button>
   );
-};
+});
 
-/** How far an accent tile leans toward the pointer, in degrees. */
+/* ---------------------------------------------------------------------------
+   FlipTile
+--------------------------------------------------------------------------- */
+
 const TILT = 12;
 const LEAN = { stiffness: 220, damping: 20 };
-// A little past and back: the tile lands with some weight.
 const FLIP = { type: "spring", stiffness: 70, damping: 12 } as const;
 
-/** An accent tile with two faces. Now and then it flips over, top to bottom
- *  like a Windows Phone flip tile, each on its own random clock. Pointed at,
- *  it lifts and leans in 3D, pressed in under the pointer, and holds the face
- *  it shows. The back is drawn for each `turn`, so it can change while it's
- *  out of sight. With `href` it is a link. */
-const FlipTile = ({
+const FlipTile = memo(function FlipTile({
   style,
   href,
   label,
@@ -374,10 +410,9 @@ const FlipTile = ({
   label?: string;
   front: ReactNode;
   back: (turn: number) => ReactNode;
-}) => {
+}) {
   const [flipped, setFlipped] = useState(false);
   const [held, setHeld] = useState(false);
-  // Flips back to the front so far.
   const [turn, setTurn] = useState(0);
 
   useEffect(() => {
@@ -392,7 +427,6 @@ const FlipTile = ({
     return () => clearTimeout(timer);
   }, [held]);
 
-  // Where the pointer is over the tile, 0–1 each way; the middle at rest.
   const pointerX = useMotionValue(0.5);
   const pointerY = useMotionValue(0.5);
   const x = useSpring(pointerX, LEAN);
@@ -400,40 +434,47 @@ const FlipTile = ({
   const rotateY = useTransform(x, [0, 1], [-TILT, TILT]);
   const rotateX = useTransform(y, [0, 1], [TILT, -TILT]);
 
-  // Measured on the outer element, which never moves, so the lean can't
-  // feed back into itself.
+  // Measure once per hover so the spring tick doesn't trigger layout.
+  const box = useRef<DOMRect | null>(null);
   const lean = (event: ReactPointerEvent<HTMLElement>) => {
-    const rect = event.currentTarget.getBoundingClientRect();
+    const rect = box.current;
+    if (!rect) return;
     pointerX.set((event.clientX - rect.left) / rect.width);
     pointerY.set((event.clientY - rect.top) / rect.height);
   };
+
   const outer = {
     style,
     "aria-label": label,
-    onPointerEnter: () => setHeld(true),
+    onPointerEnter: (event: ReactPointerEvent<HTMLElement>) => {
+      box.current = event.currentTarget.getBoundingClientRect();
+      setHeld(true);
+    },
     onPointerMove: lean,
     onPointerLeave: () => {
+      box.current = null;
       setHeld(false);
       pointerX.set(0.5);
       pointerY.set(0.5);
     },
     onFocus: () => setHeld(true),
     onBlur: () => setHeld(false),
-    // Lifted above its neighbours while it leans out over them
     className:
       "relative block perspective-midrange hover:z-10 focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500",
   };
 
+  const backFace = useMemo(() => back(turn), [back, turn]);
+
   const faces = (
     <motion.span
-      className="block h-full w-full transform-3d"
+      className="block h-full w-full transform-3d will-change-transform"
       style={{ rotateX, rotateY }}
       initial={false}
       animate={{ scale: held ? 1.04 : 1 }}
       whileTap={PRESS}
     >
       <motion.span
-        className="relative block h-full w-full transform-3d"
+        className="relative block h-full w-full transform-3d will-change-transform"
         initial={false}
         animate={{ rotateX: flipped ? 180 : 0 }}
         transition={FLIP}
@@ -441,14 +482,12 @@ const FlipTile = ({
           if (!flipped) setTurn((t) => t + 1);
         }}
       >
-        <span className="absolute inset-0 overflow-hidden backface-hidden">
-          {front}
-        </span>
+        <span className="absolute inset-0 backface-hidden">{front}</span>
         <span
           aria-hidden
-          className="absolute inset-0 rotate-x-180 overflow-hidden backface-hidden"
+          className="absolute inset-0 rotate-x-180 backface-hidden"
         >
-          {back(turn)}
+          {backFace}
         </span>
       </motion.span>
     </motion.span>
@@ -461,39 +500,156 @@ const FlipTile = ({
   ) : (
     <div {...outer}>{faces}</div>
   );
-};
+});
 
-/** `n` photos from `pool` from `start` on, round and round. */
-const pick = (pool: IGalleryItem[], start: number, n: number) =>
-  Array.from({ length: n }, (_, k) => pool[(start + k) % pool.length]);
+/* ---------------------------------------------------------------------------
+   Accent tiles — extracted so their memoized front/back survive the
+   highlight churn (parent re-renders every 5s).
+--------------------------------------------------------------------------- */
 
-const LABEL = "text-xs lowercase [text-shadow:0_1px_3px_rgb(0_0_0/0.6)]";
+const CountTile = memo(function CountTile({
+  style,
+  count,
+  pool,
+  highlighted,
+}: {
+  style: CSSProperties;
+  count: number;
+  pool: IGalleryItem[];
+  highlighted: boolean;
+}) {
+  const back = useCallback(
+    (turn: number) => (
+      <span
+        className={cn(
+          "relative grid h-full grid-cols-2 grid-rows-2 gap-0.5 text-white transition-colors duration-500",
+          tileBg(highlighted, "bg-sky-700")
+        )}
+      >
+        {pick(pool, turn * 4, 4).map((item, k) => (
+          <span key={k} className="relative">
+            <Image
+              src={item.imageUrl}
+              alt=""
+              fill
+              sizes="(min-width: 1024px) 10vw, 25vw"
+              className="object-cover"
+            />
+          </span>
+        ))}
+        <span className={`absolute bottom-2 left-3 ${LABEL}`}>photos</span>
+      </span>
+    ),
+    [pool, highlighted]
+  );
+
+  const front = useMemo(
+    () => (
+      <span
+        className={cn(
+          "@container flex h-full flex-col justify-between p-3 text-white transition-colors duration-500",
+          tileBg(highlighted, "bg-sky-700")
+        )}
+      >
+        <ImagesIcon
+          aria-hidden
+          className="size-6 self-end opacity-90 lg:size-7"
+        />
+        <span className="text-[clamp(2rem,40cqw,4.5rem)] leading-none font-extralight tabular-nums">
+          {count}
+        </span>
+        <span className="text-xs lowercase">photos</span>
+      </span>
+    ),
+    [count, highlighted]
+  );
+
+  return <FlipTile style={style} front={front} back={back} />;
+});
+
+const AllTile = memo(function AllTile({
+  style,
+  pool,
+  moreCount,
+  highlighted,
+}: {
+  style: CSSProperties;
+  pool: IGalleryItem[];
+  moreCount: number;
+  highlighted: boolean;
+}) {
+  // The back is fully covered by the image, so it stays on its normal bg.
+  const back = useCallback(
+    (turn: number) => {
+      const item = pool[pool.length - 1 - (turn % pool.length)];
+      return (
+        <span className="@container relative flex h-full flex-col justify-between bg-brand-blue p-3 text-white">
+          <Image
+            src={item.imageUrl}
+            alt=""
+            fill
+            sizes="(min-width: 1024px) 15vw, 50vw"
+            className="object-cover"
+          />
+          <span className="absolute inset-0 bg-linear-to-t from-brand-navy/85 via-brand-navy/25 to-brand-navy/10" />
+          <span className="relative text-[clamp(1.75rem,30cqw,3.5rem)] leading-none font-extralight tabular-nums">
+            {moreCount > 0 && `+${moreCount}`}
+          </span>
+          <span className={`relative flex items-center gap-1.5 ${LABEL}`}>
+            all photos
+            <ArrowRightIcon aria-hidden className="size-3.5" />
+          </span>
+        </span>
+      );
+    },
+    [pool, moreCount]
+  );
+
+  const front = useMemo(
+    () => (
+      <span
+        className={cn(
+          "flex h-full flex-col items-center justify-center gap-3 p-3 text-white transition-colors duration-500",
+          tileBg(highlighted, "bg-brand-blue")
+        )}
+      >
+        <span className="flex size-12 items-center justify-center rounded-full border-2 border-white">
+          <ArrowRightIcon aria-hidden className="size-6" />
+        </span>
+        <span className="text-xs lowercase">all photos</span>
+      </span>
+    ),
+    [highlighted]
+  );
+
+  return (
+    <FlipTile
+      style={style}
+      href="/about/gallery"
+      label="All photos"
+      front={front}
+      back={back}
+    />
+  );
+});
+
+/* ---------------------------------------------------------------------------
+   Gallery
+--------------------------------------------------------------------------- */
 
 interface GalleryLiveTilesProps {
-  /** Up to `LIVE_TILE_PHOTOS` images, in display order. Never empty. */
   items: IGalleryItem[];
-  /** The gallery's photos past the wall, shown on the accent tiles' backs. */
   more?: IGalleryItem[];
-  /** Opens the viewer on `items[index]`; `frame` is its tile's photo frame. */
   onOpen: (index: number, frame: HTMLElement | null) => void;
-  /** Holds every tile on its photo (while one is open full screen), so the
-   *  photo has its tile to fly home to. */
   paused?: boolean;
 }
 
-/**
- * The home gallery as a Windows Phone start screen: flat tiles in three sizes
- * under a lowercase pivot header, whose names filter the tiles by category.
- * The whole wall fits the screen under the header, whatever its size.
- */
 const GalleryLiveTiles = ({
   items,
   more = [],
   onOpen,
   paused = false,
 }: GalleryLiveTilesProps) => {
-  // The accent tiles' backs tease the photos past the wall, when there are
-  // any.
   const pool = more.length ? more : items;
   const categories = useMemo(
     () => [...new Set(items.map(categoryOf))],
@@ -522,6 +678,10 @@ const GalleryLiveTiles = ({
     () => layoutFor(sizes, columns),
     [sizes, columns]
   );
+  const styles = useMemo(() => placements.map(placeAt), [placements]);
+
+  const tileKeys = useMemo(() => wall.map((t) => t.key), [wall]);
+  const highlighted = useHighlights(tileKeys);
 
   return (
     <section className={SECTION}>
@@ -529,8 +689,6 @@ const GalleryLiveTiles = ({
         <p className="shrink-0 text-sm font-semibold tracking-wide text-pBlue uppercase">
           BNHOC photos
         </p>
-        {/* Pivot header: the current one bright, the rest faded and running
-            off the edge */}
         <div className="mt-1 mb-4 flex shrink-0 items-baseline gap-6 overflow-hidden whitespace-nowrap lg:mb-6">
           {[null, ...categories].map((name) => (
             <button
@@ -551,88 +709,26 @@ const GalleryLiveTiles = ({
 
         <TileWall columns={columns} rows={rows} areaRef={area}>
           {wall.map((tile, i) => {
-            const style = placeAt(placements[i]);
+            const isLit = highlighted.has(tile.key);
             if (tile.kind === "count") {
               return (
-                <FlipTile
+                <CountTile
                   key={tile.key}
-                  style={style}
-                  front={
-                    <span className="@container flex h-full flex-col justify-between bg-sky-700 p-3 text-white">
-                      <ImagesIcon
-                        aria-hidden
-                        className="size-6 self-end opacity-90 lg:size-7"
-                      />
-                      {/* Scales with the tile, which the layout resizes */}
-                      <span className="text-[clamp(2rem,40cqw,4.5rem)] leading-none font-extralight tabular-nums">
-                        {shown.length}
-                      </span>
-                      <span className="text-xs lowercase">photos</span>
-                    </span>
-                  }
-                  // A mosaic, like the photos hub's tile: four more each turn
-                  back={(turn) => (
-                    <span className="relative grid h-full grid-cols-2 grid-rows-2 gap-0.5 bg-sky-700 text-white">
-                      {pick(pool, turn * 4, 4).map((item, k) => (
-                        <span key={k} className="relative overflow-hidden">
-                          <Image
-                            src={item.imageUrl}
-                            alt=""
-                            fill
-                            sizes="(min-width: 1024px) 10vw, 25vw"
-                            className="object-cover"
-                          />
-                        </span>
-                      ))}
-                      <span className={`absolute bottom-2 left-3 ${LABEL}`}>
-                        photos
-                      </span>
-                    </span>
-                  )}
+                  style={styles[i]}
+                  count={shown.length}
+                  pool={pool}
+                  highlighted={isLit}
                 />
               );
             }
             if (tile.kind === "all") {
               return (
-                <FlipTile
+                <AllTile
                   key={tile.key}
-                  style={style}
-                  href="/about/gallery"
-                  label="All photos"
-                  front={
-                    <span className="flex h-full flex-col items-center justify-center gap-3 bg-brand-blue p-3 text-white">
-                      <span className="flex size-12 items-center justify-center rounded-full border-2 border-white">
-                        <ArrowRightIcon aria-hidden className="size-6" />
-                      </span>
-                      <span className="text-xs lowercase">all photos</span>
-                    </span>
-                  }
-                  // A photo past the wall each turn, walking the other way
-                  // round from the mosaic so the two rarely meet
-                  back={(turn) => {
-                    const item = pool[pool.length - 1 - (turn % pool.length)];
-                    return (
-                      <span className="@container relative flex h-full flex-col justify-between bg-brand-blue p-3 text-white">
-                        <Image
-                          src={item.imageUrl}
-                          alt=""
-                          fill
-                          sizes="(min-width: 1024px) 15vw, 50vw"
-                          className="object-cover"
-                        />
-                        <span className="absolute inset-0 bg-linear-to-t from-brand-navy/85 via-brand-navy/25 to-brand-navy/10" />
-                        <span className="relative text-[clamp(1.75rem,30cqw,3.5rem)] leading-none font-extralight tabular-nums">
-                          {more.length > 0 && `+${more.length}`}
-                        </span>
-                        <span
-                          className={`relative flex items-center gap-1.5 ${LABEL}`}
-                        >
-                          all photos
-                          <ArrowRightIcon aria-hidden className="size-3.5" />
-                        </span>
-                      </span>
-                    );
-                  }}
+                  style={styles[i]}
+                  pool={pool}
+                  moreCount={more.length}
+                  highlighted={isLit}
                 />
               );
             }
@@ -641,9 +737,11 @@ const GalleryLiveTiles = ({
                 key={tile.key}
                 item={tile.item}
                 size={tile.size}
-                style={style}
+                style={styles[i]}
                 paused={paused}
-                onOpen={(frame) => onOpen(tile.index, frame)}
+                highlighted={isLit}
+                index={tile.index}
+                onOpen={onOpen}
               />
             );
           })}
@@ -653,8 +751,6 @@ const GalleryLiveTiles = ({
   );
 };
 
-/** Loading state in the same shape: the header and a full wall of
- *  placeholders, filling the same space. */
 export const GalleryLiveTilesSkeleton = () => {
   const sizes = RHYTHM.map((slot) =>
     slot.kind === "photo" ? slot.size : "medium"

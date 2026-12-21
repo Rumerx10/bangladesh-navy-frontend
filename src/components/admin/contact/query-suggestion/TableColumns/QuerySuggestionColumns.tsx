@@ -18,8 +18,13 @@ const GetQuerySuggestionColumns = (
     {
       header: "Name",
       accessorKey: "name",
+      // Long values are cut to one line here; the full text is in the
+      // details modal (and the tooltip).
       cell: (value) => (
-        <span className="text-sm font-medium text-secondary-dark">
+        <span
+          title={value as string}
+          className="block max-w-48 truncate text-sm font-medium text-secondary-dark"
+        >
           {(value as string) || "—"}
         </span>
       ),
@@ -28,7 +33,10 @@ const GetQuerySuggestionColumns = (
       header: "Email",
       accessorKey: "email",
       cell: (value) => (
-        <span className="text-sm text-secondary-gary">
+        <span
+          title={value as string}
+          className="block max-w-60 truncate text-sm text-secondary-gary"
+        >
           {(value as string) || "—"}
         </span>
       ),
@@ -37,7 +45,10 @@ const GetQuerySuggestionColumns = (
       header: "Phone",
       accessorKey: "phone",
       cell: (value) => (
-        <span className="text-sm text-secondary-gary">
+        <span
+          title={value as string}
+          className="block max-w-40 truncate text-sm text-secondary-gary"
+        >
           {(value as string) || "—"}
         </span>
       ),

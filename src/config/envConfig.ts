@@ -1,5 +1,6 @@
 export const baseURL =
-  process.env.NEXT_PUBLIC_API_BASE_URL || "https://bnhocapi.static-cdn-host.com/api/v1";
+  process.env.NEXT_PUBLIC_API_BASE_URL ||
+  "https://bnhocapi.static-cdn-host.com/api/v1";
 
 export const getBaseUrl = (): string => {
   return baseURL;

@@ -81,7 +81,6 @@ const Explore = () => (
   </div>
 );
 
-
 const VisionMission = () => {
   const { missionVision, isLoading } = useMissionVision();
 
