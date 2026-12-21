@@ -1,9 +1,9 @@
 "use client";
 
 import { yupResolver } from "@hookform/resolvers/yup";
-import { Loader2 } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { FormProvider, useForm, useWatch } from "react-hook-form";
 import { toast } from "react-toastify";
 
@@ -36,6 +36,8 @@ import {
   checkoutSchema,
   CheckoutSchemaForm,
 } from "../Schema/checkoutSchema";
+import PlacingOrder from "../PlacingOrder";
+import CheckoutSkeleton from "../Skeleton/CheckoutSkeleton";
 import CheckoutForm from "./CheckoutForm";
 
 /** The confirmation page, which also offers Pay now. */
@@ -51,11 +53,14 @@ const Checkout = () => {
   // a customer's checkout, with their saved addresses.
   const accountStatus = useAccountStatus();
   const isSignedIn = accountStatus === "signed-in";
-  // Set once the order is placed, so emptying the cart doesn't bounce the
-  // customer to /cart on the way to the confirmation page.
-  const placedRef = useRef(false);
-  // The order placed, while the tab is on its way to Trust Bank.
-  const [payingFor, setPayingFor] = useState<IOrder | null>(null);
+  // The order placed, while the tab is on its way to Trust Bank or to the
+  // confirmation page.
+  const [placedOrder, setPlacedOrder] = useState<IOrder | null>(null);
+  // Where the customer was in the form when they pressed Place order.
+  const leftFormAt = useRef<{ scrollY: number; focused: Element | null }>({
+    scrollY: 0,
+    focused: null,
+  });
   const { startPayment } = useStartPayment();
 
   const { data: addressData, isLoading: isAddressListLoading } = useGet<
@@ -130,10 +135,10 @@ const Checkout = () => {
 
   // Wait for the cart to load from IndexedDB before deciding it is empty.
   useEffect(() => {
-    if (initialized && items.length === 0 && !placedRef.current) {
+    if (initialized && items.length === 0 && !placedOrder) {
       router.replace("/cart");
     }
-  }, [initialized, items.length, router]);
+  }, [initialized, items.length, placedOrder, router]);
 
   const {
     mutate: placeOrder,
@@ -142,20 +147,21 @@ const Checkout = () => {
   } = usePost<IOrder>(
     "/order",
     (order) => {
-      placedRef.current = true;
+      // Rendered before the cart empties, which would otherwise be seen first
+      // and bounce the customer to /cart.
+      flushSync(() => setPlacedOrder(order));
       dispatch(clearCart());
-      toast.success(`Order ${order.orderNumber} placed`);
       // A guest can't fetch the order by id afterwards, so the confirmation
       // page shows what came back here.
       savePlacedOrder(order);
 
       if (order.totalAmount <= 0) {
+        toast.success(`Order ${order.orderNumber} placed`);
         router.replace(confirmationHref(order));
         return;
       }
       // Straight on to Trust Bank. If the payment can't start, the
       // confirmation page offers Pay now; Back from the bank lands there too.
-      setPayingFor(order);
       startPayment(order.id, {
         returnTo: confirmationHref(order),
         onError: () => router.replace(confirmationHref(order)),
@@ -164,7 +170,26 @@ const Checkout = () => {
     [ADDRESSES_QUERY_KEY, ORDER_QUERY_KEYS.mine]
   );
 
+  // The order's progress takes the form's place, from the top of the page. If
+  // the order can't be placed, the form comes back where it was left, with
+  // the reason next to the button.
+  const isPlacing = isPending || !!placedOrder;
+  useLayoutEffect(() => {
+    if (isPlacing) window.scrollTo({ top: 0, behavior: "instant" });
+  }, [isPlacing]);
+  useLayoutEffect(() => {
+    if (!error) return;
+    const { scrollY, focused } = leftFormAt.current;
+    window.scrollTo({ top: scrollY, behavior: "instant" });
+    if (focused instanceof HTMLElement) focused.focus({ preventScroll: true });
+  }, [error]);
+
   const onSubmit = (values: CheckoutSchemaForm) => {
+    leftFormAt.current = {
+      scrollY: window.scrollY,
+      focused: document.activeElement,
+    };
+
     // One line per product — the API rejects a product listed twice.
     const quantities = new Map<string, number>();
     for (const item of items) {
@@ -205,41 +230,42 @@ const Checkout = () => {
     placeOrder({ data: payload });
   };
 
-  if (payingFor) {
-    return (
-      <div className="container px-4">
-        <div
-          role="status"
-          className="below-site-header mx-auto flex max-w-md flex-col items-center gap-4 pb-16 text-center lg:pb-24"
-        >
-          <Loader2 size={36} className="animate-spin text-primary" />
-          <h1 className="text-heading font-bold text-foreground">
-            Taking you to Trust Bank
-          </h1>
-          <p className="text-sm leading-relaxed text-muted-foreground">
-            Order {payingFor.orderNumber} is placed. You&apos;ll pay for it on
-            Trust Bank&apos;s secure page. Please don&apos;t close this tab.
-          </p>
-        </div>
-      </div>
-    );
+  if (!placedOrder && (!initialized || items.length === 0)) {
+    return <CheckoutSkeleton isGuest={accountStatus === "visitor"} />;
   }
 
-  if (!initialized || items.length === 0) return null;
+  const ordered = placedOrder?.items ?? items;
 
   return (
-    <FormProvider {...methods}>
-      <CheckoutForm
-        items={items}
-        accountStatus={accountStatus}
-        addresses={addresses}
-        isAddressesLoading={isAddressesLoading}
-        isPending={isPending}
-        error={error}
-        onSubmit={onSubmit}
-        onLogIn={() => dispatch(openLoginModal())}
-      />
-    </FormProvider>
+    <>
+      {isPlacing && (
+        <PlacingOrder
+          order={placedOrder}
+          itemCount={ordered.reduce((sum, item) => sum + item.quantity, 0)}
+          isFree={
+            placedOrder
+              ? placedOrder.totalAmount <= 0
+              : items.every((item) => item.price <= 0)
+          }
+        />
+      )}
+      {!placedOrder && (
+        // Hidden rather than removed, so it keeps what was typed.
+        <div hidden={isPlacing}>
+          <FormProvider {...methods}>
+            <CheckoutForm
+              items={items}
+              accountStatus={accountStatus}
+              addresses={addresses}
+              isAddressesLoading={isAddressesLoading}
+              error={error}
+              onSubmit={onSubmit}
+              onLogIn={() => dispatch(openLoginModal())}
+            />
+          </FormProvider>
+        </div>
+      )}
+    </>
   );
 };
 

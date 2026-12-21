@@ -9,7 +9,6 @@ import {
   OrderSection,
 } from "@/src/components/order/OrderParts";
 import { useGet } from "@/src/hooks/useGet";
-import { cn } from "@/src/lib/utils";
 import {
   CalendarCheck,
   CalendarDays,
@@ -17,7 +16,6 @@ import {
   CircleUserRound,
   ExternalLink,
   Hash,
-  LucideIcon,
   Mail,
   MapPin,
   MessageSquareText,
@@ -27,16 +25,15 @@ import {
   Wallet,
 } from "lucide-react";
 import Link from "next/link";
-import { ReactNode } from "react";
 import {
-  PiArrowLeftBold,
   PiBagFill,
   PiCreditCardFill,
   PiPackageFill,
   PiUserCircleFill,
 } from "react-icons/pi";
+import { BackButton, CARD_TILES, Fact } from "../orders/detail/DetailParts";
+import { OrderStatusTiles } from "@/src/components/order/OrderStatusTiles";
 import { BankResponse, countBankFields } from "./detail/BankResponse";
-import { OrderStatusTiles } from "./detail/OrderStatusTiles";
 import { PaymentStatusPanel } from "./detail/PaymentStatusPanel";
 import { paymentMethodLabel } from "./paymentDisplay";
 import {
@@ -55,7 +52,7 @@ const PaymentPreview = ({ id }: { id: string }) => {
   if (isLoading) {
     return (
       <div aria-busy>
-        <BackToPayments />
+        <BackButton href="/admin/payments">Back to payments</BackButton>
         <div className="animate-pulse space-y-5">
           <div className="h-14 w-72 rounded bg-light-dark" />
           <div className="h-24 rounded-xl bg-card" />
@@ -111,7 +108,11 @@ const PaymentPreview = ({ id }: { id: string }) => {
   // go there too, so the two columns end near each other
   const isBankAnswerLong = countBankFields(gatewayResponse) > 8;
   const itemsCard = (
-    <OrderSection title="Items" icon={PiPackageFill} iconTile={TILES.purple}>
+    <OrderSection
+      title="Items"
+      icon={PiPackageFill}
+      iconTile={CARD_TILES.purple}
+    >
       <OrderItemsList
         // this endpoint sends no product pictures
         showImages={false}
@@ -126,7 +127,7 @@ const PaymentPreview = ({ id }: { id: string }) => {
   return (
     <div className="space-y-5">
       <div>
-        <BackToPayments />
+        <BackButton href="/admin/payments">Back to payments</BackButton>
         <h1 className="text-2xl font-semibold tracking-tight break-all text-secondary-dark">
           {payment.tranId}
         </h1>
@@ -143,7 +144,7 @@ const PaymentPreview = ({ id }: { id: string }) => {
             <OrderSection
               title="Payment details"
               icon={PiCreditCardFill}
-              iconTile={TILES.sky}
+              iconTile={CARD_TILES.sky}
               className="border-0"
             >
               <dl className="grid gap-x-6 gap-y-5 sm:grid-cols-2">
@@ -183,7 +184,7 @@ const PaymentPreview = ({ id }: { id: string }) => {
           <OrderSection
             title={`Order ${order.orderNumber}`}
             icon={PiBagFill}
-            iconTile={TILES.navy}
+            iconTile={CARD_TILES.navy}
             className="@container"
             action={
               <Link
@@ -225,7 +226,7 @@ const PaymentPreview = ({ id }: { id: string }) => {
           <OrderSection
             title="Customer"
             icon={PiUserCircleFill}
-            iconTile={TILES.green}
+            iconTile={CARD_TILES.green}
             className="@container"
           >
             <dl className="grid gap-x-4 gap-y-4 @md:grid-cols-2">
@@ -290,54 +291,5 @@ const PaymentPreview = ({ id }: { id: string }) => {
     </div>
   );
 };
-
-const BackToPayments = () => (
-  <Link
-    href="/admin/payments"
-    className="group mb-4 flex h-10 w-fit items-center gap-2.5 rounded-lg border border-border bg-card pr-4 pl-1.5 text-sm font-medium text-secondary-dark shadow-xs transition-colors outline-none hover:border-primary/50 hover:text-primary focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
-  >
-    <span
-      aria-hidden
-      className="grid size-7 place-items-center rounded-md bg-primary/10 text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground"
-    >
-      <PiArrowLeftBold className="size-4" />
-    </span>
-    Back to payments
-  </Link>
-);
-
-/** Each card's own colour, so an eye finds it again. */
-const TILES = {
-  navy: "bg-primary/10 text-primary",
-  sky: "bg-sky-100 text-sky-700 dark:bg-sky-500/15 dark:text-sky-300",
-  green: "bg-green-100 text-green-700 dark:bg-green-500/15 dark:text-green-300",
-  purple:
-    "bg-purple-100 text-purple-700 dark:bg-purple-500/15 dark:text-purple-300",
-};
-
-const Fact = ({
-  icon: Icon,
-  label,
-  className,
-  children,
-}: {
-  icon: LucideIcon;
-  label: string;
-  className?: string;
-  children: ReactNode;
-}) => (
-  <div className={cn("flex min-w-0 items-start gap-3", className)}>
-    <Icon
-      aria-hidden
-      className="mt-0.5 size-4.5 shrink-0 text-muted-foreground"
-    />
-    <div className="min-w-0">
-      <dt className="text-[13px] leading-5 text-muted-foreground">{label}</dt>
-      <dd className="mt-0.5 text-sm font-medium break-words text-foreground">
-        {children}
-      </dd>
-    </div>
-  </div>
-);
 
 export default PaymentPreview;

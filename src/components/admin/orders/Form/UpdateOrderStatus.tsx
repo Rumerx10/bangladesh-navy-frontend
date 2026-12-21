@@ -16,6 +16,7 @@ import ControlledTextareaField from "@/src/components/shared/FromController/Cont
 import InputLabel from "@/src/components/shared/InputLabel";
 import SubmitButton from "@/src/components/shared/SubmitButton";
 import { usePatch } from "@/src/hooks/usePatch";
+import { cn } from "@/src/lib/utils";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { useEffect } from "react";
 import { FormProvider, useForm, useWatch } from "react-hook-form";
@@ -35,7 +36,7 @@ const EMPTY: Partial<OrderStatusFormValues> = {
 /** Moves an order along PENDING → CONFIRMED → PROCESSING → SHIPPED →
  *  DELIVERED (PROCESSING → DELIVERED for digital charts), or cancels it before
  *  it ships. Only the moves the API allows from the current status are
- *  offered. */
+ *  offered. Goes inside an `@container`. */
 const UpdateOrderStatus = ({ order }: { order: IOrder }) => {
   const nextStatuses = NEXT_ORDER_STATUSES[order.status];
 
@@ -106,6 +107,7 @@ const UpdateOrderStatus = ({ order }: { order: IOrder }) => {
           <InputLabel label="Move to" required />
           <ControlledSelectField
             name="status"
+            className="rounded-lg data-[size=default]:h-11"
             options={nextStatuses.map((status) => ({
               label: ORDER_STATUS_LABELS[status],
               value: status,
@@ -114,7 +116,7 @@ const UpdateOrderStatus = ({ order }: { order: IOrder }) => {
         </div>
 
         {nextStatus === OrderStatus.SHIPPED && (
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid gap-4 @md:grid-cols-2">
             <div>
               <InputLabel label="Courier" />
               <ControlledInputField
@@ -139,6 +141,7 @@ const UpdateOrderStatus = ({ order }: { order: IOrder }) => {
             <InputLabel label="Reason for cancelling" />
             <ControlledTextareaField
               name="reason"
+              className="h-24 rounded-lg"
               placeholder="Shown to the customer"
               maxLength={500}
             />
@@ -149,6 +152,7 @@ const UpdateOrderStatus = ({ order }: { order: IOrder }) => {
           <InputLabel label="Note for the customer" />
           <ControlledTextareaField
             name="note"
+            className="h-24 rounded-lg"
             placeholder={
               nextStatus === OrderStatus.CANCELLED
                 ? "Optional — the reason is shown if this is empty"
@@ -162,6 +166,11 @@ const UpdateOrderStatus = ({ order }: { order: IOrder }) => {
 
         <SubmitButton
           isLoading={isPending}
+          className={cn(
+            "w-full rounded-lg",
+            nextStatus === OrderStatus.CANCELLED &&
+              "bg-red-600 hover:bg-red-700"
+          )}
           label={
             nextStatus === OrderStatus.CANCELLED
               ? "Cancel order"

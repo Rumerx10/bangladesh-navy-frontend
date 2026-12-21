@@ -8,13 +8,15 @@ interface INoticeList {
 }
 
 const MarqueeNotice = () => {
-  const { data } = useGet<INoticeList[]>("/notice/list", [
+  const { data, isLoading } = useGet<INoticeList[]>("/notice/list", [
     "notice-list-marquee",
   ]);
 
   const notices = Array.isArray(data?.data) ? data.data : [];
 
-  if (notices.length === 0) return null;
+  // While loading, the strip holds its place, so the header doesn't grow and
+  // push the page down when the notices arrive.
+  if (!isLoading && notices.length === 0) return null;
 
   const track = notices.map((notice, index) => (
     // 👇 tighter gap on mobile, original on sm+
@@ -39,15 +41,25 @@ const MarqueeNotice = () => {
             } as CSSProperties
           }
         >
-          <div className="animate-marquee shrink-0 whitespace-nowrap">
-            {track}
-          </div>
-          <div
-            aria-hidden
-            className="animate-marquee-follow absolute top-0 left-0 shrink-0 whitespace-nowrap"
-          >
-            {track}
-          </div>
+          {isLoading ? (
+            <div
+              role="status"
+              aria-label="Loading notices"
+              className="mx-4 my-0.5 h-3 w-full max-w-60 animate-pulse rounded bg-nav-ink/20 sm:mx-10 sm:h-4 sm:max-w-md"
+            />
+          ) : (
+            <>
+              <div className="animate-marquee shrink-0 whitespace-nowrap">
+                {track}
+              </div>
+              <div
+                aria-hidden
+                className="animate-marquee-follow absolute top-0 left-0 shrink-0 whitespace-nowrap"
+              >
+                {track}
+              </div>
+            </>
+          )}
         </div>
       </div>
     </div>

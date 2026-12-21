@@ -13,10 +13,10 @@ import { cn } from "@/src/lib/utils";
 import { IconType } from "react-icons";
 import {
   PiArrowUUpLeftBold,
-  PiCheckCircleFill,
   PiClockCountdownFill,
   PiGearSixFill,
   PiHandCoinsFill,
+  PiHandshakeFill,
   PiHouseLineFill,
   PiMoneyWavyFill,
   PiTruckFill,
@@ -24,9 +24,9 @@ import {
   PiXCircleFill,
 } from "react-icons/pi";
 
-const ORDER_ICONS: Record<OrderStatus, IconType> = {
+export const ORDER_ICONS: Record<OrderStatus, IconType> = {
   [OrderStatus.PENDING]: PiClockCountdownFill,
-  [OrderStatus.CONFIRMED]: PiCheckCircleFill,
+  [OrderStatus.CONFIRMED]: PiHandshakeFill,
   [OrderStatus.PROCESSING]: PiGearSixFill,
   [OrderStatus.SHIPPED]: PiTruckFill,
   [OrderStatus.DELIVERED]: PiHouseLineFill,
