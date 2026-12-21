@@ -19,9 +19,9 @@ import { useGet } from "@/src/hooks/useGet";
 import { cn } from "@/src/lib/utils";
 import Link from "next/link";
 import {
+  PiArrowsClockwiseFill,
   PiBagFill,
   PiCreditCardFill,
-  PiListChecksFill,
   PiPackageFill,
   PiPathBold,
   PiUserCircleFill,
@@ -215,7 +215,7 @@ const AdminOrderDetail = ({ id }: { id: string }) => {
           <div className="grid min-w-0 grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-1">
             <OrderSection
               title="Update status"
-              icon={PiListChecksFill}
+              icon={PiArrowsClockwiseFill}
               iconTile={CARD_TILES.navy}
               className="@container"
             >

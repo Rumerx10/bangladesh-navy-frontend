@@ -9,6 +9,7 @@ import {
   NEXT_ORDER_STATUSES,
   ORDER_STATUS_LABELS,
 } from "@/src/components/order/orderDisplay";
+import { ORDER_ICONS } from "@/src/components/order/OrderStatusTiles";
 import ErrorMessage from "@/src/components/shared/Errors/ErrorMessage";
 import ControlledInputField from "@/src/components/shared/FromController/ControlledInputField";
 import ControlledSelectField from "@/src/components/shared/FromController/ControlledSelectField";
@@ -96,6 +97,9 @@ const UpdateOrderStatus = ({ order }: { order: IOrder }) => {
     });
   };
 
+  const targetStatus = nextStatus ?? nextStatuses[0];
+  const TargetIcon = ORDER_ICONS[targetStatus];
+
   return (
     <FormProvider {...methods}>
       <form
@@ -166,6 +170,7 @@ const UpdateOrderStatus = ({ order }: { order: IOrder }) => {
 
         <SubmitButton
           isLoading={isPending}
+          icon={<TargetIcon aria-hidden className="size-5" />}
           className={cn(
             "w-full rounded-lg",
             nextStatus === OrderStatus.CANCELLED &&
@@ -174,7 +179,7 @@ const UpdateOrderStatus = ({ order }: { order: IOrder }) => {
           label={
             nextStatus === OrderStatus.CANCELLED
               ? "Cancel order"
-              : `Mark as ${ORDER_STATUS_LABELS[nextStatus ?? nextStatuses[0]].toLowerCase()}`
+              : `Mark as ${ORDER_STATUS_LABELS[targetStatus].toLowerCase()}`
           }
         />
       </form>
