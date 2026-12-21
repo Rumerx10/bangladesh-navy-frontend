@@ -8,23 +8,21 @@ import {
   useRef,
   useState,
 } from "react";
-import { EffectCoverflow, Pagination } from "swiper/modules";
-import { Swiper, SwiperSlide } from "swiper/react";
-import type { Swiper as SwiperType } from "swiper/types";
 import "swiper/css";
-import "swiper/css/effect-coverflow";
 import "swiper/css/pagination";
+import "swiper/css/effect-coverflow";
 import { cn } from "@/src/lib/utils";
+import { Swiper, SwiperSlide } from "swiper/react";
+import { ILeaderMessage, useLeaders } from "./leaders";
+import type { Swiper as SwiperType } from "swiper/types";
+import { EffectCoverflow, Pagination } from "swiper/modules";
 import LeaderCard, { LeaderCardSkeleton } from "./LeaderCard";
 import LeaderMessageOverlay, {
   Closing,
   LeaderView,
 } from "./LeaderMessageOverlay";
-import { ILeaderMessage, useLeaders } from "./leaders";
 import { onScreen, startFrom } from "@/src/utils/flyTransition";
 
-// Our mark in history.state. The entry keeps the router's own fields (__NA),
-// so Next.js leaves the page underneath as it is on Back and Forward.
 const HISTORY_KEY = "__leaderMessage";
 const SITE_NAME = "Bangladesh Navy Hydrographic & Oceanographic Center";
 
