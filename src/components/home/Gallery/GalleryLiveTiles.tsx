@@ -23,9 +23,7 @@ import { IGalleryItem } from "./types";
 type TileSize = "small" | "medium" | "wide";
 
 type TileSlot =
-  | { kind: "photo"; size: TileSize }
-  | { kind: "count" }
-  | { kind: "all" };
+  { kind: "photo"; size: TileSize } | { kind: "count" } | { kind: "all" };
 const RHYTHM: TileSlot[] = [
   { kind: "photo", size: "wide" },
   { kind: "photo", size: "medium" },
@@ -209,6 +207,7 @@ const SECTION =
 const HIGHLIGHT_BG = "bg-[#df1e2f]";
 const HIGHLIGHT_COUNT = 2;
 const HIGHLIGHT_INTERVAL_MS = 5000;
+const NO_HIGHLIGHTS: ReadonlySet<string> = new Set();
 
 const PRESS = { scale: 0.95 };
 const LABEL = "text-xs lowercase [text-shadow:0_1px_3px_rgb(0_0_0/0.6)]";
@@ -255,10 +254,7 @@ const useHighlights = (
   );
 
   useEffect(() => {
-    if (keys.length === 0) {
-      setHighlighted(new Set());
-      return;
-    }
+    if (keys.length === 0) return;
     const shuffle = () => {
       const shuffled = [...keys].sort(() => Math.random() - 0.5);
       setHighlighted(new Set(shuffled.slice(0, Math.min(count, keys.length))));
@@ -268,7 +264,7 @@ const useHighlights = (
     return () => clearInterval(timer);
   }, [keys, count, interval]);
 
-  return highlighted;
+  return keys.length === 0 ? NO_HIGHLIGHTS : highlighted;
 };
 
 const TileWall = ({
@@ -780,5 +776,3 @@ export const GalleryLiveTilesSkeleton = () => {
 };
 
 export default GalleryLiveTiles;
-
-

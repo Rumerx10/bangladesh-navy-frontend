@@ -17,7 +17,7 @@ const GallerySection = () => {
   const [viewing, setViewing] = useState<GalleryViewerOpening | null>(null);
   const { galleryItems, isLoading } = useGalleryList();
   const galleryImages = galleryItems.slice(0, LIVE_TILE_PHOTOS);
- 
+
   if (isLoading) return <GalleryLiveTilesSkeleton />;
 
   if (galleryImages.length === 0) {
