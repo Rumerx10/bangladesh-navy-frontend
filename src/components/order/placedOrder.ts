@@ -48,17 +48,17 @@ const readStored = () => {
 // to subscribe to.
 const subscribe = () => () => {};
 
-/** The order saved at checkout, if it is the one with this id. Empty on the
- *  server, so hydration matches. */
-export const usePlacedOrder = (id: string): PlacedOrder | null => {
+/** The order saved at checkout, if it is the one with this id or order
+ *  number. Empty on the server, so hydration matches. */
+export const usePlacedOrder = (key: string): PlacedOrder | null => {
   const stored = useSyncExternalStore(subscribe, readStored, () => null);
   return useMemo(() => {
-    if (!stored || !id) return null;
+    if (!stored || !key) return null;
     try {
       const order = JSON.parse(stored) as PlacedOrder;
-      return order.id === id ? order : null;
+      return order.id === key || order.orderNumber === key ? order : null;
     } catch {
       return null;
     }
-  }, [stored, id]);
+  }, [stored, key]);
 };

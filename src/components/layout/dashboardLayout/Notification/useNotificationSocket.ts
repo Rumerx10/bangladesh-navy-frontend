@@ -1,5 +1,6 @@
 "use client";
 
+import { PAYMENT_QUERY_KEYS } from "@/src/components/admin/payments/types";
 import { ORDER_QUERY_KEYS } from "@/src/components/cart/types/order";
 import { getBaseUrl } from "@/src/config/envConfig";
 import { authKey } from "@/src/constants/auth/storageKey";
@@ -57,16 +58,29 @@ export const useNotificationSocket = () => {
     socket.on(NEW_NOTIFICATION_EVENT, (notification: INotification) => {
       queryClient.invalidateQueries({ queryKey: NOTIFICATION_QUERY_KEYS.all });
       // the page behind the bell may be showing the list this changed
-      queryClient.invalidateQueries({
-        queryKey:
-          notification.type === "ORDER_PLACED"
-            ? ORDER_QUERY_KEYS.admin
-            : ["query-suggestion-management"],
-      });
+      if (notification.type === "CONTACT_SUBMITTED") {
+        queryClient.invalidateQueries({
+          queryKey: ["query-suggestion-management"],
+        });
+      } else {
+        queryClient.invalidateQueries({ queryKey: ORDER_QUERY_KEYS.admin });
+        // a new order changes the sales totals as much as a payment does
+        queryClient.invalidateQueries({ queryKey: PAYMENT_QUERY_KEYS.all });
+        if (notification.data?.orderId) {
+          queryClient.invalidateQueries({
+            queryKey: ORDER_QUERY_KEYS.detail(notification.data.orderId),
+          });
+        }
+      }
       playNotificationSound();
       // plain text: the message holds what a customer typed
       const href = notificationHref(notification);
-      toast.info(`${notification.title}: ${notification.message}`, {
+      const showToast = notification.data?.isDuplicate
+        ? toast.warning
+        : notification.type === "PAYMENT_RECEIVED"
+          ? toast.success
+          : toast.info;
+      showToast(`${notification.title}: ${notification.message}`, {
         // clicking the toast opens the order, like clicking it in the bell
         onClick: href
           ? () => {

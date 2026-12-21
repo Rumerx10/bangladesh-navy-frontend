@@ -1,6 +1,8 @@
 import { Metadata } from "next";
 import { Suspense } from "react";
-import PaymentResultClient from "./PaymentResultClient";
+import PaymentResultClient, {
+  PaymentResultSkeleton,
+} from "./PaymentResultClient";
 
 export const metadata: Metadata = {
   title: "Payment | Bangladesh Navy Hydrographic & Oceanographic Center",
@@ -13,7 +15,7 @@ export const metadata: Metadata = {
 // them with useSearchParams, which needs a Suspense boundary.
 const PaymentResultPage = () => {
   return (
-    <Suspense>
+    <Suspense fallback={<PaymentResultSkeleton />}>
       <PaymentResultClient />
     </Suspense>
   );

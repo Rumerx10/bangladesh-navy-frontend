@@ -13,7 +13,6 @@ import InputLabel from "@/src/components/shared/InputLabel";
 import { ErrorType } from "@/src/components/shared/types/common";
 import { cn } from "@/src/lib/utils";
 import {
-  Loader2,
   LogIn,
   MapPin,
   MessageSquare,
@@ -26,24 +25,8 @@ import Link from "next/link";
 import { useFormContext } from "react-hook-form";
 
 import { CheckoutSchemaForm } from "../Schema/checkoutSchema";
-
-const Panel = ({
-  title,
-  icon: Icon,
-  children,
-}: {
-  title: string;
-  icon: typeof MapPin;
-  children: React.ReactNode;
-}) => (
-  <section className="rounded-xl border border-border bg-card p-4 sm:p-6">
-    <h2 className="mb-4 flex items-center gap-2 text-base font-bold text-foreground sm:mb-5">
-      <Icon size={18} className="text-primary" />
-      {title}
-    </h2>
-    {children}
-  </section>
-);
+import { AddressOptionsSkeleton } from "../Skeleton/CheckoutSkeleton";
+import CheckoutPanel from "./CheckoutPanel";
 
 const optionClass = (selected: boolean) =>
   cn(
@@ -75,7 +58,6 @@ interface CheckoutFormProps {
   isAddressesLoading: boolean;
   onSubmit: (data: CheckoutSchemaForm) => void;
   onLogIn: () => void;
-  isPending?: boolean;
   error?: ErrorType;
 }
 
@@ -86,7 +68,6 @@ const CheckoutForm = ({
   isAddressesLoading,
   onSubmit,
   onLogIn,
-  isPending = false,
   error,
 }: CheckoutFormProps) => {
   const {
@@ -146,7 +127,7 @@ const CheckoutForm = ({
 
         <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[1fr_400px] lg:gap-8">
           <div className="flex flex-col gap-6">
-            <Panel title="Contact" icon={Smartphone}>
+            <CheckoutPanel title="Contact" icon={Smartphone}>
               <InputLabel label="Mobile number" required />
               <ControlledPhoneField
                 name="phone"
@@ -157,18 +138,11 @@ const CheckoutForm = ({
                 We&apos;ll call this number about delivery. You can also track
                 the order with it.
               </p>
-            </Panel>
+            </CheckoutPanel>
 
-            <Panel title="Delivery address" icon={MapPin}>
+            <CheckoutPanel title="Delivery address" icon={MapPin}>
               {isAddressesLoading ? (
-                <div className="grid gap-3 sm:grid-cols-2">
-                  {[0, 1].map((i) => (
-                    <div
-                      key={i}
-                      className="h-28 animate-pulse rounded-lg bg-light-dark"
-                    />
-                  ))}
-                </div>
+                <AddressOptionsSkeleton />
               ) : (
                 <>
                   {addresses.length > 0 && (
@@ -266,20 +240,20 @@ const CheckoutForm = ({
                   )}
                 </>
               )}
-            </Panel>
+            </CheckoutPanel>
 
-            <Panel title="Order note" icon={MessageSquare}>
+            <CheckoutPanel title="Order note" icon={MessageSquare}>
               <ControlledTextareaField
                 name="note"
                 className="bg-background"
                 placeholder="Anything we should know, e.g. call before delivery (optional)"
                 maxLength={500}
               />
-            </Panel>
+            </CheckoutPanel>
           </div>
 
           <div className="lg:sticky lg:top-40">
-            <Panel title="Order summary" icon={ShoppingBag}>
+            <CheckoutPanel title="Order summary" icon={ShoppingBag}>
               <ul className="flex flex-col gap-3">
                 {items.map((item) => (
                   <li
@@ -322,18 +296,17 @@ const CheckoutForm = ({
               </div>
 
               {error && (
-                <div className="mt-4">
+                <div role="alert" className="mt-4">
                   <ErrorMessage error={error} />
                 </div>
               )}
 
               <button
                 type="submit"
-                disabled={isPending || isAddressesLoading}
+                disabled={isAddressesLoading}
                 className="mt-4 flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-primary py-3 text-sm font-bold text-primary-foreground transition-all hover:opacity-90 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
               >
-                {isPending && <Loader2 size={16} className="animate-spin" />}
-                {isPending ? "Placing order…" : "Place order"}
+                Place order
               </button>
 
               <p className="mt-3 text-center text-xs leading-relaxed text-muted-foreground">
@@ -343,7 +316,7 @@ const CheckoutForm = ({
                   ? "you can follow each step from My Orders."
                   : "you can follow each step with your order number or mobile number."}
               </p>
-            </Panel>
+            </CheckoutPanel>
           </div>
         </div>
       </div>

@@ -3,6 +3,7 @@ import { ReactNode } from "react";
 
 import { clearFilters } from "@/src/lib/redux/features/filter/filterSlice";
 import { useAppDispatch } from "@/src/lib/redux/hooks";
+import { cn } from "@/src/lib/utils";
 import { usePathname, useRouter } from "next/navigation";
 import Pagination from "../shared/Pagination";
 import Paragraph from "../shared/Paragraph";
@@ -25,6 +26,8 @@ export interface ColumnDef<T> {
   header: string;
   accessorKey: keyof T;
   sortable?: boolean;
+  /** Line figures up on their last digit. */
+  align?: "right";
   cell?: (value: T[keyof T], row: T) => React.ReactNode;
 }
 
@@ -60,6 +63,11 @@ export interface DataTableProps<T> {
   /** Filter controls (e.g. category tabs) shown left of the search box. */
   toolbarStart?: ReactNode;
   statusOptions?: { label: string; value: string }[];
+  /** "glass" lets the admin chart show through. "solid" is a plain card with
+   *  shorter rows, for figures that need to be read closely; it leaves the
+   *  page heading to the page. */
+  surface?: "glass" | "solid";
+  emptyMessage?: string;
 }
 
 export function DataTable<T>({
@@ -86,7 +94,10 @@ export function DataTable<T>({
   toolbarStart,
   statusOptions,
   isShowStatus = true,
+  surface = "glass",
+  emptyMessage = "No data found",
 }: DataTableProps<T>) {
+  const isSolid = surface === "solid";
   const dispatch = useAppDispatch();
   const router = useRouter();
   const totalPages = Math.ceil(totalItems / itemsPerPage);
@@ -94,7 +105,12 @@ export function DataTable<T>({
 
   return (
     <>
-      <div className="flex flex-col lg:flex-row lg:items-center gap-3 mb-6">
+      <div
+        className={cn(
+          "flex flex-col lg:flex-row lg:items-center gap-3 mb-6",
+          isSolid && !title && !IsCreate && "hidden"
+        )}
+      >
         <TableTopBarHeader title={title} />
 
         {IsCreate && (
@@ -116,17 +132,41 @@ export function DataTable<T>({
       {/* One frosted-glass shell for toolbar, table and pagination — the
           admin canvas's coastal chart reads softly through it. The sections
           inside stay unfilled; a solid fill on any of them would block it. */}
-      <div className="rounded-xl border border-white/70 bg-transparent shadow-[0_12px_32px_-18px_rgb(0_24_54/0.25)] backdrop-blur-md backdrop-saturate-150 dark:border-white/10">
+      <div
+        className={cn(
+          "rounded-xl border",
+          isSolid
+            ? "border-border bg-card"
+            : "border-white/70 bg-transparent shadow-[0_12px_32px_-18px_rgb(0_24_54/0.25)] backdrop-blur-md backdrop-saturate-150 dark:border-white/10"
+        )}
+      >
         <div className="w-full overflow-x-auto">
           <div id="table-tab" className="p-5">
             {toolbarStart ? (
               // Filters on the left, search on the right; stacks on small
               // screens with the search full width.
-              <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between lg:gap-4">
+              <div
+                className={cn(
+                  "flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between lg:gap-4",
+                  // the search moves to its own row before it hides a filter
+                  isSolid && "lg:flex-wrap"
+                )}
+              >
                 <div className="min-w-0">{toolbarStart}</div>
-                <div className="flex w-full items-center gap-3 lg:w-auto">
+                <div
+                  className={cn(
+                    "flex w-full items-center gap-3 lg:w-auto",
+                    isSolid && "flex-col sm:flex-row"
+                  )}
+                >
                   {showSearch && (
-                    <div className="flex h-11 w-full items-center rounded-full border px-3 lg:w-72">
+                    <div
+                      className={cn(
+                        "flex h-11 w-full items-center rounded-full border px-3 lg:w-72",
+                        isSolid &&
+                          "rounded-lg border-input lg:w-60 2xl:w-72 focus-within:border-primary/50 focus-within:ring-[3px] focus-within:ring-primary/15 [&>svg]:size-4.5"
+                      )}
+                    >
                       <Search className="text-muted-foreground" />
                       <Input
                         placeholder={searchPlaceholder}
@@ -206,11 +246,21 @@ export function DataTable<T>({
           </div>
           <Table className="min-w-full border-collapse">
             <TableHeader>
-              <TableRow className="h-15 border-y border-light-dark/80 bg-light/60">
+              <TableRow
+                className={cn(
+                  "h-15 border-y border-light-dark/80 bg-light/60",
+                  isSolid && "h-11 border-border bg-light"
+                )}
+              >
                 {columns.map((column, index) => (
                   <TableHead
                     key={index}
-                    className="font-medium text-sm text-secondary-dark px-5"
+                    className={cn(
+                      "font-medium text-sm text-secondary-dark px-5",
+                      isSolid &&
+                        "h-11 px-4 text-[13px] text-secondary-foreground first:pl-5 last:pr-5",
+                      column.align === "right" && "text-right"
+                    )}
                   >
                     {column.header}
                   </TableHead>
@@ -221,7 +271,10 @@ export function DataTable<T>({
             <TableBody>
               {isLoading ? (
                 Array.from({ length: itemsPerPage }).map((_, rowIndex) => (
-                  <TableRow className="h-18" key={`skeleton-${rowIndex}`}>
+                  <TableRow
+                    className={isSolid ? "h-15" : "h-18"}
+                    key={`skeleton-${rowIndex}`}
+                  >
                     {columns.map((_, colIndex) => (
                       <TableCell key={colIndex} className="max-w-50">
                         <Skeleton className="h-4 w-full" />
@@ -233,15 +286,21 @@ export function DataTable<T>({
                 <TableRow>
                   <TableCell
                     colSpan={columns.length}
-                    className="w-full h-[50vh] text-center"
+                    className={cn(
+                      "w-full text-center",
+                      isSolid ? "h-56 text-secondary-foreground" : "h-[50vh]"
+                    )}
                   >
-                    No data found
+                    {emptyMessage}
                   </TableCell>
                 </TableRow>
               ) : (
                 data.map((row, rowIndex) => (
                   <TableRow
-                    className="h-18 transition-colors hover:bg-primary/4"
+                    className={cn(
+                      "transition-colors hover:bg-primary/4",
+                      isSolid ? "h-15" : "h-18"
+                    )}
                     key={rowIndex}
                   >
                     {columns.map((column, idx) => {
@@ -251,7 +310,12 @@ export function DataTable<T>({
                           key={`${rowIndex}-${idx}-${String(
                             column.accessorKey
                           )}`}
-                          className="max-w-50 truncate whitespace-nowrap px-5 text-sm text-secondary-gary border-b border-light-dark/80"
+                          className={cn(
+                            "max-w-50 truncate whitespace-nowrap px-5 text-sm text-secondary-gary border-b border-light-dark/80",
+                            isSolid &&
+                              "max-w-54 2xl:max-w-72 px-4 py-0 first:pl-5 last:pr-5",
+                            column.align === "right" && "text-right"
+                          )}
                         >
                           {column?.cell
                             ? column.cell(value, row)

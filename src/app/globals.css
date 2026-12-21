@@ -554,6 +554,22 @@ button {
   animation: marquee-reverse 15s linear infinite;
 }
 
+/* A dot on its way from the order to the bank. */
+@keyframes hand-over {
+  0% {
+    transform: translateX(0);
+    opacity: 0;
+  }
+  15%,
+  85% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+}
+
 @keyframes slide-left {
   0% {
     transform: translateX(0);

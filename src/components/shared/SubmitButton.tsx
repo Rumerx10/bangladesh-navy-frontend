@@ -1,6 +1,7 @@
 import { cn } from "@/src/lib/utils";
 import { Loader2 } from "lucide-react";
 import Image from "next/image";
+import { ReactNode } from "react";
 import { Button } from "../ui/button";
 
 interface ISubmitButtonProps {
@@ -8,6 +9,8 @@ interface ISubmitButtonProps {
   disabled?: boolean;
   label: string;
   className?: string;
+  /** Shown before the label in place of the default icon. */
+  icon?: ReactNode;
 }
 
 const SubmitButton = ({
@@ -15,6 +18,7 @@ const SubmitButton = ({
   disabled = false,
   label = "Submit",
   className = "",
+  icon,
 }: ISubmitButtonProps) => {
   return (
     <Button
@@ -34,13 +38,17 @@ const SubmitButton = ({
       )}
     >
       {isLoading && <Loader2 className="h-4 w-4 animate-spin" />}
-      <Image
-        src="/icons/reports-white.svg"
-        alt="add new"
-        width={36}
-        height={36}
-        className="w-4"
-      />
+      {icon ? (
+        !isLoading && icon
+      ) : (
+        <Image
+          src="/icons/reports-white.svg"
+          alt="add new"
+          width={36}
+          height={36}
+          className="w-4"
+        />
+      )}
       {label}
     </Button>
   );

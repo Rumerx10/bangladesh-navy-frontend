@@ -7,6 +7,14 @@ const BD_MOBILE_PATTERN = /^(?:\+?88)?01[3-9]\d{8}$/;
 /** People type spaces and dashes into phone numbers; the API needs neither. */
 export const compactPhone = (value: string) => value.replace(/[\s-]/g, "");
 
+/** Whether two numbers reach the same phone, with or without the 88 or +88
+ *  country code. */
+export const isSamePhone = (a: string, b: string) => {
+  const local = (value: string) =>
+    compactPhone(value).replace(/^\+?88(?=01)/, "");
+  return local(a) === local(b);
+};
+
 export const isBangladeshMobile = (value: string | null | undefined) =>
   !!value && BD_MOBILE_PATTERN.test(compactPhone(value));
 

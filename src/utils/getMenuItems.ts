@@ -1,6 +1,7 @@
 import {
   AlertTriangle,
   BookOpen,
+  CreditCard,
   GraduationCap,
   Home,
   Info,
@@ -30,6 +31,35 @@ export interface MenuItem {
 const getMenuItems = (): MenuItem[] => {
   const menuItems: (MenuItem | false)[] = [
     { label: "Dashboard", icon: LayoutDashboard, href: "/admin" },
+    {
+      segment: "Product Management",
+      label: "Manage Product",
+      icon: Package,
+      href: "/admin/products",
+      children: [
+        { label: "All Products", href: "/admin/products" },
+        { label: "Tidal Stations", href: "/admin/products/tidal-stations" },
+        { label: "How to Collect", href: "/admin/how-to-collect" },
+      ],
+    },
+    {
+      segment: "Order Management",
+      label: "Orders",
+      icon: ShoppingCart,
+      href: "/admin/orders",
+    },
+    {
+      segment: "Order Management",
+      label: "Payments",
+      icon: CreditCard,
+      href: "/admin/payments",
+    },
+    {
+      segment: "User Management",
+      label: "Users",
+      icon: Users,
+      href: "/admin/users",
+    },
     {
       segment: "Content Management",
       label: "Home",
@@ -116,29 +146,6 @@ const getMenuItems = (): MenuItem[] => {
           href: "/admin/contact-us/hydrographic-note",
         },
       ],
-    },
-    {
-      segment: "Product Management",
-      label: "Manage Product",
-      icon: Package,
-      href: "/admin/products",
-      children: [
-        { label: "All Products", href: "/admin/products" },
-        { label: "Tidal Stations", href: "/admin/products/tidal-stations" },
-        { label: "How to Collect", href: "/admin/how-to-collect" },
-      ],
-    },
-    {
-      segment: "Order Management",
-      label: "Orders",
-      icon: ShoppingCart,
-      href: "/admin/orders",
-    },
-    {
-      segment: "User Management",
-      label: "Users",
-      icon: Users,
-      href: "/admin/users",
     },
     // {
     //   label: "Admin",

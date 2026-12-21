@@ -56,8 +56,8 @@ export interface IOrderPayment {
   tranId: string;
   status: PaymentAttemptStatus;
   amount: number;
-  /** Trust Bank channel: ITCL, VM (Visa/Mastercard) or MB (mobile
-   *  banking). */
+  /** Trust Bank payment type: ITCL (TBL debit / Q-Cash card), VM (Visa /
+   *  Mastercard), MB (mobile banking) or TM (Trust Money). */
   cardBrand: string | null;
   /** Exact channel, e.g. "VM-Visa Master Card". */
   cardType: string | null;
@@ -142,27 +142,6 @@ export interface IPaymentSession {
  *  order's own paymentStatus says whether it was paid. */
 export type PaymentResultStatus =
   "success" | "failed" | "cancelled" | "pending";
-
-/** POST /payment/transactions/:id/verify (admins): a payment attempt after
- *  checking it with Trust Bank again. */
-export interface IPaymentTransaction {
-  id: string;
-  tranId: string;
-  orderId: string;
-  status: PaymentAttemptStatus;
-  amount: number;
-  currency: string;
-  cardBrand: string | null;
-  cardType: string | null;
-  /** Trust Bank's own reference for the payment. */
-  bankTranId: string | null;
-  paidAt: string | null;
-  gatewayResponse: Record<string, unknown> | null;
-  order: Pick<
-    IOrder,
-    "id" | "orderNumber" | "status" | "paymentStatus" | "totalAmount" | "items"
-  >;
-}
 
 /** One product on a new order. The API prices it from the catalogue. */
 export type IOrderLinePayload = { productId: string; quantity: number };
