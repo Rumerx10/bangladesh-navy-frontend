@@ -9,6 +9,7 @@ import { Mail, MapPin, Phone } from "lucide-react";
 import { siteConfig } from "@/src/config/siteConfig";
 import { IImportantLink } from "@/src/components/admin/ContentManagement/home/important-links/types";
 import Container from "@/src/components/shared/Container";
+import { cn } from "@/src/lib/utils";
 
 const productLinks = [
   { label: "Paper Charts", href: "/product-service/paper-charts" },
@@ -41,6 +42,9 @@ const serviceLinks = [
 const contactPageLinks = [
   { label: "Contact Information", href: "/contact-us/information" },
 ];
+
+/** Past this many important links, the list splits into two columns. */
+const MAX_SINGLE_COLUMN_LINKS = 5;
 
 const Footer = () => {
   const { data } = useGet<IImportantLink[]>("/important-links/list", [
@@ -166,7 +170,21 @@ const Footer = () => {
             <h4 className="text-sm font-semibold text-nav-ink mb-4 lg:mb-5">
               Important Links
             </h4>
-            <ul className="space-y-2.5">
+            {/* Reads down the first column, then the second */}
+            <ul
+              className={cn(
+                importantLinks.length > MAX_SINGLE_COLUMN_LINKS
+                  ? "grid grid-flow-col justify-start gap-x-6 gap-y-2.5"
+                  : "space-y-2.5"
+              )}
+              style={
+                importantLinks.length > MAX_SINGLE_COLUMN_LINKS
+                  ? {
+                      gridTemplateRows: `repeat(${Math.ceil(importantLinks.length / 2)}, auto)`,
+                    }
+                  : undefined
+              }
+            >
               {importantLinks.map((link) => (
                 <li key={link.id}>
                   <Link

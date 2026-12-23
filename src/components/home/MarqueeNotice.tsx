@@ -7,12 +7,29 @@ interface INoticeList {
   name: string;
 }
 
+/** Seconds of travel per character: about 45px a second on desktop, slow
+ *  enough to read a notice as it passes. Timing by length rather than by number
+ *  of notices keeps long ones from rushing. */
+const SECONDS_PER_CHARACTER = 0.2;
+/** Stands in for the space around each notice, in characters. */
+const GAP_CHARACTERS = 9;
+const MIN_DURATION = 28;
+
 const MarqueeNotice = () => {
   const { data, isLoading } = useGet<INoticeList[]>("/notice/list", [
     "notice-list-marquee",
   ]);
 
   const notices = Array.isArray(data?.data) ? data.data : [];
+
+  const characters = notices.reduce(
+    (total, notice) => total + notice.name.length + GAP_CHARACTERS,
+    0
+  );
+  const duration = Math.max(
+    MIN_DURATION,
+    Math.round(characters * SECONDS_PER_CHARACTER)
+  );
 
   // While loading, the strip holds its place, so the header doesn't grow and
   // push the page down when the notices arrive.
@@ -36,10 +53,10 @@ const MarqueeNotice = () => {
         </span>
         <div
           // 👇 smaller text + normal tracking on mobile
-          className="flex-1 overflow-hidden relative flex text-xs sm:text-sm tracking-normal sm:tracking-wider font-medium"
+          className="marquee-pause-on-hover flex-1 overflow-hidden relative flex text-xs sm:text-sm tracking-normal sm:tracking-wider font-medium"
           style={
             {
-              "--marquee-duration": `${Math.max(20, notices.length * 7)}s`,
+              "--marquee-duration": `${duration}s`,
             } as CSSProperties
           }
         >

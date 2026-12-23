@@ -47,7 +47,7 @@
 @theme inline {
   /* Poppins is the site's one family. Taking over `font-sans` means the
      utility (and anything that resets to it, like a <kbd>) can't fall back to
-     the system stack. The hero headlines' serif is opt-in (`hero-headline`). */
+     the system stack. The serif is opt-in, through `--font-source-serif`. */
   --font-sans: var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
 
   /* Brand navy as *ink* — headings set in near-black navy, links in the
@@ -542,37 +542,17 @@
   font-family: inherit;
 }
 
-/* Hero headline — "Seafoam Rise" in Source Serif 4.
-
-   `background-clip: text` paints the gradient through the glyphs, which means
-   the fill colour has to be transparent. That is also why the separation from
-   the photograph is a `filter` and not a `text-shadow`: a text-shadow is
-   painted behind the fill and gets clipped away with it.
-
-   `display: block` is load-bearing. On an inline element the background box is
-   the individual line boxes, so a two-line headline would restart the ramp on
-   the second line instead of running it top to bottom across both.
-
-   Line-height is deliberately NOT set here. Tailwind's `text-*` utilities
-   emit `line-height: var(--tw-leading, …)`, so a value declared in this
-   utility would be at the mercy of emit order against `text-2xl`. The
-   headline carries `leading-[1.16]` instead, which sets `--tw-leading` and
-   therefore wins whatever the order. */
+/* Hero headline: the site's own Poppins at its largest size, solid white over
+   the photo's navy shade. From tablets up the size follows the screen
+   width, which keeps a headline of about 70 characters on two lines. */
 @utility hero-headline {
-  display: block;
-  font-family: var(--font-source-serif), Georgia, serif;
+  font-family: var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
+  font-size: clamp(2rem, 4.4vw, 4.5rem);
   font-weight: 700;
-  letter-spacing: -0.01em;
-  background-image: linear-gradient(
-    180deg,
-    #f2fffa 0%,
-    #b8f0dc 50%,
-    #5cc0a4 100%
-  );
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  filter: drop-shadow(0 2px 10px rgba(2, 14, 26, 0.55));
+  line-height: 1.14;
+  letter-spacing: -0.025em;
+  color: #ffffff;
+  text-shadow: 0 2px 16px rgb(4 20 40 / 0.45);
 }
 
 /* =========================
@@ -626,6 +606,11 @@ button {
 
 .animate-marquee-follow {
   animation-name: marquee-follow;
+}
+
+/* Holds the notices still under the mouse so they can be read. */
+.marquee-pause-on-hover:hover > * {
+  animation-play-state: paused;
 }
 
 .animate-marquee-reverse {

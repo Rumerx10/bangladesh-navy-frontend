@@ -25,6 +25,17 @@ const FALLBACK_IMAGE = "/heroImages/heroImg1.jpg";
 const FALLBACK_TITLE =
   "Ensuring Safe & Efficient Marine Activities for Sustainable Bangladesh";
 
+/** Splits off the closing two words, which the headline sets in its accent
+ *  colour. Short titles stay in one colour. */
+const splitTitle = (title: string) => {
+  const words = title.split(/\s+/);
+  if (words.length < 5) return { lead: title, accent: "" };
+  return {
+    lead: words.slice(0, -2).join(" "),
+    accent: words.slice(-2).join(" "),
+  };
+};
+
 const NavyHeroCarousel = () => {
   const { data, isLoading } = useGet<IHeroManagement>("/hero-management", [
     "hero-management",
@@ -38,6 +49,8 @@ const NavyHeroCarousel = () => {
   const imageUrl =
     heroData?.imageUrls?.[0]?.trim() || (isLoading ? null : FALLBACK_IMAGE);
   const title = heroData?.titleEn?.trim() || (isLoading ? "" : FALLBACK_TITLE);
+
+  const { lead, accent } = splitTitle(title);
 
   // Fade the photo in once it has actually decoded, rather than letting it
   // paint in top-down over the placeholder.
@@ -74,21 +87,26 @@ const NavyHeroCarousel = () => {
         />
       )}
 
-      {/* Gradient overlay */}
-      <div className="absolute inset-0 bg-linear-to-r from-black/80 via-black/20 to-transparent" />
+      {/* Navy shade: an even tint, deepest behind the centred headline, so the
+          text reads on any photo while the edges keep their colour. */}
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 bg-[#08213f]/25 bg-[radial-gradient(ellipse_75%_60%_at_50%_50%,rgb(8_33_63/0.6),transparent)]"
+      />
 
       {/* Content */}
       <div className="absolute top-33 lg:top-0 inset-0 flex items-center">
-        <div className="container mx-auto px-6 md:px-12 lg:px-20 max-w-6xl">
+        <div className="mx-auto w-full max-w-[96rem] px-6 md:px-12">
           {title ? (
             <motion.h1
               key={title}
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-              className="text-center mb-4 hero-headline w-full text-2xl leading-[1.16] md:text-5xl 2xl:text-7xl"
+              className="hero-headline mb-4 text-center text-balance"
             >
-              {title}
+              {lead}
+              {accent && <span className="text-[#f5e6a3]"> {accent}</span>}
             </motion.h1>
           ) : (
             // Headline-shaped skeleton while the title loads.

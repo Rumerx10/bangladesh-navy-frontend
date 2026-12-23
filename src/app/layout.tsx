@@ -19,9 +19,8 @@ const poppins = Poppins({
   display: "swap",
 });
 
-/* Display face for the hero headline only — Poppins still carries the rest of
-   the site. Bold alone: nothing else on the page is set in it, so shipping the
-   other weights would be dead bytes. */
+/* Display serif for the vision and mission slider and the how-to-collect
+   video; Poppins carries the rest of the site. Bold is the only weight used. */
 const sourceSerif = Source_Serif_4({
   subsets: ["latin"],
   weight: ["700"],

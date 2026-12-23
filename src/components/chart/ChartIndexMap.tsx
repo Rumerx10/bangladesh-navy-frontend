@@ -96,6 +96,10 @@ const ChartIndexMap = () => {
     setSearchedNumber(area.number);
     setQuery(area.number);
     setDropdownOpen(false);
+    // The chart is taller than the screen, so bring the match into view.
+    document
+      .getElementById(`chart-area-${area.number}`)
+      ?.scrollIntoView({ behavior: "smooth", block: "center" });
   };
 
   const clearSearch = () => {
@@ -111,10 +115,9 @@ const ChartIndexMap = () => {
   }, []);
 
   return (
-    // The height is the screen less the fixed header (8.25rem on mobile,
-    // 10.75rem on desktop), with a gap above the footer. ElectronicChartMap
-    // uses the same layout; keep the two pages in step.
-    <section className="mt-25 mb-10 flex h-[calc(100vh-8.25rem)] lg:h-[calc(100vh-10.75rem)] w-full flex-col">
+    // The chart fills the container, lined up with the search bar above it, and
+    // takes whatever height its own proportions need, so the page scrolls.
+    <section className="mt-25 mb-10 w-full">
       {/* Toolbar: chart number search */}
       <div className="relative z-20 bg-card px-4 py-2.5">
         <div className="container px-4 mx-auto flex items-center justify-between gap-4">
@@ -188,95 +191,104 @@ const ChartIndexMap = () => {
         </div>
       </div>
 
-      <div
-        className="relative min-h-0 w-full flex-1 select-none"
-        onMouseMove={(e) => setCursor({ x: e.clientX, y: e.clientY })}
-      >
-        {imgMissing && (
-          <div className="absolute inset-0 flex items-center justify-center">
-            <p className="max-w-md rounded-lg border border-dashed border-input bg-light p-6 text-center text-sm text-secondary-foreground">
-              Chart index image not found. Place the image at
-              <span className="mx-1 font-medium text-pBlue">
-                public/chart/chart-index.jpg
-              </span>
-              and reload.
-            </p>
-          </div>
-        )}
+      <div className="px-4 pt-4 lg:pt-6">
+        <div className="container mx-auto px-4">
+          <div
+            className="relative w-full select-none"
+            onMouseMove={(e) => setCursor({ x: e.clientX, y: e.clientY })}
+          >
+            {imgMissing && (
+              <div className="absolute inset-0 flex items-center justify-center">
+                <p className="max-w-md rounded-lg border border-dashed border-input bg-light p-6 text-center text-sm text-secondary-foreground">
+                  Chart index image not found. Place the image at
+                  <span className="mx-1 font-medium text-pBlue">
+                    public/chart/chart-index.jpg
+                  </span>
+                  and reload.
+                </p>
+              </div>
+            )}
 
-        {/*
+            {/*
           The raster map and the hotspot rects live inside ONE svg sharing
           the same viewBox coordinate space, so the buttons are bound to the
           image pixels by construction — they cannot drift apart at any
           window size or browser zoom level.
         */}
-        <svg
-          viewBox={`0 0 ${CHART_VIEWBOX.w} ${CHART_VIEWBOX.h}`}
-          preserveAspectRatio="xMidYMid meet"
-          className="absolute inset-0 h-full w-full"
-          role="img"
-          aria-label="Index of Bangladesh Navy hydrographic charts covering the coast from Khulna to Cox's Bazar"
-        >
-          <image
-            href={IMAGE_SRC}
-            x={0}
-            y={0}
-            width={CHART_VIEWBOX.w}
-            height={CHART_VIEWBOX.h}
-            preserveAspectRatio="none"
-          />
-          {areas.map((area, i) => {
-            const searched = area.number === searchedNumber;
-            const active = hovered === area || selected === area || searched;
-            return (
-              <rect
-                key={`${area.number}-${i}`}
-                x={area.x}
-                y={area.y}
-                width={area.w}
-                height={area.h}
-                fill={active ? "rgba(147, 51, 234, 0.22)" : "transparent"}
-                stroke={
-                  active
-                    ? "#7e22ce"
-                    : DEBUG_OUTLINES
-                      ? "rgba(220, 38, 38, 0.6)"
-                      : "none"
-                }
-                strokeWidth={searched ? 3.5 : 2.5}
-                vectorEffect="non-scaling-stroke"
-                pointerEvents="all"
-                role="button"
-                tabIndex={0}
-                aria-label={`Chart ${chartLabel(area)}`}
-                className={`cursor-pointer outline-none focus-visible:stroke-pBlue ${
-                  searched ? "animate-pulse" : ""
-                }`}
-                onMouseEnter={() => setHovered(area)}
-                onMouseLeave={() =>
-                  setHovered((prev) => (prev === area ? null : prev))
-                }
-                onClick={() => setSelected(area)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" || e.key === " ") {
-                    e.preventDefault();
-                    setSelected(area);
-                  }
-                }}
+            <svg
+              viewBox={`0 0 ${CHART_VIEWBOX.w} ${CHART_VIEWBOX.h}`}
+              className="block h-auto w-full"
+              role="img"
+              aria-label="Index of Bangladesh Navy hydrographic charts covering the coast from Khulna to Cox's Bazar"
+            >
+              <image
+                href={IMAGE_SRC}
+                x={0}
+                y={0}
+                width={CHART_VIEWBOX.w}
+                height={CHART_VIEWBOX.h}
+                preserveAspectRatio="none"
               />
-            );
-          })}
-        </svg>
+              {areas.map((area, i) => {
+                const searched = area.number === searchedNumber;
+                const active =
+                  hovered === area || selected === area || searched;
+                return (
+                  <rect
+                    key={`${area.number}-${i}`}
+                    id={
+                      uniqueCharts.includes(area)
+                        ? `chart-area-${area.number}`
+                        : undefined
+                    }
+                    x={area.x}
+                    y={area.y}
+                    width={area.w}
+                    height={area.h}
+                    fill={active ? "rgba(147, 51, 234, 0.22)" : "transparent"}
+                    stroke={
+                      active
+                        ? "#7e22ce"
+                        : DEBUG_OUTLINES
+                          ? "rgba(220, 38, 38, 0.6)"
+                          : "none"
+                    }
+                    strokeWidth={searched ? 3.5 : 2.5}
+                    vectorEffect="non-scaling-stroke"
+                    pointerEvents="all"
+                    role="button"
+                    tabIndex={0}
+                    aria-label={`Chart ${chartLabel(area)}`}
+                    className={`cursor-pointer outline-none focus-visible:stroke-pBlue ${
+                      searched ? "animate-pulse" : ""
+                    }`}
+                    onMouseEnter={() => setHovered(area)}
+                    onMouseLeave={() =>
+                      setHovered((prev) => (prev === area ? null : prev))
+                    }
+                    onClick={() => setSelected(area)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        setSelected(area);
+                      }
+                    }}
+                  />
+                );
+              })}
+            </svg>
 
-        {/* Cursor-following identifier */}
-        {hovered && (
-          <div
-            className="pointer-events-none fixed z-40 rounded-md bg-brand-navy px-3 py-1.5 text-xs font-semibold text-white shadow-lg"
-            style={{ left: cursor.x + 14, top: cursor.y + 14 }}
-          >
-            Chart {chartLabel(hovered)}
+            {/* Cursor-following identifier */}
+            {hovered && (
+              <div
+                className="pointer-events-none fixed z-40 rounded-md bg-brand-navy px-3 py-1.5 text-xs font-semibold text-white shadow-lg"
+                style={{ left: cursor.x + 14, top: cursor.y + 14 }}
+              >
+                Chart {chartLabel(hovered)}
+              </div>
+            )}
           </div>
-        )}
+        </div>
       </div>
 
       <ChartInfoDialog

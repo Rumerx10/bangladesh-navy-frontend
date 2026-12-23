@@ -110,8 +110,7 @@ const ElectronicChartMap = () => {
 
   return (
     // The height is the screen less the fixed header (8.25rem on mobile,
-    // 10.75rem on desktop), with a gap above the footer. ChartIndexMap uses
-    // the same layout; keep the two pages in step.
+    // 10.75rem on desktop), with a gap above the footer.
     <section className="mt-25 mb-10 flex h-[calc(100vh-8.25rem)] lg:h-[calc(100vh-10.75rem)] w-full flex-col">
       {/* Toolbar: ENC cell / chart number search */}
       <div className="relative z-20 bg-card px-4 py-2.5">
