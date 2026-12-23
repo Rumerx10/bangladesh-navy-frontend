@@ -6,9 +6,11 @@ node_modules
 .claude
 npm-debug.log*
 yarn-error.log*
-# .env IS shipped into the build context on purpose: `next build` reads it to bake
-# the NEXT_PUBLIC_* values into the bundle. Keep it free of server-side secrets.
-# .env.*
+# .env.prod and .env.sqa ARE shipped into the build context on purpose: the one
+# being built is copied to .env, which `next build` reads to bake the
+# NEXT_PUBLIC_* values into the bundle. Keep them free of server-side secrets.
+# A developer's own overrides must stay out: Next.js puts them before .env.
+.env*.local
 README.md
 CLAUDE.md
 LICENSE

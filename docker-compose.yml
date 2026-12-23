@@ -1,8 +1,15 @@
+# Production and SQA are built and started separately:
+#   yarn docker:prod   (docker compose --profile prod up -d --build)
+#   yarn docker:sqa    (docker compose --profile sqa up -d --build)
 services:
   bd-navy-frontend:
+    profiles:
+      - prod
     build:
       context: .
       dockerfile: Dockerfile
+      args:
+        ENV_FILE: .env.prod
     container_name: bd-navy-hydrography-frontend
     ports:
       - "3001:3000"
@@ -11,10 +18,12 @@ services:
       - PORT=3000
 
     env_file:
-      - .env
+      - .env.prod
     restart: unless-stopped
 
   bd-navy-frontend-sqa:
+    profiles:
+      - sqa
     build:
       context: .
       dockerfile: Dockerfile
