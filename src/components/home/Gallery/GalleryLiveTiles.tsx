@@ -201,7 +201,7 @@ const placeAt = ({ col, row, w, h }: Placement): CSSProperties => ({
 /** A little taller than the screen: the tiles share out whatever height the
  *  section has, so this is what sets how tall the photos are. */
 const SECTION =
-  "flex h-[calc(100svh+6rem)] min-h-[48rem] flex-col bg-white py-10 lg:py-14 dark:bg-[#07111d]";
+  "flex h-[calc(100svh+12rem)] min-h-[54rem] flex-col bg-white py-10 lg:py-14 dark:bg-[#07111d]";
 
 /* ---------------------------------------------------------------------------
    Highlight config + helpers

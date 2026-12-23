@@ -2,7 +2,6 @@
 import Link from "next/link";
 import Image from "next/image";
 import { useGet } from "@/src/hooks/useGet";
-import { SearchIcon, XIcon } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import {
   Dialog,
@@ -17,6 +16,7 @@ import {
   IEncCell,
 } from "@/src/data/encIndexAreas";
 
+import ChartSearchHeader from "./ChartSearchHeader";
 import { IProduct } from "@/src/components/admin/ContentManagement/products/types";
 import { useInactiveProducts } from "@/src/components/products/useInactiveProducts";
 
@@ -38,7 +38,6 @@ const ElectronicChartMap = () => {
   const [imgMissing, setImgMissing] = useState(false);
   const [query, setQuery] = useState("");
   const [searchedCell, setSearchedCell] = useState<string | null>(null);
-  const [dropdownOpen, setDropdownOpen] = useState(false);
 
   // Product for the currently selected cell, fetched on demand (by ENC cell
   // number) rather than pulling the entire product catalogue up front.
@@ -90,16 +89,18 @@ const ElectronicChartMap = () => {
     return [...starts, ...contains].slice(0, 8);
   }, [query, allCells]);
 
-  const selectResult = (area: IEncCell) => {
-    setSearchedCell(area.cellNo);
-    setQuery(area.cellNo);
-    setDropdownOpen(false);
+  const selectResult = (cellNo: string) => {
+    setSearchedCell(cellNo);
+    setQuery(cellNo);
+    // The catalogue is taller than the screen, so bring the match into view.
+    document
+      .getElementById(`enc-cell-${cellNo}`)
+      ?.scrollIntoView({ behavior: "smooth", block: "center" });
   };
 
   const clearSearch = () => {
     setQuery("");
     setSearchedCell(null);
-    setDropdownOpen(false);
   };
 
   useEffect(() => {
@@ -109,171 +110,120 @@ const ElectronicChartMap = () => {
   }, []);
 
   return (
-    // The height is the screen less the fixed header (8.25rem on mobile,
-    // 10.75rem on desktop), with a gap above the footer.
-    <section className="mt-25 mb-10 flex h-[calc(100vh-8.25rem)] lg:h-[calc(100vh-10.75rem)] w-full flex-col">
-      {/* Toolbar: ENC cell / chart number search */}
-      <div className="relative z-20 bg-card px-4 py-2.5">
-        <div className="container px-4 mx-auto flex items-center justify-between gap-4">
-          <div className="relative w-full sm:w-80">
-            <SearchIcon className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-            <input
-              type="text"
-              value={query}
-              onChange={(e) => {
-                setQuery(e.target.value);
-                setDropdownOpen(true);
-              }}
-              onFocus={() => query.trim() && setDropdownOpen(true)}
-              onBlur={() => setDropdownOpen(false)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" && results[0]) selectResult(results[0]);
-                if (e.key === "Escape") clearSearch();
-              }}
-              placeholder="Search ENC charts…"
-              aria-label="Search ENC cell by cell or chart number"
-              className="h-10 w-full rounded-full border border-border bg-card pr-9 pl-9 text-sm text-foreground outline-none placeholder:text-muted-foreground focus:border-pBlue focus:ring-2 focus:ring-pBlue/20"
-            />
-            {query && (
-              <button
-                type="button"
-                onClick={clearSearch}
-                aria-label="Clear search"
-                className="absolute top-1/2 right-2 -translate-y-1/2 rounded p-1 text-muted-foreground transition-colors hover:text-pBlue"
-              >
-                <XIcon className="h-4 w-4" />
-              </button>
+    // Same layout as ChartIndexMap: the catalogue fills the container and takes
+    // whatever height its own proportions need, so the page scrolls.
+    <section className="mt-25 mb-10 w-full">
+      <ChartSearchHeader
+        title="Electronic Chart Index"
+        description="Select a box on the map to see its ENC cell, or search by number or place."
+        placeholder="Cell number or place"
+        inputLabel="Search ENC cell by number or place"
+        noun="cell"
+        query={query}
+        results={results.map((c) => ({
+          number: c.cellNo,
+          intNo: c.intNo,
+          hint: `${c.nationalNo} · ${c.title}`,
+        }))}
+        onQueryChange={setQuery}
+        onSelect={selectResult}
+        onClear={clearSearch}
+      />
+
+      <div className="px-4 pt-4 lg:pt-6">
+        <div className="container mx-auto px-4">
+          <div
+            className="relative w-full select-none"
+            onMouseMove={(e) => setCursor({ x: e.clientX, y: e.clientY })}
+          >
+            {imgMissing && (
+              <div className="absolute inset-0 flex items-center justify-center">
+                <p className="max-w-md rounded-lg border border-dashed border-input bg-light p-6 text-center text-sm text-secondary-foreground">
+                  ENC catalogue image not found. Place the image at
+                  <span className="mx-1 font-medium text-pBlue">
+                    public/chart/enc-index.jpg
+                  </span>
+                  and reload.
+                </p>
+              </div>
             )}
 
-            {dropdownOpen && query.trim() && (
-              <ul
-                className="absolute top-11 right-0 left-0 z-30 max-h-64 overflow-auto rounded-lg border border-border bg-card py-1 shadow-xl"
-                onMouseDown={(e) => e.preventDefault()}
-              >
-                {results.length > 0 ? (
-                  results.map((area) => (
-                    <li key={area.cellNo}>
-                      <button
-                        type="button"
-                        onClick={() => selectResult(area)}
-                        className="flex w-full items-baseline gap-2 px-3 py-2 text-left transition-colors hover:bg-light"
-                      >
-                        <span className="text-sm font-bold text-pBlue">
-                          {area.cellNo}
-                        </span>
-                        <span className="text-xs text-muted-foreground">
-                          {area.nationalNo}
-                        </span>
-                        <span className="min-w-0 flex-1 truncate text-xs text-secondary-foreground">
-                          {area.title}
-                        </span>
-                      </button>
-                    </li>
-                  ))
-                ) : (
-                  <li className="px-3 py-2 text-sm text-muted-foreground">
-                    No cell matches “{query.trim()}”
-                  </li>
-                )}
-              </ul>
-            )}
-          </div>
-
-          <p className="hidden h-10 items-center rounded-full border px-5 text-xs text-muted-foreground md:flex">
-            Hover a rectangle to identify an ENC cell — click it to view details
-          </p>
-        </div>
-      </div>
-
-      <div
-        className="relative min-h-0 w-full flex-1 select-none"
-        onMouseMove={(e) => setCursor({ x: e.clientX, y: e.clientY })}
-      >
-        {imgMissing && (
-          <div className="absolute inset-0 flex items-center justify-center">
-            <p className="max-w-md rounded-lg border border-dashed border-input bg-light p-6 text-center text-sm text-secondary-foreground">
-              ENC catalogue image not found. Place the image at
-              <span className="mx-1 font-medium text-pBlue">
-                public/chart/enc-index.jpg
-              </span>
-              and reload.
-            </p>
-          </div>
-        )}
-
-        {/*
+            {/*
           The raster map and the hotspot rects live inside ONE svg sharing
           the same viewBox coordinate space, so the buttons are bound to the
           image pixels by construction — they cannot drift apart at any
           window size or browser zoom level.
         */}
-        <svg
-          viewBox={`0 0 ${ENC_VIEWBOX.w} ${ENC_VIEWBOX.h}`}
-          preserveAspectRatio="xMidYMid meet"
-          className="absolute inset-0 h-full w-full"
-          role="img"
-          aria-label="Catalogue of Bangladesh Navy Electronic Navigational Chart (ENC) cells covering the coast from Khulna to Cox's Bazar"
-        >
-          <image
-            href={IMAGE_SRC}
-            x={0}
-            y={0}
-            width={ENC_VIEWBOX.w}
-            height={ENC_VIEWBOX.h}
-            preserveAspectRatio="none"
-          />
-          {areas.map((area, i) => {
-            const searched = area.cellNo === searchedCell;
-            const active = hovered === area || selected === area || searched;
-            return (
-              <rect
-                key={`${area.cellNo}-${i}`}
-                x={area.x}
-                y={area.y}
-                width={area.w}
-                height={area.h}
-                fill={active ? "rgba(147, 51, 234, 0.22)" : "transparent"}
-                stroke={
-                  active
-                    ? "#7e22ce"
-                    : DEBUG_OUTLINES
-                      ? "rgba(220, 38, 38, 0.6)"
-                      : "none"
-                }
-                strokeWidth={searched ? 3.5 : 2.5}
-                vectorEffect="non-scaling-stroke"
-                pointerEvents="all"
-                role="button"
-                tabIndex={0}
-                aria-label={`ENC cell ${cellLabel(area)}`}
-                className={`cursor-pointer outline-none focus-visible:stroke-pBlue ${
-                  searched ? "animate-pulse" : ""
-                }`}
-                onMouseEnter={() => setHovered(area)}
-                onMouseLeave={() =>
-                  setHovered((prev) => (prev === area ? null : prev))
-                }
-                onClick={() => setSelected(area)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" || e.key === " ") {
-                    e.preventDefault();
-                    setSelected(area);
-                  }
-                }}
+            <svg
+              viewBox={`0 0 ${ENC_VIEWBOX.w} ${ENC_VIEWBOX.h}`}
+              className="block h-auto w-full"
+              role="img"
+              aria-label="Catalogue of Bangladesh Navy Electronic Navigational Chart (ENC) cells covering the coast from Khulna to Cox's Bazar"
+            >
+              <image
+                href={IMAGE_SRC}
+                x={0}
+                y={0}
+                width={ENC_VIEWBOX.w}
+                height={ENC_VIEWBOX.h}
+                preserveAspectRatio="none"
               />
-            );
-          })}
-        </svg>
+              {areas.map((area, i) => {
+                const searched = area.cellNo === searchedCell;
+                const active =
+                  hovered === area || selected === area || searched;
+                return (
+                  <rect
+                    key={`${area.cellNo}-${i}`}
+                    id={`enc-cell-${area.cellNo}`}
+                    x={area.x}
+                    y={area.y}
+                    width={area.w}
+                    height={area.h}
+                    fill={active ? "rgba(147, 51, 234, 0.22)" : "transparent"}
+                    stroke={
+                      active
+                        ? "#7e22ce"
+                        : DEBUG_OUTLINES
+                          ? "rgba(220, 38, 38, 0.6)"
+                          : "none"
+                    }
+                    strokeWidth={searched ? 3.5 : 2.5}
+                    vectorEffect="non-scaling-stroke"
+                    pointerEvents="all"
+                    role="button"
+                    tabIndex={0}
+                    aria-label={`ENC cell ${cellLabel(area)}`}
+                    className={`cursor-pointer outline-none focus-visible:stroke-pBlue ${
+                      searched ? "animate-pulse" : ""
+                    }`}
+                    onMouseEnter={() => setHovered(area)}
+                    onMouseLeave={() =>
+                      setHovered((prev) => (prev === area ? null : prev))
+                    }
+                    onClick={() => setSelected(area)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        setSelected(area);
+                      }
+                    }}
+                  />
+                );
+              })}
+            </svg>
 
-        {/* Cursor-following identifier */}
-        {hovered && (
-          <div
-            className="pointer-events-none fixed z-40 rounded-md bg-brand-navy px-3 py-1.5 text-xs font-semibold text-white shadow-lg"
-            style={{ left: cursor.x + 14, top: cursor.y + 14 }}
-          >
-            {cellLabel(hovered)}
+            {/* Cursor-following identifier */}
+            {hovered && (
+              <div
+                className="pointer-events-none fixed z-40 rounded-md bg-brand-navy px-3 py-1.5 text-xs font-semibold text-white shadow-lg"
+                style={{ left: cursor.x + 14, top: cursor.y + 14 }}
+              >
+                {cellLabel(hovered)}
+              </div>
+            )}
           </div>
-        )}
+        </div>
       </div>
 
       <EncInfoDialog
