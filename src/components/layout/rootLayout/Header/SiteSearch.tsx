@@ -192,8 +192,8 @@ const ResultItem = ({
 // ─── Search ───────────────────────────────────────────────────────────────────
 
 /**
- * Site search for the desktop header: a search pill (an icon where space is
- * tight) that opens a command-palette style panel. Nothing in the header moves
+ * Site search for the desktop header: a search icon button that opens a
+ * command-palette style panel. Nothing in the header moves
  * when it opens — the panel and a soft backdrop fade and scale in over the
  * page, and back out on close.
  *
@@ -296,37 +296,20 @@ const SiteSearch = () => {
     }
   };
 
-  const shortcut = isApple ? "⌘ K" : "Ctrl K";
   const searchingProducts = isLoading && productResults.length === 0;
   const nothingFound =
     !isLoading && productResults.length === 0 && pageResults.length === 0;
 
   return (
     <>
-      {/* Wide screens: a search pill with its shortcut */}
+      {/* Same size and look as the theme and cart buttons beside it */}
       <button
         type="button"
         onClick={openSearch}
         aria-label="Search the site"
         aria-haspopup="dialog"
         aria-keyshortcuts="Control+K Meta+K /"
-        className="group hidden h-10 w-56 cursor-pointer items-center gap-2.5 rounded-full border border-nav-hairline bg-nav-wash pr-2 pl-3.5 text-sm text-nav-ink-muted transition-[background-color,border-color,color,transform] duration-200 hover:border-nav-ink/25 hover:bg-nav-wash-strong hover:text-nav-ink focus-visible:ring-2 focus-visible:ring-nav-ink/50 focus-visible:outline-none active:scale-[0.98] xl:flex"
-      >
-        <SearchIcon className="size-4 shrink-0 transition-transform duration-200 group-hover:scale-110" />
-        <span className="flex-1 truncate text-left">Search charts, pages…</span>
-        <kbd className="rounded-md border border-nav-hairline bg-nav-ink/10 px-1.5 py-1 font-sans text-2xs leading-none font-medium text-nav-ink-muted">
-          {shortcut}
-        </kbd>
-      </button>
-
-      {/* Where the nav is tighter: the icon alone */}
-      <button
-        type="button"
-        onClick={openSearch}
-        aria-label="Search the site"
-        aria-haspopup="dialog"
-        aria-keyshortcuts="Control+K Meta+K /"
-        className="flex size-10 cursor-pointer items-center justify-center rounded-full text-nav-ink transition-[background-color,transform] duration-200 hover:bg-nav-ink/10 focus-visible:ring-2 focus-visible:ring-nav-ink/50 focus-visible:outline-none active:scale-95 xl:hidden"
+        className="inline-flex size-10 cursor-pointer items-center justify-center rounded-full text-nav-ink transition-colors hover:bg-nav-wash focus-visible:ring-2 focus-visible:ring-nav-ink/60 focus-visible:outline-none"
       >
         <SearchIcon size={20} />
       </button>

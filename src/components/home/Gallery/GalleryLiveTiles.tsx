@@ -2,7 +2,7 @@
 
 import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
 import { ArrowRightIcon, ImagesIcon } from "lucide-react";
-import Image from "next/image";
+import { getImageProps } from "next/image";
 import Link from "next/link";
 import {
   memo,
@@ -11,10 +11,12 @@ import {
   useMemo,
   useRef,
   useState,
+  useSyncExternalStore,
   type CSSProperties,
   type PointerEvent as ReactPointerEvent,
   type ReactNode,
   type RefObject,
+  type TransitionEvent as ReactTransitionEvent,
 } from "react";
 import Container from "@/src/components/shared/Container";
 import { cn } from "@/src/lib/utils";
@@ -209,8 +211,15 @@ const HIGHLIGHT_COUNT = 2;
 const HIGHLIGHT_INTERVAL_MS = 5000;
 const NO_HIGHLIGHTS: ReadonlySet<string> = new Set();
 
-const PRESS = { scale: 0.95 };
 const LABEL = "text-xs lowercase [text-shadow:0_1px_3px_rgb(0_0_0/0.6)]";
+
+/** How wide each tile size is drawn: four columns on phones, eight or more
+ *  from `lg`. It picks the file once photos are served resized. */
+const PHOTO_SIZES: Record<TileSize, string> = {
+  small: "(min-width: 1024px) 12vw, 25vw",
+  medium: "(min-width: 1024px) 25vw, 50vw",
+  wide: "(min-width: 1024px) 50vw, 100vw",
+};
 
 const categoryOf = (item: IGalleryItem) =>
   item.galleryCategory?.nameEn ?? "Gallery";
@@ -218,9 +227,91 @@ const categoryOf = (item: IGalleryItem) =>
 const pick = (pool: IGalleryItem[], start: number, n: number) =>
   Array.from({ length: n }, (_, k) => pool[(start + k) % pool.length]);
 
-/** Base tile background, swapped for the accent when highlighted. */
-const tileBg = (highlighted: boolean, baseClass: string) =>
-  highlighted ? HIGHLIGHT_BG : baseClass;
+/** The accent a highlighted tile fades to. It fades by opacity, which the
+ *  browser composites, instead of by background colour, which repaints the
+ *  tile on every frame of the fade. */
+const Accent = ({ lit }: { lit: boolean }) => (
+  <span
+    aria-hidden
+    className={cn(
+      "absolute inset-0 transition-opacity duration-500",
+      HIGHLIGHT_BG,
+      lit ? "opacity-100" : "opacity-0"
+    )}
+  />
+);
+
+/* ---------------------------------------------------------------------------
+   Photos
+--------------------------------------------------------------------------- */
+
+/** next/image's attributes for a photo that fills its frame, resized files
+ *  included once the image config allows them. */
+const photoAttributes = (src: string, alt: string, sizes: string) =>
+  getImageProps({ src, alt, sizes, fill: true }).props;
+
+/**
+ * A photo drawn as a plain <img> with next/image's attributes. The <Image>
+ * component calls `img.decode()` on every photo it loads, which decodes it at
+ * full size: about 100 MB, and a long stall, for each 25-megapixel camera
+ * original in the gallery. A plain image is decoded at the size it's drawn.
+ *
+ * It stays transparent until it has fully loaded, so a large photo never
+ * paints in strips while it streams in, then fades in.
+ */
+const Photo = ({
+  src,
+  alt,
+  sizes,
+  className,
+}: {
+  src: string;
+  alt: string;
+  sizes: string;
+  className?: string;
+}) => {
+  const [loadedSrc, setLoadedSrc] = useState<string | null>(null);
+  return (
+    // eslint-disable-next-line @next/next/no-img-element -- see above
+    <img
+      {...photoAttributes(src, alt, sizes)}
+      alt={alt}
+      onLoad={() => setLoadedSrc(src)}
+      className={cn(
+        "object-cover transition-opacity duration-500",
+        loadedSrc === src ? "opacity-100" : "opacity-0",
+        className
+      )}
+    />
+  );
+};
+
+interface PhotoRequest {
+  src: string;
+  sizes: string;
+}
+
+/** Resolves once every photo has downloaded (or failed). Each is requested
+ *  just as its <img> will request it, so the two share one download. */
+const preloadPhotos = (photos: PhotoRequest[]) =>
+  Promise.all(
+    photos.map(
+      ({ src, sizes }) =>
+        new Promise<void>((resolve) => {
+          const attributes = photoAttributes(src, "", sizes);
+          const image = new window.Image();
+          image.onload = () => resolve();
+          image.onerror = () => resolve();
+          if (attributes.sizes) image.sizes = attributes.sizes;
+          if (attributes.srcSet) image.srcset = attributes.srcSet;
+          image.src = attributes.src;
+        })
+    )
+  );
+
+/* ---------------------------------------------------------------------------
+   When the wall moves
+--------------------------------------------------------------------------- */
 
 const useElementSize = () => {
   const ref = useRef<HTMLDivElement>(null);
@@ -239,13 +330,45 @@ const useElementSize = () => {
   return [ref, size] as const;
 };
 
+/** Whether the element is on screen. The wall only moves while it is, so it
+ *  costs nothing while the visitor reads the rest of the page. */
+const useOnScreen = (ref: RefObject<HTMLElement | null>) => {
+  const [onScreen, setOnScreen] = useState(false);
+  useEffect(() => {
+    const element = ref.current;
+    if (!element) return;
+    const observer = new IntersectionObserver(([entry]) =>
+      setOnScreen(entry.isIntersecting)
+    );
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [ref]);
+  return onScreen;
+};
+
+const subscribeToVisibility = (onChange: () => void) => {
+  document.addEventListener("visibilitychange", onChange);
+  return () => document.removeEventListener("visibilitychange", onChange);
+};
+
+/** False while the tab is in the background, where timers are throttled
+ *  and would all fire together on return, turning half the wall at once. */
+const usePageVisible = () =>
+  useSyncExternalStore(
+    subscribeToVisibility,
+    () => document.visibilityState === "visible",
+    () => true
+  );
+
 /**
- * Picks up to `count` keys at random and swaps the pick every `interval`.
- * Starts empty (so server HTML and first client paint agree) and fills in
- * on mount. Re-rolls immediately when `keys` changes (e.g. pivot switch).
+ * Picks up to `count` keys at random and swaps the pick every `interval`
+ * while `running`. Starts empty (so server HTML and first client paint
+ * agree) and fills in once the wall runs. Re-rolls immediately when `keys`
+ * changes (e.g. pivot switch).
  */
 const useHighlights = (
   keys: string[],
+  running: boolean,
   count = HIGHLIGHT_COUNT,
   interval = HIGHLIGHT_INTERVAL_MS
 ) => {
@@ -254,7 +377,7 @@ const useHighlights = (
   );
 
   useEffect(() => {
-    if (keys.length === 0) return;
+    if (keys.length === 0 || !running) return;
     const shuffle = () => {
       const shuffled = [...keys].sort(() => Math.random() - 0.5);
       setHighlighted(new Set(shuffled.slice(0, Math.min(count, keys.length))));
@@ -262,7 +385,7 @@ const useHighlights = (
     shuffle();
     const timer = setInterval(shuffle, interval);
     return () => clearInterval(timer);
-  }, [keys, count, interval]);
+  }, [keys, running, count, interval]);
 
   return keys.length === 0 ? NO_HIGHLIGHTS : highlighted;
 };
@@ -293,12 +416,17 @@ const TileWall = ({
 
 /* ---------------------------------------------------------------------------
    LiveTile
+
+   Every motion here is a CSS transition of transform or opacity, which the
+   browser runs on its compositor thread: it stays smooth even while the page
+   is busy, where a script-driven animation would stutter.
 --------------------------------------------------------------------------- */
 
 const LiveTile = memo(function LiveTile({
   item,
   size,
   style,
+  running,
   paused,
   highlighted,
   index,
@@ -307,39 +435,43 @@ const LiveTile = memo(function LiveTile({
   item: IGalleryItem;
   size: TileSize;
   style: CSSProperties;
+  /** The wall is on screen and nothing covers it: the tile may peek. */
+  running: boolean;
+  /** The viewer is open: show the photo, so it can fly back onto it. */
   paused: boolean;
   highlighted: boolean;
   index: number;
   onOpen: (index: number, frame: HTMLElement | null) => void;
 }) {
+  const peeks = size !== "small";
   const [peek, setPeek] = useState(false);
-  const [held, setHeld] = useState(false);
-  const showCaption = peek && !held && !paused;
+  const showCaption = peeks && peek && !paused;
 
   useEffect(() => {
-    if (size === "small") return;
-    let timer: ReturnType<typeof setTimeout>;
-    const flip = () => {
-      setPeek((p) => !p);
-      timer = setTimeout(flip, 2500 + Math.random() * 5000);
-    };
-    timer = setTimeout(flip, 1200 + Math.random() * 6000);
+    if (!peeks || !running) return;
+    let timer = setTimeout(
+      function flip() {
+        setPeek((p) => !p);
+        timer = setTimeout(flip, 2500 + Math.random() * 5000);
+      },
+      1200 + Math.random() * 6000
+    );
     return () => clearTimeout(timer);
-  }, [size]);
+  }, [peeks, running]);
 
-  // The photo is the expensive subtree; keep it stable across peek/held.
+  // The photo is the expensive subtree; keep it stable while the tile peeks.
+  // It sits on its own layer, so the hover zoom is composited too.
   const photo = useMemo(
     () => (
       <span
         data-gallery-photo={item.id}
         className="relative h-full w-full shrink-0 overflow-hidden"
       >
-        <Image
+        <Photo
           src={item.imageUrl}
           alt={item.titleEn}
-          fill
-          sizes={size === "small" ? "15vw" : "(min-width: 1024px) 50vw, 100vw"}
-          className="object-cover transition-transform duration-700 group-hover:scale-105"
+          sizes={PHOTO_SIZES[size]}
+          className="transition-[opacity,scale] duration-700 will-change-transform group-hover:scale-105"
         />
       </span>
     ),
@@ -347,46 +479,46 @@ const LiveTile = memo(function LiveTile({
   );
 
   return (
-    <motion.button
+    <button
       type="button"
-      whileTap={PRESS}
       onClick={(event) =>
         onOpen(index, event.currentTarget.querySelector("[data-gallery-photo]"))
       }
-      onPointerEnter={() => setHeld(true)}
-      onPointerLeave={() => setHeld(false)}
-      onFocus={() => setHeld(true)}
-      onBlur={() => setHeld(false)}
       aria-label={`Open ${item.titleEn}`}
       style={style}
-      className={cn(
-        "group relative overflow-hidden text-left text-white transition-colors duration-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500",
-        tileBg(highlighted, "bg-brand-blue")
-      )}
+      className="group relative overflow-hidden bg-brand-blue text-left text-white transition-[scale] duration-200 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500 active:scale-95"
     >
-      <motion.span
-        className="absolute inset-0 flex flex-col will-change-transform"
-        animate={{ y: showCaption ? "-100%" : "0%" }}
-        transition={{ duration: 0.7, ease: [0.7, 0, 0.25, 1] }}
+      {/* Photo above caption; the pair slides up to peek. Hovering or
+          focusing the tile brings the photo back. The caption is 0.5rem
+          taller than the tile and the pair slides that much further, so the
+          photo's edge stops well above the tile's: tile heights are
+          fractional, and an edge landing exactly on the tile's would leave a
+          rounded sliver of photo showing along the top. */}
+      <span
+        className={cn(
+          "absolute inset-0 flex flex-col",
+          peeks &&
+            "transition-transform duration-700 ease-[cubic-bezier(0.7,0,0.25,1)] will-change-transform",
+          showCaption &&
+            "translate-y-[calc(-100%-0.5rem)] group-hover:translate-y-0 group-focus-visible:translate-y-0"
+        )}
       >
         {photo}
-        <span
-          className={cn(
-            "flex h-full w-full shrink-0 flex-col justify-end p-3 pb-8 transition-colors duration-500",
-            tileBg(highlighted, "bg-brand-blue")
-          )}
-        >
-          <span className="line-clamp-2 text-lg leading-tight font-light lg:text-2xl">
-            {item.titleEn}
+        {peeks && (
+          <span className="relative flex h-[calc(100%+0.5rem)] w-full shrink-0 flex-col justify-end bg-brand-blue p-3 pb-8">
+            <Accent lit={highlighted} />
+            <span className="relative line-clamp-2 text-lg leading-tight font-light lg:text-2xl">
+              {item.titleEn}
+            </span>
           </span>
-        </span>
-      </motion.span>
-      {size !== "small" && (
-        <span className="absolute bottom-2 left-3 text-xs lowercase [text-shadow:0_1px_3px_rgb(0_0_0/0.6)]">
+        )}
+      </span>
+      {peeks && (
+        <span className={`absolute bottom-2 left-3 ${LABEL}`}>
           {categoryOf(item)}
         </span>
       )}
-    </motion.button>
+    </button>
   );
 });
 
@@ -396,36 +528,60 @@ const LiveTile = memo(function LiveTile({
 
 const TILT = 12;
 const LEAN = { stiffness: 220, damping: 20 };
-const FLIP = { type: "spring", stiffness: 70, damping: 12 } as const;
 
 const FlipTile = memo(function FlipTile({
   style,
   href,
   label,
+  running,
   front,
   back,
+  photosFor,
 }: {
   style: CSSProperties;
   href?: string;
   label?: string;
+  running: boolean;
   front: ReactNode;
   back: (turn: number) => ReactNode;
+  /** The photos `back(turn)` shows. */
+  photosFor: (turn: number) => PhotoRequest[];
 }) {
   const [flipped, setFlipped] = useState(false);
   const [held, setHeld] = useState(false);
   const [turn, setTurn] = useState(0);
+  // The last turn whose photos have downloaded. The tile only turns over to
+  // its back once they have, so it never shows a half-loaded photo.
+  const [ready, setReady] = useState(-1);
+  const backReady = ready === turn;
 
   useEffect(() => {
-    if (held) return;
+    let live = true;
+    preloadPhotos(photosFor(turn)).then(() => {
+      if (live) setReady(turn);
+    });
+    return () => {
+      live = false;
+    };
+  }, [photosFor, turn]);
+
+  useEffect(() => {
+    if (held || !running) return;
     let timer = setTimeout(
       function flip() {
-        setFlipped((f) => !f);
+        setFlipped((f) => (f ? false : backReady));
         timer = setTimeout(flip, 3000 + Math.random() * 4000);
       },
       1500 + Math.random() * 4500
     );
     return () => clearTimeout(timer);
-  }, [held]);
+  }, [held, running, backReady]);
+
+  // Back on its front: the back moves on to the next photos, out of sight.
+  const onTurned = (event: ReactTransitionEvent<HTMLElement>) => {
+    if (event.target !== event.currentTarget) return;
+    if (event.propertyName === "transform" && !flipped) setTurn((t) => t + 1);
+  };
 
   const pointerX = useMotionValue(0.5);
   const pointerY = useMotionValue(0.5);
@@ -460,27 +616,23 @@ const FlipTile = memo(function FlipTile({
     onFocus: () => setHeld(true),
     onBlur: () => setHeld(false),
     className:
-      "relative block perspective-midrange hover:z-10 focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500",
+      "group relative block perspective-midrange hover:z-10 focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500",
   };
 
   const backFace = useMemo(() => back(turn), [back, turn]);
 
+  // The lean follows the pointer on a spring; the lift, the press and the
+  // turn itself are CSS transitions. The turn overshoots a touch at the end,
+  // like a spring, but runs on the compositor.
   const faces = (
     <motion.span
-      className="block h-full w-full transform-3d will-change-transform"
+      className="block h-full w-full transition-[scale] duration-300 ease-out transform-3d will-change-transform group-hover:scale-104 group-focus-visible:scale-104 group-active:scale-95"
       style={{ rotateX, rotateY }}
-      initial={false}
-      animate={{ scale: held ? 1.04 : 1 }}
-      whileTap={PRESS}
     >
-      <motion.span
-        className="relative block h-full w-full transform-3d will-change-transform"
-        initial={false}
-        animate={{ rotateX: flipped ? 180 : 0 }}
-        transition={FLIP}
-        onAnimationComplete={() => {
-          if (!flipped) setTurn((t) => t + 1);
-        }}
+      <span
+        className="relative block h-full w-full transition-transform duration-900 ease-[cubic-bezier(0.34,1.32,0.64,1)] transform-3d will-change-transform"
+        style={{ transform: `rotateX(${flipped ? 180 : 0}deg)` }}
+        onTransitionEnd={onTurned}
       >
         <span className="absolute inset-0 backface-hidden">{front}</span>
         <span
@@ -489,7 +641,7 @@ const FlipTile = memo(function FlipTile({
         >
           {backFace}
         </span>
-      </motion.span>
+      </span>
     </motion.span>
   );
 
@@ -507,34 +659,39 @@ const FlipTile = memo(function FlipTile({
    highlight churn (parent re-renders every 5s).
 --------------------------------------------------------------------------- */
 
+const BACK_PHOTOS = 4;
+
 const CountTile = memo(function CountTile({
   style,
   count,
   pool,
+  running,
   highlighted,
 }: {
   style: CSSProperties;
   count: number;
   pool: IGalleryItem[];
+  running: boolean;
   highlighted: boolean;
 }) {
+  // Each turn moves the photos on by one, so a turn brings in one new photo
+  // rather than four.
+  const photosFor = useCallback(
+    (turn: number) =>
+      pick(pool, turn, BACK_PHOTOS).map((item) => ({
+        src: item.imageUrl,
+        sizes: PHOTO_SIZES.small,
+      })),
+    [pool]
+  );
+
   const back = useCallback(
     (turn: number) => (
-      <span
-        className={cn(
-          "relative grid h-full grid-cols-2 grid-rows-2 gap-0.5 text-white transition-colors duration-500",
-          tileBg(highlighted, "bg-sky-700")
-        )}
-      >
-        {pick(pool, turn * 4, 4).map((item, k) => (
+      <span className="relative grid h-full grid-cols-2 grid-rows-2 gap-0.5 bg-sky-700 text-white">
+        <Accent lit={highlighted} />
+        {pick(pool, turn, BACK_PHOTOS).map((item, k) => (
           <span key={k} className="relative">
-            <Image
-              src={item.imageUrl}
-              alt=""
-              fill
-              sizes="(min-width: 1024px) 10vw, 25vw"
-              className="object-cover"
-            />
+            <Photo src={item.imageUrl} alt="" sizes={PHOTO_SIZES.small} />
           </span>
         ))}
         <span className={`absolute bottom-2 left-3 ${LABEL}`}>photos</span>
@@ -545,78 +702,87 @@ const CountTile = memo(function CountTile({
 
   const front = useMemo(
     () => (
-      <span
-        className={cn(
-          "@container flex h-full flex-col justify-between p-3 text-white transition-colors duration-500",
-          tileBg(highlighted, "bg-sky-700")
-        )}
-      >
+      <span className="@container relative flex h-full flex-col justify-between bg-sky-700 p-3 text-white">
+        <Accent lit={highlighted} />
         <ImagesIcon
           aria-hidden
-          className="size-6 self-end opacity-90 lg:size-7"
+          className="relative size-6 self-end opacity-90 lg:size-7"
         />
-        <span className="text-[clamp(2rem,40cqw,4.5rem)] leading-none font-extralight tabular-nums">
+        <span className="relative text-[clamp(2rem,40cqw,4.5rem)] leading-none font-extralight tabular-nums">
           {count}
         </span>
-        <span className="text-xs lowercase">photos</span>
+        <span className="relative text-xs lowercase">photos</span>
       </span>
     ),
     [count, highlighted]
   );
 
-  return <FlipTile style={style} front={front} back={back} />;
+  return (
+    <FlipTile
+      style={style}
+      running={running}
+      front={front}
+      back={back}
+      photosFor={photosFor}
+    />
+  );
 });
 
 const AllTile = memo(function AllTile({
   style,
   pool,
   moreCount,
+  running,
   highlighted,
 }: {
   style: CSSProperties;
   pool: IGalleryItem[];
   moreCount: number;
+  running: boolean;
   highlighted: boolean;
 }) {
+  const photoFor = useCallback(
+    (turn: number) => pool[pool.length - 1 - (turn % pool.length)],
+    [pool]
+  );
+
+  const photosFor = useCallback(
+    (turn: number) => [
+      { src: photoFor(turn).imageUrl, sizes: PHOTO_SIZES.medium },
+    ],
+    [photoFor]
+  );
+
   // The back is fully covered by the image, so it stays on its normal bg.
   const back = useCallback(
-    (turn: number) => {
-      const item = pool[pool.length - 1 - (turn % pool.length)];
-      return (
-        <span className="@container relative flex h-full flex-col justify-between bg-brand-blue p-3 text-white">
-          <Image
-            src={item.imageUrl}
-            alt=""
-            fill
-            sizes="(min-width: 1024px) 15vw, 50vw"
-            className="object-cover"
-          />
-          <span className="absolute inset-0 bg-linear-to-t from-brand-navy/85 via-brand-navy/25 to-brand-navy/10" />
-          <span className="relative text-[clamp(1.75rem,30cqw,3.5rem)] leading-none font-extralight tabular-nums">
-            {moreCount > 0 && `+${moreCount}`}
-          </span>
-          <span className={`relative flex items-center gap-1.5 ${LABEL}`}>
-            all photos
-            <ArrowRightIcon aria-hidden className="size-3.5" />
-          </span>
+    (turn: number) => (
+      <span className="@container relative flex h-full flex-col justify-between bg-brand-blue p-3 text-white">
+        <Photo
+          src={photoFor(turn).imageUrl}
+          alt=""
+          sizes={PHOTO_SIZES.medium}
+        />
+        <span className="absolute inset-0 bg-linear-to-t from-brand-navy/85 via-brand-navy/25 to-brand-navy/10" />
+        <span className="relative text-[clamp(1.75rem,30cqw,3.5rem)] leading-none font-extralight tabular-nums">
+          {moreCount > 0 && `+${moreCount}`}
         </span>
-      );
-    },
-    [pool, moreCount]
+        <span className={`relative flex items-center gap-1.5 ${LABEL}`}>
+          all photos
+          <ArrowRightIcon aria-hidden className="size-3.5" />
+        </span>
+      </span>
+    ),
+    [photoFor, moreCount]
   );
 
   const front = useMemo(
     () => (
-      <span
-        className={cn(
-          "flex h-full flex-col items-center justify-center gap-3 p-3 text-white transition-colors duration-500",
-          tileBg(highlighted, "bg-brand-blue")
-        )}
-      >
-        <span className="flex size-12 items-center justify-center rounded-full border-2 border-white">
+      <span className="relative flex h-full flex-col items-center justify-center gap-3 bg-brand-blue p-3 text-white">
+        <Accent lit={highlighted} />
+        <span className="relative flex size-12 items-center justify-center rounded-full border-2 border-white">
           <ArrowRightIcon aria-hidden className="size-6" />
         </span>
-        <span className="text-xs lowercase">all photos</span>
+        <span className="relative text-xs lowercase">all photos</span>
       </span>
     ),
     [highlighted]
@@ -627,8 +793,10 @@ const AllTile = memo(function AllTile({
       style={style}
       href="/about/gallery"
       label="All photos"
+      running={running}
       front={front}
       back={back}
+      photosFor={photosFor}
     />
   );
 });
@@ -680,11 +848,17 @@ const GalleryLiveTiles = ({
   );
   const styles = useMemo(() => placements.map(placeAt), [placements]);
 
+  // The tiles only move while someone can see them.
+  const section = useRef<HTMLElement>(null);
+  const onScreen = useOnScreen(section);
+  const pageVisible = usePageVisible();
+  const running = onScreen && pageVisible && !paused;
+
   const tileKeys = useMemo(() => wall.map((t) => t.key), [wall]);
-  const highlighted = useHighlights(tileKeys);
+  const highlighted = useHighlights(tileKeys, running);
 
   return (
-    <section className={SECTION}>
+    <section ref={section} className={SECTION}>
       <Container className="flex min-h-0 flex-1 flex-col">
         <p className="shrink-0 text-sm font-semibold tracking-wide text-pBlue uppercase">
           BNHOC photos
@@ -717,6 +891,7 @@ const GalleryLiveTiles = ({
                   style={styles[i]}
                   count={shown.length}
                   pool={pool}
+                  running={running}
                   highlighted={isLit}
                 />
               );
@@ -728,6 +903,7 @@ const GalleryLiveTiles = ({
                   style={styles[i]}
                   pool={pool}
                   moreCount={more.length}
+                  running={running}
                   highlighted={isLit}
                 />
               );
@@ -738,6 +914,7 @@ const GalleryLiveTiles = ({
                 item={tile.item}
                 size={tile.size}
                 style={styles[i]}
+                running={running}
                 paused={paused}
                 highlighted={isLit}
                 index={tile.index}

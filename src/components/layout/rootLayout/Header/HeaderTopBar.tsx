@@ -14,7 +14,7 @@ const HeaderTopBar = ({ menuOpen, setMenuOpen }: HeaderTopBarProps) => {
       <DesktopNav />
 
       {/* Mobile Header */}
-      <div className="bg-(image:--nav-gradient) border-b border-nav-hairline lg:hidden">
+      <div className="bg-nav-band border-b border-nav-hairline lg:hidden">
         <MobileHeader menuOpen={menuOpen} setMenuOpen={setMenuOpen} />
       </div>
     </>

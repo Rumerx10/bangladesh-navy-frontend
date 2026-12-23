@@ -3,6 +3,7 @@ import { INewsItem } from "../../types";
 import { ArrowRight, Calendar } from "lucide-react";
 import { htmlToPlainText } from "@/src/utils/sanitize";
 import { NewsLink } from "@/src/components/news/NewsLink";
+import { cn } from "@/src/lib/utils";
 
 interface NewsCardProps {
   item: INewsItem;
@@ -13,9 +14,15 @@ const NewsCard = ({ item, hideImage = false }: NewsCardProps) => {
   return (
     // A plain click opens the story over the page, the photo flying out of
     // the card (NewsQuickView)
+    // The same card surface as the Quick Access tiles: one radius, border
+    // and shadow for every card on the home page
     <NewsLink
       news={item}
-      className="bg-transparent group flex flex-col h-full rounded-md backdrop-blur-sm border border-border overflow-hidden hover:shadow-xl hover:border-liteBlue/15 transition-all duration-300"
+      className={cn(
+        "group flex h-full flex-col overflow-hidden rounded-2xl border transition-[border-color,box-shadow,translate] duration-300 hover:-translate-y-1",
+        "border-sky-900/10 bg-white/90 shadow-[0_1px_2px_rgb(0_24_54/0.05),0_18px_40px_-24px_rgb(0_24_54/0.35)] hover:border-sky-700/25 hover:shadow-[0_1px_2px_rgb(0_24_54/0.05),0_30px_60px_-28px_rgb(0_24_54/0.45)]",
+        "dark:border-white/10 dark:bg-[#0a111c]/90 dark:shadow-[0_18px_40px_-24px_rgb(0_0_0/0.6)] dark:hover:border-white/20 dark:hover:shadow-[0_30px_60px_-28px_rgb(0_0_0/0.7)]"
+      )}
     >
       {/* Image */}
       {!hideImage && (

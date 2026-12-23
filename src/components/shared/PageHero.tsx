@@ -158,8 +158,15 @@ const CompassRose = ({ className = "text-white" }: { className?: string }) => (
 /** The hero's navy, graticule and compass rose, for anything that wants the
  *  same look. Fills its positioned parent. `themed` follows the site theme
  *  instead: navy lines and rose on the light page in light mode, the hero's
- *  navy in dark mode. */
-export const PageHeroBackdrop = ({ themed = false }: { themed?: boolean }) => (
+ *  navy in dark mode. `compass={false}` leaves the rose out, for a backdrop
+ *  that has its own content to show in front of it. */
+export const PageHeroBackdrop = ({
+  themed = false,
+  compass = true,
+}: {
+  themed?: boolean;
+  compass?: boolean;
+}) => (
   <div aria-hidden="true" className="pointer-events-none absolute inset-0">
     <div
       className={cn("absolute inset-0", themed && "hidden dark:block")}
@@ -173,9 +180,11 @@ export const PageHeroBackdrop = ({ themed = false }: { themed?: boolean }) => (
       )}
       style={GRATICULE}
     />
-    <CompassRose
-      className={themed ? "text-brand-navy dark:text-white" : undefined}
-    />
+    {compass && (
+      <CompassRose
+        className={themed ? "text-brand-navy dark:text-white" : undefined}
+      />
+    )}
     <div className="absolute inset-x-0 bottom-0 h-px bg-linear-to-r from-transparent via-sky-300/40 to-transparent" />
   </div>
 );

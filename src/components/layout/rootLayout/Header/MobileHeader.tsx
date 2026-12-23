@@ -36,16 +36,18 @@ const MobileHeader = ({ menuOpen, setMenuOpen }: MobileHeaderProps) => {
             </div>
           </Link>
           <div className="flex items-center gap-1">
-            <ThemeToggle className="text-nav-ink" />
+            <ThemeToggle className="size-10 text-nav-ink" />
             {/* No account control here: log in, and the profile once signed
                 in, live at the foot of the nav drawer */}
             <HeaderCartButton />
 
-            {/* Hamburger */}
+            {/* Hamburger — a 40px round button like the two beside it */}
             <button
+              type="button"
               onClick={() => setMenuOpen(!menuOpen)}
-              className="flex items-center justify-center text-nav-ink transition-colors"
+              className="inline-flex size-10 cursor-pointer items-center justify-center rounded-full text-nav-ink transition-colors hover:bg-nav-wash focus-visible:ring-2 focus-visible:ring-nav-ink/60 focus-visible:outline-none"
               aria-label="Open menu"
+              aria-expanded={menuOpen}
             >
               <Menu />
             </button>

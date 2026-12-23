@@ -1,7 +1,7 @@
 "use client";
 
-import Link from "next/link";
 import NewsCard from "./NewsCard";
+import SectionHeading, { SectionLink } from "../SectionHeading";
 import { motion, type Variants } from "framer-motion";
 import { A11y, Pagination } from "swiper/modules";
 import { Swiper, SwiperSlide } from "swiper/react";
@@ -11,8 +11,7 @@ import "swiper/css/pagination";
 import { cn } from "@/src/lib/utils";
 import { INewsItem } from "../../types";
 import { useGet } from "@/src/hooks/useGet";
-import SectionTitle from "../../SectionTitle";
-import { ArrowRight, Newspaper } from "lucide-react";
+import { Newspaper } from "lucide-react";
 import NavyWatermark from "@/src/components/shared/NavyWatermark";
 import Container from "@/src/components/shared/Container";
 
@@ -42,7 +41,7 @@ const NewsEvents = () => {
     <>
       {/* ─── News & Events Section ─── */}
       {/* No background of its own: the site backdrop shows through */}
-      <section className="relative py-8 lg:py-20 overflow-hidden">
+      <section className="relative py-12 lg:py-20 overflow-hidden">
         {/* Watermark */}
         <div className="absolute -right-16 top-20 text-pBlue">
           <NavyWatermark
@@ -54,16 +53,16 @@ const NewsEvents = () => {
         </div>
 
         <Container className="relative">
-          {/* Section header */}
-          <div>
-            <div className="flex items-center justify-center gap-2 mb-3">
-              <Newspaper size={20} className="text-liteBlue" />
-            </div>
-            <SectionTitle
-              title="News and Events"
-              desc="Stay informed about the latest hydrographic updates and maritime events"
-            />
-          </div>
+          <SectionHeading
+            label="Latest updates"
+            title="News and Events"
+            description="Hydrographic updates and maritime events from BNHOC."
+            action={
+              latestNews.length > 0 && (
+                <SectionLink href="/about/news">All news</SectionLink>
+              )
+            }
+          />
 
           {/* News Cards Carousel */}
           {isLoading ? (
@@ -73,7 +72,7 @@ const NewsEvents = () => {
                 <div
                   key={i}
                   className={cn(
-                    "rounded-md bg-card border border-border overflow-hidden",
+                    "rounded-2xl bg-card border border-border overflow-hidden",
                     i === 1 && "hidden md:block",
                     i === 2 && "hidden lg:block"
                   )}
@@ -105,8 +104,9 @@ const NewsEvents = () => {
                   utilities. Clip rather than hide, so focusing a card off
                   screen can't scroll the carousel out of step with Swiper.
                   The 16px overhang keeps a hovered card's shadow from being
-                  cut off, the bottom padding holds the bullets, and h-auto
-                  gives every slide the tallest card's height. */}
+                  cut off, the top padding leaves room for its lift, the
+                  bottom padding holds the bullets, and h-auto gives every
+                  slide the tallest card's height. */}
               <Swiper
                 slidesPerView={1}
                 spaceBetween={30}
@@ -117,7 +117,7 @@ const NewsEvents = () => {
                 pagination={{ dynamicBullets: true, clickable: true }}
                 watchSlidesProgress
                 modules={[A11y, Pagination]}
-                className="-mx-4! overflow-clip! px-4! pb-12! [--swiper-pagination-bullet-inactive-color:var(--brand-ink)] [--swiper-pagination-bullet-inactive-opacity:0.25] [--swiper-pagination-color:var(--brand-ink-accent)]"
+                className="-mx-4! overflow-clip! px-4! pt-2! pb-12! [--swiper-pagination-bullet-inactive-color:var(--brand-ink)] [--swiper-pagination-bullet-inactive-opacity:0.25] [--swiper-pagination-color:var(--brand-ink-accent)]"
               >
                 {latestNews.map((item) => (
                   <SwiperSlide key={item.id} className="h-auto!">
@@ -127,24 +127,6 @@ const NewsEvents = () => {
                   </SwiperSlide>
                 ))}
               </Swiper>
-            </motion.div>
-          )}
-
-          {/* View All Button */}
-          {latestNews.length > 0 && (
-            <motion.div
-              className="text-center mt-6"
-              initial={{ opacity: 0, y: 10 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.4, delay: 0.3 }}
-            >
-              <Link
-                href="/about/news"
-                className="inline-flex items-center justify-center gap-2 px-8 h-11 py-4 rounded-lg bg-brand-blue text-white font-medium text-base hover:bg-brand-blue transition-colors"
-              >
-                View All News <ArrowRight size={18} />
-              </Link>
             </motion.div>
           )}
         </Container>

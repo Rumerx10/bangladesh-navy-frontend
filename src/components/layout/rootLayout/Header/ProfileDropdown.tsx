@@ -97,12 +97,12 @@ export const ProfileDropdown = ({ compact = false }: { compact?: boolean }) => {
         <button
           type="button"
           aria-label="Open account menu"
-          className="flex h-9 cursor-pointer items-center gap-2 rounded-full bg-nav-wash pr-2 pl-0.5 text-nav-ink transition-colors hover:bg-nav-wash-strong focus-visible:ring-2 focus-visible:ring-nav-ink/60 focus-visible:outline-none aria-expanded:bg-nav-wash-strong"
+          className="flex h-10 cursor-pointer items-center gap-2 rounded-full bg-nav-wash pr-2 pl-0.5 text-nav-ink transition-colors hover:bg-nav-wash-strong focus-visible:ring-2 focus-visible:ring-nav-ink/60 focus-visible:outline-none aria-expanded:bg-nav-wash-strong"
         >
           <Avatar
             src={userInformation.profilePicture}
             name={userInformation.firstName}
-            size={32}
+            size={36}
           />
           {!compact && (
             <span className="hidden max-w-28 truncate text-sm font-medium xl:block">
