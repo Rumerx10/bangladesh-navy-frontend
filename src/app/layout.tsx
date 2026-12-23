@@ -3,6 +3,7 @@ import { Poppins, Source_Serif_4 } from "next/font/google";
 import "./globals.css";
 
 import LoginModal from "../components/auth/LoginModal/LoginModal";
+import IntroScript from "../components/home/Intro/IntroScript";
 import ToastProvider from "../components/shared/Toast/ToastProvider";
 import { ThemeProvider } from "../components/theme/ThemeProvider";
 import ThemeScript from "../components/theme/ThemeScript";
@@ -44,6 +45,7 @@ const RootLayout = ({ children }: { children: React.ReactNode }) => {
         {/* Must stay the first child — it runs before anything below it is
             painted, which is what prevents the white flash on reload. */}
         <ThemeScript />
+        <IntroScript />
         <ThemeProvider>
           <StoreProvider>
             <QueryProvider>
