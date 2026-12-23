@@ -47,9 +47,9 @@ export const SectionLink = ({
 );
 
 /**
- * The header of a home content section: a small live label, the title and a
- * line of description on the left, and the section's "see all" link on the
- * right (under the text on phones). One component, so every section that
+ * The header of a home content section: an optional small live label, the
+ * title and a line of description on the left, and the section's "see all"
+ * link on the right (under the text on phones). One component, so every section that
  * uses it lines up the same way.
  */
 const SectionHeading = ({
@@ -57,30 +57,53 @@ const SectionHeading = ({
   title,
   description,
   action,
+  centered = false,
+  className,
 }: {
-  label: string;
+  label?: string;
   title: string;
   description?: string;
   action?: ReactNode;
+  /** Centres the text; meant for headings without an `action`. */
+  centered?: boolean;
+  className?: string;
 }) => (
   <motion.div
     initial={{ opacity: 0, y: 24 }}
     whileInView={{ opacity: 1, y: 0 }}
     viewport={{ once: true }}
     transition={{ duration: 0.6, ease: EASE }}
-    className="mb-8 flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between lg:mb-10"
+    className={cn(
+      "mb-8 flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between lg:mb-10",
+      centered && "text-center sm:justify-center",
+      className
+    )}
   >
     <div>
-      <p className="flex items-center gap-2 text-xs font-medium text-sky-700 dark:text-sky-300">
-        <span aria-hidden className="relative flex size-1.5">
-          <span className="absolute inset-0 animate-ping rounded-full bg-sky-500/70 dark:bg-sky-400/70" />
-          <span className="relative size-1.5 rounded-full bg-sky-500 dark:bg-sky-400" />
-        </span>
-        {label}
-      </p>
-      <h2 className="mt-3 text-section-title font-bold text-pBlue">{title}</h2>
+      {label && (
+        <p className="flex items-center gap-2 text-xs font-medium text-sky-700 dark:text-sky-300">
+          <span aria-hidden className="relative flex size-1.5">
+            <span className="absolute inset-0 animate-ping rounded-full bg-sky-500/70 dark:bg-sky-400/70" />
+            <span className="relative size-1.5 rounded-full bg-sky-500 dark:bg-sky-400" />
+          </span>
+          {label}
+        </p>
+      )}
+      <h2
+        className={cn(
+          "text-section-title font-bold text-pBlue",
+          label && "mt-3"
+        )}
+      >
+        {title}
+      </h2>
       {description && (
-        <p className="mt-3 max-w-md text-base leading-relaxed text-pretty text-secondary-foreground">
+        <p
+          className={cn(
+            "mt-1 text-base leading-relaxed text-pretty text-secondary-foreground",
+            !centered && "max-w-md"
+          )}
+        >
           {description}
         </p>
       )}

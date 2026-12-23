@@ -1,6 +1,6 @@
 ﻿import Image from "next/image";
 import { INewsItem } from "../../types";
-import { ArrowRight, Calendar } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { htmlToPlainText } from "@/src/utils/sanitize";
 import { NewsLink } from "@/src/components/news/NewsLink";
 import { cn } from "@/src/lib/utils";
@@ -14,14 +14,13 @@ const NewsCard = ({ item, hideImage = false }: NewsCardProps) => {
   return (
     // A plain click opens the story over the page, the photo flying out of
     // the card (NewsQuickView)
-    // The same card surface as the Quick Access tiles: one radius, border
-    // and shadow for every card on the home page
+    // The same radius and chart colours as the Quick Access tiles
     <NewsLink
       news={item}
       className={cn(
-        "group flex h-full flex-col overflow-hidden rounded-2xl border transition-[border-color,box-shadow,translate] duration-300 hover:-translate-y-1",
-        "border-sky-900/10 bg-white/90 shadow-[0_1px_2px_rgb(0_24_54/0.05),0_18px_40px_-24px_rgb(0_24_54/0.35)] hover:border-sky-700/25 hover:shadow-[0_1px_2px_rgb(0_24_54/0.05),0_30px_60px_-28px_rgb(0_24_54/0.45)]",
-        "dark:border-white/10 dark:bg-[#0a111c]/90 dark:shadow-[0_18px_40px_-24px_rgb(0_0_0/0.6)] dark:hover:border-white/20 dark:hover:shadow-[0_30px_60px_-28px_rgb(0_0_0/0.7)]"
+        "group flex h-full flex-col overflow-hidden rounded-xl border transition-[border-color,box-shadow,translate] duration-300 hover:-translate-y-1",
+        "border-[#cfdde7] bg-white hover:border-[#0a5c9e]/40 hover:shadow-[0_22px_40px_-24px_rgb(8_33_63/0.45)]",
+        "dark:border-white/10 dark:bg-[#0d2745] dark:hover:border-white/25 dark:hover:shadow-[0_22px_40px_-24px_rgb(0_0_0/0.7)]"
       )}
     >
       {/* Image */}
@@ -39,35 +38,37 @@ const NewsCard = ({ item, hideImage = false }: NewsCardProps) => {
           />
           <div
             data-flight-shade
-            className="absolute inset-0 bg-linear-to-t from-black/40 via-transparent to-transparent"
+            className="absolute inset-0 bg-linear-to-t from-brand-navy/25 via-transparent to-transparent"
           />
         </div>
       )}
 
-      <div className="flex-1 p-5 lg:p-6 flex flex-col">
+      <div className="flex flex-1 flex-col p-5 lg:p-7">
         {item.createdAt && (
-          <div className="flex items-center gap-2 mb-3">
-            <Calendar size={14} className="text-liteBlue" />
-            <span className="text-xs font-semibold text-liteBlue">
-              {new Date(item.createdAt).toLocaleDateString("en-US", {
-                year: "numeric",
-                month: "short",
-                day: "numeric",
-              })}
-            </span>
-          </div>
+          <p className="mb-2 text-sm text-[#4c6178] dark:text-white/70">
+            {new Date(item.createdAt).toLocaleDateString("en-US", {
+              year: "numeric",
+              month: "short",
+              day: "numeric",
+            })}
+          </p>
         )}
 
-        <h3 className="text-base font-bold text-pBlue group-hover:text-liteBlue transition-colors line-clamp-2 leading-snug mb-2">
+        <h3 className="line-clamp-2 text-lg leading-snug font-semibold tracking-tight text-brand-navy transition-colors group-hover:text-[#0a5c9e] lg:text-xl dark:text-white dark:group-hover:text-sky-300">
           {item.titleEn}
         </h3>
 
-        <p className="line-clamp-2 text-sm! text-secondary-foreground leading-relaxed mb-4 flex-1">
+        <p className="mt-2 line-clamp-2 text-base leading-relaxed text-[#4c6178] dark:text-white/75">
           {htmlToPlainText(item.contentEn)}
         </p>
 
-        <span className="inline-flex items-center gap-1.5 text-sm text-liteBlue font-medium group-hover:gap-2.5 transition-all">
-          Read More <ArrowRight size={14} />
+        {/* mt-auto lines the links up across cards of different text length */}
+        <span className="mt-auto inline-flex items-center gap-2 pt-5 text-base font-semibold text-[#0a5c9e] dark:text-sky-300">
+          Read more
+          <ArrowRight
+            aria-hidden
+            className="size-4.5 transition-transform duration-300 group-hover:translate-x-1"
+          />
         </span>
       </div>
     </NewsLink>

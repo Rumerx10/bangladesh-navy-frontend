@@ -198,8 +198,10 @@ const placeAt = ({ col, row, w, h }: Placement): CSSProperties => ({
   gridRow: `${row} / span ${h}`,
 });
 
+/** A little taller than the screen: the tiles share out whatever height the
+ *  section has, so this is what sets how tall the photos are. */
 const SECTION =
-  "flex h-[calc(100svh-var(--site-header-h,8.75rem))] min-h-[30rem] flex-col py-6 lg:py-8";
+  "flex h-[calc(100svh+12rem)] min-h-[54rem] flex-col bg-white py-10 lg:py-14 dark:bg-[#07111d]";
 
 /* ---------------------------------------------------------------------------
    Highlight config + helpers
@@ -211,7 +213,7 @@ const HIGHLIGHT_COUNT = 2;
 const HIGHLIGHT_INTERVAL_MS = 5000;
 const NO_HIGHLIGHTS: ReadonlySet<string> = new Set();
 
-const LABEL = "text-xs lowercase [text-shadow:0_1px_3px_rgb(0_0_0/0.6)]";
+const LABEL = "text-sm capitalize [text-shadow:0_1px_3px_rgb(0_0_0/0.6)]";
 
 /** How wide each tile size is drawn: four columns on phones, eight or more
  *  from `lg`. It picks the file once photos are served resized. */
@@ -507,7 +509,7 @@ const LiveTile = memo(function LiveTile({
         {peeks && (
           <span className="relative flex h-[calc(100%+0.5rem)] w-full shrink-0 flex-col justify-end bg-brand-blue p-3 pb-8">
             <Accent lit={highlighted} />
-            <span className="relative line-clamp-2 text-lg leading-tight font-light lg:text-2xl">
+            <span className="relative line-clamp-2 text-lg leading-tight font-medium lg:text-xl">
               {item.titleEn}
             </span>
           </span>
@@ -687,7 +689,7 @@ const CountTile = memo(function CountTile({
 
   const back = useCallback(
     (turn: number) => (
-      <span className="relative grid h-full grid-cols-2 grid-rows-2 gap-0.5 bg-sky-700 text-white">
+      <span className="relative grid h-full grid-cols-2 grid-rows-2 gap-0.5 bg-[#0a5c9e] text-white">
         <Accent lit={highlighted} />
         {pick(pool, turn, BACK_PHOTOS).map((item, k) => (
           <span key={k} className="relative">
@@ -702,7 +704,7 @@ const CountTile = memo(function CountTile({
 
   const front = useMemo(
     () => (
-      <span className="@container relative flex h-full flex-col justify-between bg-sky-700 p-3 text-white">
+      <span className="@container relative flex h-full flex-col justify-between bg-[#0a5c9e] p-3 text-white">
         <Accent lit={highlighted} />
         <ImagesIcon
           aria-hidden
@@ -711,7 +713,7 @@ const CountTile = memo(function CountTile({
         <span className="relative text-[clamp(2rem,40cqw,4.5rem)] leading-none font-extralight tabular-nums">
           {count}
         </span>
-        <span className="relative text-xs lowercase">photos</span>
+        <span className="relative text-sm capitalize">photos</span>
       </span>
     ),
     [count, highlighted]
@@ -782,7 +784,7 @@ const AllTile = memo(function AllTile({
         <span className="relative flex size-12 items-center justify-center rounded-full border-2 border-white">
           <ArrowRightIcon aria-hidden className="size-6" />
         </span>
-        <span className="relative text-xs lowercase">all photos</span>
+        <span className="relative text-sm capitalize">all photos</span>
       </span>
     ),
     [highlighted]
@@ -860,26 +862,30 @@ const GalleryLiveTiles = ({
   return (
     <section ref={section} className={SECTION}>
       <Container className="flex min-h-0 flex-1 flex-col">
-        <p className="shrink-0 text-sm font-semibold tracking-wide text-pBlue uppercase">
-          BNHOC photos
-        </p>
-        <div className="mt-1 mb-4 flex shrink-0 items-baseline gap-6 overflow-hidden whitespace-nowrap lg:mb-6">
+        <h2 className="sr-only">Gallery</h2>
+        {/* The section title doubles as the filter: the whole gallery first,
+            then a category each. Wraps, as clipping cut the letters' tails */}
+        <div className="flex shrink-0 flex-wrap items-baseline gap-x-6">
           {[null, ...categories].map((name) => (
             <button
               key={name ?? "all"}
               type="button"
+              aria-pressed={pivot === name}
               onClick={() => setPivot(name)}
               className={cn(
-                "text-5xl font-light tracking-tight lowercase transition-colors duration-300 lg:text-7xl",
+                "rounded-sm text-section-title font-bold capitalize transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sky-600 dark:focus-visible:outline-sky-300",
                 pivot === name
                   ? "text-pBlue"
-                  : "text-pBlue/20 hover:text-pBlue/40"
+                  : "text-pBlue/50 hover:text-pBlue/80"
               )}
             >
               {name ?? "gallery"}
             </button>
           ))}
         </div>
+        <p className="mt-1 mb-5 shrink-0 text-base leading-relaxed text-secondary-foreground lg:mb-6">
+          BNHOC photos
+        </p>
 
         <TileWall columns={columns} rows={rows} areaRef={area}>
           {wall.map((tile, i) => {
@@ -936,8 +942,8 @@ export const GalleryLiveTilesSkeleton = () => {
   return (
     <section className={SECTION}>
       <Container className="flex min-h-0 flex-1 flex-col">
-        <div className="h-4 w-28 shrink-0 animate-pulse bg-light-silver" />
-        <div className="mt-3 mb-4 h-12 w-56 shrink-0 animate-pulse bg-light-silver lg:mb-6 lg:h-16 lg:w-72" />
+        <div className="h-8 w-56 shrink-0 animate-pulse bg-light-silver lg:h-11 lg:w-72" />
+        <div className="mt-2 mb-5 h-5 w-28 shrink-0 animate-pulse bg-light-silver lg:mb-6" />
         <TileWall columns={DEFAULT_COLUMNS} rows={rows}>
           {placements.map((placement, k) => (
             <div

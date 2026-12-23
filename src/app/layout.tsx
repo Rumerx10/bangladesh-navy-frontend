@@ -3,6 +3,7 @@ import { Poppins, Source_Serif_4 } from "next/font/google";
 import "./globals.css";
 
 import LoginModal from "../components/auth/LoginModal/LoginModal";
+import IntroScript from "../components/home/Intro/IntroScript";
 import ToastProvider from "../components/shared/Toast/ToastProvider";
 import { ThemeProvider } from "../components/theme/ThemeProvider";
 import ThemeScript from "../components/theme/ThemeScript";
@@ -19,9 +20,8 @@ const poppins = Poppins({
   display: "swap",
 });
 
-/* Display face for the hero headline only — Poppins still carries the rest of
-   the site. Bold alone: nothing else on the page is set in it, so shipping the
-   other weights would be dead bytes. */
+/* Display serif for the vision and mission slider and the how-to-collect
+   video; Poppins carries the rest of the site. Bold is the only weight used. */
 const sourceSerif = Source_Serif_4({
   subsets: ["latin"],
   weight: ["700"],
@@ -45,6 +45,7 @@ const RootLayout = ({ children }: { children: React.ReactNode }) => {
         {/* Must stay the first child — it runs before anything below it is
             painted, which is what prevents the white flash on reload. */}
         <ThemeScript />
+        <IntroScript />
         <ThemeProvider>
           <StoreProvider>
             <QueryProvider>
