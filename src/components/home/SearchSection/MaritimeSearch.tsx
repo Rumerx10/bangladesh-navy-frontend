@@ -374,23 +374,27 @@ const MaritimeSearch = () => {
                 onChange={(e) => setQuery(e.target.value)}
                 onFocus={() => setIsFocused(true)}
                 onKeyDown={handleKeyDown}
-                className="w-full px-4 h-11 rounded-lg border border-border text-sm bg-light focus:outline-none focus:border-liteBlue focus:ring-2 focus:ring-liteBlue/10 transition-all"
+                className="w-full h-11 rounded-full border border-border bg-light pr-11 pl-5 text-sm transition-[border-color,box-shadow] focus:border-liteBlue focus:outline-none focus:ring-2 focus:ring-liteBlue/10"
               />
               {query && (
                 <button
+                  type="button"
+                  aria-label="Clear search"
                   onClick={() => {
                     setQuery("");
                     inputRef.current?.focus();
                   }}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-secondary-foreground cursor-pointer"
+                  className="absolute right-1.5 top-1/2 grid size-8 -translate-y-1/2 cursor-pointer place-items-center rounded-full text-muted-foreground transition-colors hover:bg-light-dark hover:text-secondary-foreground"
                 >
                   <X size={16} />
                 </button>
               )}
             </div>
             <button
+              type="button"
               onClick={handleSearch}
-              className="inline-flex items-center justify-center gap-2 px-6 h-11 py-4 rounded-lg bg-brand-blue text-white font-medium text-base hover:bg-brand-blue transition-colors cursor-pointer"
+              aria-label="Search"
+              className="inline-flex h-11 min-w-11 cursor-pointer items-center justify-center gap-2 rounded-full bg-brand-blue px-3 text-sm font-semibold text-white transition-[background-color,scale] duration-200 hover:bg-brand-navy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600 active:scale-[0.98] sm:px-5 dark:focus-visible:outline-sky-300"
             >
               <Search size={18} />
               <span className="hidden sm:inline">Search</span>
@@ -408,7 +412,7 @@ const MaritimeSearch = () => {
               // default here does not stop the `click`, so the <Link> still
               // navigates; it only stops the focus change.
               onMouseDown={(e) => e.preventDefault()}
-              className="scrollbar-modern absolute top-full left-0 right-0 z-50 mt-2 max-h-104 overflow-x-hidden overflow-y-auto rounded-xl border border-border bg-card text-left shadow-2xl"
+              className="scrollbar-modern absolute top-full left-0 right-0 z-50 mt-2 max-h-104 overflow-x-hidden overflow-y-auto rounded-2xl border border-border bg-card text-left shadow-2xl"
             >
               {totalResults > 0 ? (
                 <>

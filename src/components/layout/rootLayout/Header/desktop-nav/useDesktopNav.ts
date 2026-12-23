@@ -71,6 +71,25 @@ export const flatLinks = (subLinks: SubLink[] = []) =>
     sub.subLinks ? sub.subLinks : [{ label: sub.label, link: sub.link }]
   );
 
+const isItemActiveAt = (item: NavItem, pathname: string) => {
+  if (item.link === "/") return pathname === "/";
+  // A section is also current on any of its own pages — "Training and
+  // Courses" links to /skill-development but its pages live elsewhere.
+  const paths = [
+    ...(item.link === "#" ? [] : [item.link]),
+    ...(item.activeMatches ?? []),
+    ...flatLinks(item.subLinks).map((link) => link.link),
+  ];
+  return paths.some(
+    (path) => pathname === path || pathname.startsWith(`${path}/`)
+  );
+};
+
+/** The section a page belongs to — the real one, even while it's folded into
+ *  "More". Comes from the URL alone, so the server renders it too. */
+export const sectionForPath = (pathname: string) =>
+  NavigationItems.find((item) => isItemActiveAt(item, pathname))?.label ?? null;
+
 /** Open/close state and active-page logic for the desktop nav. */
 export function useDesktopNav() {
   const pathname = usePathname();
@@ -146,27 +165,13 @@ export function useDesktopNav() {
 
   const isLinkActive = (href: string) => pathname === href;
 
-  const isItemActive = (item: NavItem) => {
-    if (item.link === "/") return pathname === "/";
-    // A section is also current on any of its own pages — "Training and
-    // Courses" links to /skill-development but its pages live elsewhere.
-    const paths = [
-      ...(item.link === "#" ? [] : [item.link]),
-      ...(item.activeMatches ?? []),
-      ...flatLinks(item.subLinks).map((link) => link.link),
-    ];
-    return paths.some(
-      (path) => pathname === path || pathname.startsWith(`${path}/`)
-    );
-  };
+  const isItemActive = (item: NavItem) => isItemActiveAt(item, pathname);
 
   const isEntryActive = (entry: NavEntry) =>
     entry.isMore ? moreItems.some(isItemActive) : isItemActive(entry.item);
 
-  /** The current page's section — the real one, even while it's folded into
-   *  "More". Comes from the URL alone, so the server renders it too. */
-  const activeSection =
-    NavigationItems.find((item) => isItemActive(item))?.label ?? null;
+  /** The current page's section (see `sectionForPath`). */
+  const activeSection = sectionForPath(pathname);
 
   return {
     openMenu,

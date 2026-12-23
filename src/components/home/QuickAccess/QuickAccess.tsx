@@ -1,8 +1,7 @@
 "use client";
 import { motion } from "framer-motion";
-import { ArrowRightIcon } from "lucide-react";
-import Link from "next/link";
 import { useEffect, useState } from "react";
+import SectionHeading, { SectionLink } from "../SectionHeading";
 import QuickAccessCard from "./QuickAccessCard";
 import { quickAccessItems } from "@/src/data/homeData";
 import Container from "@/src/components/shared/Container";
@@ -53,7 +52,7 @@ const QuickAccess = () => {
   const lit = useRoamingHighlight(quickAccessItems.length);
   return (
     // No background of its own: the site backdrop shows through
-    <section className="relative overflow-hidden py-10 lg:py-20">
+    <section className="relative overflow-hidden py-12 lg:py-20">
       {/* Watermarks */}
       <div className="absolute top-1/2 -right-10 -translate-y-1/2 text-pBlue">
         <NavyWatermark
@@ -64,52 +63,16 @@ const QuickAccess = () => {
         />
       </div>
       <Container className="relative">
-        <motion.div
-          initial={{ opacity: 0, y: 24 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6, ease: EASE }}
-          className="mb-8 flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between lg:mb-10"
-        >
-          <div>
-            <p className="flex items-center gap-2 text-xs font-medium text-sky-700 dark:text-sky-300">
-              <span aria-hidden className="relative flex size-1.5">
-                <span className="absolute inset-0 animate-ping rounded-full bg-sky-500/70 dark:bg-sky-400/70" />
-                <span className="relative size-1.5 rounded-full bg-sky-500 dark:bg-sky-400" />
-              </span>
-              Hydrographic services
-            </p>
-            <h2 className="mt-3 text-section-title font-bold text-pBlue">
-              Quick Access
-            </h2>
-            <p className="mt-3 max-w-md text-base leading-relaxed text-pretty text-secondary-foreground">
-              The charts, tables and notices mariners ask for most, one click
-              away.
-            </p>
-          </div>
-          <Link
-            href="/product-service"
-            className={cn(
-              "group inline-flex shrink-0 items-center gap-3 self-start rounded-full border py-1.5 pr-1.5 pl-4 text-sm font-medium transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 sm:self-auto",
-              "border-sky-900/10 bg-white/80 text-pBlue hover:border-sky-900/20 hover:bg-white focus-visible:outline-sky-600",
-              "dark:border-white/10 dark:bg-white/5 dark:text-white/80 dark:hover:border-white/20 dark:hover:bg-white/10 dark:hover:text-white dark:focus-visible:outline-sky-300"
-            )}
-          >
-            All products & services
-            <span
-              className={cn(
-                "flex size-7 items-center justify-center rounded-full transition-colors duration-300",
-                "bg-sky-900/5 group-hover:bg-brand-blue group-hover:text-white",
-                "dark:bg-white/10 dark:group-hover:bg-sky-300 dark:group-hover:text-brand-navy"
-              )}
-            >
-              <ArrowRightIcon
-                aria-hidden
-                className="size-3.5 transition-transform duration-300 group-hover:translate-x-0.5"
-              />
-            </span>
-          </Link>
-        </motion.div>
+        <SectionHeading
+          label="Hydrographic services"
+          title="Quick Access"
+          description="The charts, tables and notices mariners ask for most, one click away."
+          action={
+            <SectionLink href="/product-service">
+              All products & services
+            </SectionLink>
+          }
+        />
 
         <div className="grid gap-3 sm:grid-cols-2 lg:auto-rows-[minmax(15rem,auto)] lg:grid-cols-3 lg:gap-4">
           {quickAccessItems.map((item, i) => (

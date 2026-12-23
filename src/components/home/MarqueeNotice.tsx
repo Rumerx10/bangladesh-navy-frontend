@@ -26,8 +26,10 @@ const MarqueeNotice = () => {
   ));
 
   return (
-    // 👇 slightly slimmer strip on mobile
-    <div className="bg-nav-strip text-nav-ink py-1.5 sm:py-2 overflow-hidden flex items-center">
+    // 👇 slightly slimmer strip on mobile. Painted in the header band's
+    // shade (it follows the bar as that changes); the inset line keeps it
+    // distinct from the bar above.
+    <div className="bg-nav-band text-nav-ink py-1.5 sm:py-2 overflow-hidden flex items-center shadow-[inset_0_1px_0_rgb(255_255_255/0.12)]">
       <div className="container px-3 sm:px-4 flex items-center">
         <span className="font-bold text-xs sm:text-sm shrink-0 mr-2 sm:mr-4 bg-nav-wash-strong px-2 sm:px-3 py-1 rounded">
           NOTICE

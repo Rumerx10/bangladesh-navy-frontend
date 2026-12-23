@@ -8,7 +8,8 @@ const HeaderTopBarActions = () => {
   return (
     <div className="flex items-center gap-1.5 shrink-0">
       <SiteSearch />
-      <ThemeToggle className="text-nav-ink" />
+      {/* Every control in the bar is 40px, the nav items' height */}
+      <ThemeToggle className="size-10 text-nav-ink focus-visible:ring-nav-ink/60" />
       <HeaderCartButton />
       <HeaderAccount />
     </div>

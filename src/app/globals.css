@@ -418,6 +418,86 @@
 }
 
 /* =========================
+   HEADER BAND
+   The desktop bar changes shade with the section you point at, or else the
+   page's own section (`desktop-nav/navShades.ts`). <header> carries that
+   shade's two stops as `--band-from` / `--band-to`, and everything painted
+   in the band's colour reads them — the bar, its dropdowns, the notice strip
+   and the phone header — so none of them can drift off the bar's colour.
+
+   Registered as colours so a change cross-fades: an unregistered custom
+   property can't be interpolated and would flip in a single frame. The
+   initial values are the home shade, for anything outside <header>.
+========================= */
+@property --band-from {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: oklch(0.24 0.13 245);
+}
+
+@property --band-to {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: oklch(0.5 0.17 230);
+}
+
+/* On the element that sets the stops: the cross-fade itself. */
+@utility nav-band-scope {
+  transition:
+    --band-from 700ms ease-out,
+    --band-to 700ms ease-out;
+}
+
+/* The bar and the strips stacked with it. After dark the same shade is dimmed
+   35% towards black rather than swapped, so it still reads as the same
+   colour — the dimming the bar has always had. */
+@utility bg-nav-band {
+  background-image: linear-gradient(110deg, var(--band-from), var(--band-to));
+  @variant dark {
+    background-image: linear-gradient(
+      110deg,
+      color-mix(in srgb, var(--band-from) 65%, black),
+      color-mix(in srgb, var(--band-to) 65%, black)
+    );
+  }
+}
+
+/* Dropdown panels: the band's shade taken deeper towards the page navy. A
+   whole panel at the bar's strength would glare where its bright stop
+   spreads, so the bright end drops furthest. Slightly translucent, for the
+   panel's frosted glass (`backdrop-blur`) to show the page through. */
+@utility bg-nav-band-panel {
+  background-image: linear-gradient(
+    150deg,
+    color-mix(
+      in oklab,
+      color-mix(in oklab, var(--band-from) 74%, #020617) 93%,
+      transparent
+    ),
+    color-mix(
+      in oklab,
+      color-mix(in oklab, var(--band-to) 62%, #020617) 93%,
+      transparent
+    )
+  );
+  @variant dark {
+    background-image: linear-gradient(
+      150deg,
+      color-mix(
+        in oklab,
+        color-mix(in oklab, var(--band-from) 54%, #020617) 92%,
+        transparent
+      ),
+      color-mix(
+        in oklab,
+        color-mix(in oklab, var(--band-to) 42%, #020617) 92%,
+        transparent
+      )
+    );
+  }
+}
+
+/* =========================
    CONTAINER (1535px)
 ========================= */
 @utility container {

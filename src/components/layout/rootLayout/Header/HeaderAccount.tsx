@@ -23,7 +23,7 @@ const HeaderAccount = ({ compact = false }: { compact?: boolean }) => {
     <button
       type="button"
       onClick={() => dispatch(openLoginModal())}
-      className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full border border-nav-hairline px-3 text-sm font-medium text-nav-ink transition-colors hover:bg-nav-wash focus-visible:ring-2 focus-visible:ring-nav-ink/60 focus-visible:outline-none"
+      className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-full border border-nav-hairline px-4 text-sm font-medium text-nav-ink transition-colors hover:bg-nav-wash focus-visible:ring-2 focus-visible:ring-nav-ink/60 focus-visible:outline-none"
     >
       <LogIn size={16} />
       <span className={compact ? "sr-only" : undefined}>Log in</span>

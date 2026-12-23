@@ -4,6 +4,7 @@ import MarqueeNotice from "@/src/components/home/MarqueeNotice";
 import { useEffect, useRef, useState } from "react";
 import HeaderTopBar from "./HeaderTopBar";
 import MobileNav from "./MobileNav";
+import NavShadeScope from "./NavShadeScope";
 // import TopInfoBar from "./TopInfoBar";
 
 const Header = () => {
@@ -39,7 +40,9 @@ const Header = () => {
   }, []);
 
   return (
-    <header className="relative lg:pb-10">
+    // The band's colour lives on <header>, for the bar, its menus and the
+    // notice strip to share
+    <NavShadeScope className="relative lg:pb-10">
       <div
         ref={bar}
         className={`right-scroll-bar-position fixed top-0 right-0 left-0 z-50 transition-shadow duration-300 ${
@@ -53,7 +56,7 @@ const Header = () => {
 
       {/* Mobile Navigation Drawer + Bottom Nav */}
       <MobileNav open={menuOpen} setOpen={setMenuOpen} />
-    </header>
+    </NavShadeScope>
   );
 };
 

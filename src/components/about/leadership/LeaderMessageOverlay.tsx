@@ -11,8 +11,10 @@ import {
   radiiOf,
   startFrom,
 } from "@/src/utils/flyTransition";
+import { cn } from "@/src/lib/utils";
 import { sanitizeRichText } from "@/src/utils/sanitize";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
+import { motion, useScroll } from "framer-motion";
 import { Quote, X } from "lucide-react";
 import Image from "next/image";
 import { memo, useEffect, useLayoutEffect, useRef } from "react";
@@ -42,6 +44,51 @@ const cardFrames = (id: string) =>
   document.querySelectorAll<HTMLElement>(
     `[data-leader-photo="${CSS.escape(id)}"]`
   );
+
+/** Blur of each layer of a reader edge, weakest first. Every layer covers a
+ *  band a step nearer the edge than the one before, so the blur builds up
+ *  towards the edge instead of starting at a line. */
+const EDGE_BLURS = [1, 2, 4, 8, 16];
+
+/**
+ * Where the message meets the top or bottom of the screen: the text passes
+ * under a progressive blur and the panel's tint thickens over it, so it
+ * dissolves into the glass rather than being cut off at the edge. The top
+ * band is as tall as the message's top padding and the portrait's sticky
+ * offset, so at rest nothing sits under it.
+ */
+const ReaderEdge = ({ side }: { side: "top" | "bottom" }) => {
+  const step = 100 / EDGE_BLURS.length;
+  return (
+    <div
+      aria-hidden
+      className={cn(
+        "pointer-events-none absolute inset-x-0 z-5",
+        // The bottom edge is the top one turned over
+        side === "top"
+          ? "top-0 h-20 lg:h-24"
+          : "bottom-0 h-16 rotate-180 lg:h-20"
+      )}
+    >
+      {EDGE_BLURS.map((blur, index) => {
+        const mask = `linear-gradient(to top, transparent ${index * step}%, #000 ${(index + 1) * step}%)`;
+        return (
+          <div
+            key={blur}
+            className="absolute inset-0"
+            style={{
+              backdropFilter: `blur(${blur}px)`,
+              WebkitBackdropFilter: `blur(${blur}px)`,
+              maskImage: mask,
+              WebkitMaskImage: mask,
+            }}
+          />
+        );
+      })}
+      <div className="absolute inset-0 bg-linear-to-b from-white/85 to-transparent dark:from-brand-navy/85" />
+    </div>
+  );
+};
 
 /** The message itself; not drawn again when the view starts closing. */
 const Message = memo(function Message({ leader }: { leader: ILeaderMessage }) {
@@ -87,9 +134,13 @@ const Message = memo(function Message({ leader }: { leader: ILeaderMessage }) {
             className="size-12 text-sky-600/30 dark:text-sky-300/40"
           />
         </div>
+        {/* Ragged right, hyphenated: justified, a long message opened
+            rivers of space between the words. The editor stores justify on
+            each paragraph inline, so that alone is overridden; a centred or
+            right-aligned line keeps its alignment. */}
         <div
           data-reveal="right"
-          className="mt-4 text-base leading-relaxed text-justify text-secondary-foreground lg:text-lg dark:text-white/80 [&_a]:text-sky-700 [&_a]:underline dark:[&_a]:text-sky-300 [&_li]:mb-2 [&_ol]:list-decimal [&_ol]:pl-5 [&_p]:mb-5 [&_p:last-child]:mb-0 [&_strong]:text-brand-navy dark:[&_strong]:text-white [&_ul]:list-disc [&_ul]:pl-5"
+          className="mt-4 text-base leading-relaxed text-pretty hyphens-dash text-secondary-foreground lg:text-lg dark:text-white/80 **:[[style*=justify]]:text-left! [&_a]:text-sky-700 [&_a]:underline dark:[&_a]:text-sky-300 [&_li]:mb-2 [&_ol]:list-decimal [&_ol]:pl-5 [&_p]:mb-5 [&_p:last-child]:mb-0 [&_strong]:text-brand-navy dark:[&_strong]:text-white [&_ul]:list-disc [&_ul]:pl-5"
           dangerouslySetInnerHTML={{
             __html: sanitizeRichText(leader.messageHtml),
           }}
@@ -120,6 +171,7 @@ interface StageProps {
 // set yet when this runs, before the first paint.
 function Stage({ view, closing, onClosed, onDismiss }: StageProps) {
   const scrollRef = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({ container: scrollRef });
   // The view covers the page, so its empty background works as an overlay:
   // pressed and released there (not the end of a text selection), it closes.
   const pressedOnBackground = useRef(false);
@@ -377,22 +429,34 @@ function Stage({ view, closing, onClosed, onDismiss }: StageProps) {
   }, [closing]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
-    <div
-      ref={scrollRef}
-      onPointerDown={(event) => {
-        pressedOnBackground.current = isBackground(event.target);
-      }}
-      onClick={(event) => {
-        if (pressedOnBackground.current && isBackground(event.target)) {
-          onDismiss();
-        }
-      }}
-      // The blur is the panel's (LeaderMessageOverlay): one in here would
-      // see only the panel's tint, and drop out while the panel fades.
-      className="relative h-dvh w-full overflow-y-auto overscroll-contain scrollbar-modern"
-    >
-      <Message leader={view.leader} />
-    </div>
+    <>
+      <div
+        ref={scrollRef}
+        onPointerDown={(event) => {
+          pressedOnBackground.current = isBackground(event.target);
+        }}
+        onClick={(event) => {
+          if (pressedOnBackground.current && isBackground(event.target)) {
+            onDismiss();
+          }
+        }}
+        // The blur is the panel's (LeaderMessageOverlay): one in here would
+        // see only the panel's tint, and drop out while the panel fades.
+        className="relative h-dvh w-full overflow-y-auto overscroll-contain scrollbar-modern"
+      >
+        <Message leader={view.leader} />
+      </div>
+      {/* Over the scroller, not in it, so they stay put as it scrolls; they
+          let the pointer through to it */}
+      <ReaderEdge side="top" />
+      <ReaderEdge side="bottom" />
+      {/* How far through the message the reader is */}
+      <motion.div
+        aria-hidden
+        className="pointer-events-none absolute inset-x-0 top-0 z-6 h-0.5 origin-left bg-sky-500/80 dark:bg-sky-300/80"
+        style={{ scaleX: scrollYProgress }}
+      />
+    </>
   );
 }
 
