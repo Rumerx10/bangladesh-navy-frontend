@@ -82,8 +82,8 @@ const OrderDetailClient = ({ params }: { params: Promise<{ id: string }> }) => {
         ) : (
           <>
             <header className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-              <div>
-                <h1 className="text-heading font-bold text-foreground">
+              <div className="min-w-0">
+                <h1 className="text-heading font-bold wrap-break-word text-foreground">
                   Order {order.orderNumber}
                 </h1>
                 <p className="mt-1 text-sm text-secondary-foreground">
@@ -116,7 +116,7 @@ const OrderDetailClient = ({ params }: { params: Promise<{ id: string }> }) => {
             </header>
 
             {order.status === OrderStatus.CANCELLED && (
-              <div className="mb-6 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-300">
+              <div className="mb-6 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm wrap-break-word text-red-800 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-300">
                 <p className="font-semibold">
                   This order was cancelled
                   {order.cancelledAt
@@ -130,8 +130,11 @@ const OrderDetailClient = ({ params }: { params: Promise<{ id: string }> }) => {
               </div>
             )}
 
-            <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[1fr_360px]">
-              <div className="flex flex-col gap-6">
+            {/* minmax(0,1fr): a bare 1fr grows to its longest word (a
+                tracking number, a link in a note) and pushes the right
+                column off the screen */}
+            <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
+              <div className="flex min-w-0 flex-col gap-6">
                 <OrderSection title="Order progress" icon={Route}>
                   {tracking ? (
                     <OrderTrackingView tracking={tracking} />
@@ -145,7 +148,7 @@ const OrderDetailClient = ({ params }: { params: Promise<{ id: string }> }) => {
                 </OrderSection>
               </div>
 
-              <div className="flex flex-col gap-6">
+              <div className="flex min-w-0 flex-col gap-6">
                 <OrderSection title="Delivery address" icon={MapPin}>
                   {order.shippingAddress ? (
                     <OrderAddressBlock address={order.shippingAddress} />
@@ -188,7 +191,7 @@ const OrderDetailClient = ({ params }: { params: Promise<{ id: string }> }) => {
                                 {payment.status}
                               </span>
                             </p>
-                            <p className="text-muted-foreground">
+                            <p className="wrap-anywhere text-muted-foreground">
                               {payment.tranId},{" "}
                               {formatOrderDate(payment.createdAt, true)}
                             </p>
@@ -201,7 +204,7 @@ const OrderDetailClient = ({ params }: { params: Promise<{ id: string }> }) => {
 
                 {order.note && (
                   <OrderSection title="Your note" icon={MessageSquare}>
-                    <p className="text-sm whitespace-pre-line text-secondary-foreground">
+                    <p className="text-sm wrap-break-word whitespace-pre-line text-secondary-foreground">
                       {order.note}
                     </p>
                   </OrderSection>

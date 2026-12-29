@@ -54,7 +54,7 @@ export const Fact = ({
     />
     <div className="min-w-0">
       <dt className="text-[13px] leading-5 text-muted-foreground">{label}</dt>
-      <dd className="mt-0.5 text-sm font-medium break-words text-foreground">
+      <dd className="mt-0.5 text-sm font-medium wrap-break-word text-foreground">
         {children}
       </dd>
     </div>

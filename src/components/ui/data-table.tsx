@@ -140,7 +140,7 @@ export function DataTable<T>({
             : "border-white/70 bg-transparent shadow-[0_12px_32px_-18px_rgb(0_24_54/0.25)] backdrop-blur-md backdrop-saturate-150 dark:border-white/10"
         )}
       >
-        <div className="w-full overflow-x-auto">
+        <div className="w-full overflow-x-auto scrollbar-modern">
           <div id="table-tab" className="p-5">
             {toolbarStart ? (
               // Filters on the left, search on the right; stacks on small
@@ -155,19 +155,19 @@ export function DataTable<T>({
                 <div className="min-w-0">{toolbarStart}</div>
                 <div
                   className={cn(
-                    "flex w-full items-center gap-3 lg:w-auto",
+                    "flex w-full min-w-0 items-center gap-3 lg:w-auto",
                     isSolid && "flex-col sm:flex-row"
                   )}
                 >
                   {showSearch && (
                     <div
                       className={cn(
-                        "flex h-11 w-full items-center rounded-full border px-3 lg:w-72",
+                        "flex h-11 w-full min-w-0 items-center rounded-full border px-3 lg:w-72",
                         isSolid &&
                           "rounded-lg border-input lg:w-60 2xl:w-72 focus-within:border-primary/50 focus-within:ring-[3px] focus-within:ring-primary/15 [&>svg]:size-4.5"
                       )}
                     >
-                      <Search className="text-muted-foreground" />
+                      <Search className="shrink-0 text-muted-foreground" />
                       <Input
                         placeholder={searchPlaceholder}
                         value={searchValue}
@@ -211,8 +211,8 @@ export function DataTable<T>({
                     </div>
                   ) : (
                     showSearch && (
-                      <div className="flex bg-white dark:bg-gray-800 items-center border border-light-dark px-3 rounded-[6px] h-11 w-full max-w-60">
-                        <Search className="text-muted-foreground" />
+                      <div className="flex bg-white dark:bg-gray-800 items-center border border-light-dark px-3 rounded-[6px] h-11 w-full min-w-0 max-w-60">
+                        <Search className="shrink-0 text-muted-foreground" />
                         <Input
                           placeholder={searchPlaceholder}
                           value={searchValue}
@@ -226,8 +226,8 @@ export function DataTable<T>({
 
                 <div className="flex items-center gap-3">
                   {tabs.length > 0 && showSearch && (
-                    <div className="flex items-center border border-light-dark px-3 rounded-[6px] h-11 w-full max-w-60">
-                      <Search className="text-muted-foreground" />
+                    <div className="flex items-center border border-light-dark px-3 rounded-[6px] h-11 w-full min-w-0 max-w-60">
+                      <Search className="shrink-0 text-muted-foreground" />
                       <Input
                         placeholder={searchPlaceholder}
                         value={searchValue}

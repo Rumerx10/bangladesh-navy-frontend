@@ -32,7 +32,7 @@ const ControlledSelectField: React.FC<ControlledSelectFieldProps> = ({
 }) => {
   const { control } = useFormContext();
   return (
-    <div className="relative w-full">
+    <div className="relative w-full min-w-0">
       <Controller
         name={name}
         control={control}
@@ -92,7 +92,7 @@ const ControlledSelectField: React.FC<ControlledSelectFieldProps> = ({
                 </SelectContent>
               </Select>
               {error && error && (
-                <div className="text-rose-500 text-xs mt-1 pl-2">
+                <div className="text-rose-500 text-xs mt-1 pl-2 wrap-break-word">
                   {error.message}
                 </div>
               )}

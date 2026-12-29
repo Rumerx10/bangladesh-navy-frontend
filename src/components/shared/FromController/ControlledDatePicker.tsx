@@ -19,7 +19,7 @@ const ControlledDatePicker: React.FC<ControlledDatePickerProps> = ({
   const { control } = useFormContext();
 
   return (
-    <div className={`flex flex-col gap-2 ${className || ""}`}>
+    <div className={`flex min-w-0 flex-col gap-2 ${className || ""}`}>
       {label && <label className="text-sm font-medium">{label}</label>}
 
       <Controller
@@ -39,7 +39,7 @@ const ControlledDatePicker: React.FC<ControlledDatePickerProps> = ({
                     : null;
                   field.onChange(value);
                 }}
-                className={`w-full border rounded-md px-3 py-2 pr-10 text-sm 
+                className={`w-full min-w-0 border rounded-md px-3 py-2 pr-10 text-sm
                   focus:outline-none focus:ring-2 focus:ring-blue-500 
                   ${error ? "border-red-500" : "border-input"}`}
               />
@@ -47,7 +47,9 @@ const ControlledDatePicker: React.FC<ControlledDatePickerProps> = ({
             </div>
 
             {error && (
-              <p className="text-sm text-red-500 mt-1">{error.message}</p>
+              <p className="text-sm text-red-500 mt-1 wrap-break-word">
+                {error.message}
+              </p>
             )}
           </>
         )}

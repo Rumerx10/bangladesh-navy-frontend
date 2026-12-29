@@ -87,7 +87,7 @@ export const PaymentStatusPanel = ({
           <h2 className={cn("text-lg font-semibold sm:text-xl", ink)}>
             {title}
           </h2>
-          <p className="mt-0.5 max-w-[70ch] text-sm leading-relaxed break-words text-foreground">
+          <p className="mt-0.5 max-w-[70ch] text-sm leading-relaxed wrap-break-word text-foreground">
             {explainPayment(payment)}
           </p>
         </div>

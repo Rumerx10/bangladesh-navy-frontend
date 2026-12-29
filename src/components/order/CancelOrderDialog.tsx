@@ -45,9 +45,15 @@ const CancelOrderDialog = ({
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && close()}>
-      <DialogContent className="bg-card sm:max-w-md">
-        <DialogHeader>
-          <DialogTitle>Cancel order {order.orderNumber}?</DialogTitle>
+      {/* grid-cols-1 keeps a long unbroken word from widening the dialog's
+          one column; max-h + scroll keeps the buttons reachable above a
+          phone's keyboard */}
+      <DialogContent className="max-h-[calc(100dvh-2rem)] grid-cols-1 overflow-y-auto bg-card scrollbar-modern sm:max-w-md">
+        <DialogHeader className="min-w-0">
+          {/* pr-6 clears the close button in the corner */}
+          <DialogTitle className="pr-6 leading-snug wrap-break-word">
+            Cancel order {order.orderNumber}?
+          </DialogTitle>
           <DialogDescription>
             This can&apos;t be undone. To get these items you would need to
             place a new order.
@@ -71,7 +77,7 @@ const CancelOrderDialog = ({
             maxLength={REASON_MAX}
             rows={3}
             placeholder="e.g. Ordered the wrong chart"
-            className="w-full resize-none rounded-lg border border-border bg-background px-3 py-2 text-sm focus:border-primary focus:ring-2 focus:ring-primary/10 focus:outline-none"
+            className="w-full min-w-0 resize-none rounded-lg border border-border bg-background px-3 py-2 text-sm focus:border-primary focus:ring-2 focus:ring-primary/10 focus:outline-none"
           />
         </div>
 
@@ -81,7 +87,7 @@ const CancelOrderDialog = ({
           <button
             type="button"
             onClick={close}
-            className="cursor-pointer rounded-lg border border-border px-4 py-2 text-sm font-medium text-foreground hover:bg-light"
+            className="cursor-pointer rounded-lg border border-border px-4 py-2 text-sm font-medium whitespace-nowrap text-foreground hover:bg-light"
           >
             Keep order
           </button>
@@ -94,7 +100,7 @@ const CancelOrderDialog = ({
                 data: reason.trim() ? { reason: reason.trim() } : {},
               })
             }
-            className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-700 disabled:opacity-60"
+            className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold whitespace-nowrap text-white hover:bg-red-700 disabled:opacity-60"
           >
             {isPending && <Loader2 size={14} className="animate-spin" />}
             Cancel order

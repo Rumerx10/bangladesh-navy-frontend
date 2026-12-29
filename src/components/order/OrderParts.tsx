@@ -37,10 +37,11 @@ export const OrderSection = ({
   className?: string;
 }) => (
   <section className={cn("rounded-xl border border-border bg-card", className)}>
-    <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-3 sm:px-5">
+    {/* the action (badges, a link) drops below a title it can't sit beside */}
+    <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b border-border px-4 py-3 sm:px-5">
       <h2
         className={cn(
-          "flex items-center gap-2.5 text-base font-bold text-foreground",
+          "flex min-w-0 items-center gap-2.5 text-base font-bold wrap-break-word text-foreground",
           isLarge && "text-lg"
         )}
       >
@@ -55,7 +56,7 @@ export const OrderSection = ({
             <Icon size={22} />
           </span>
         ) : (
-          <Icon size={16} className="text-primary" />
+          <Icon size={16} className="shrink-0 text-primary" />
         )}
         {title}
       </h2>
@@ -185,7 +186,7 @@ export const OrderTrackingView = ({
           ) : (
             <Truck size={18} className="mt-0.5 shrink-0 text-primary" />
           )}
-          <div className={bodyText}>
+          <div className={cn("min-w-0 wrap-break-word", bodyText)}>
             {tracking.courierName && (
               <p className="font-medium text-foreground">
                 Sent with {tracking.courierName}
@@ -194,7 +195,8 @@ export const OrderTrackingView = ({
             {tracking.trackingNumber && (
               <p className="text-secondary-foreground">
                 Tracking number{" "}
-                <span className="font-medium text-foreground select-all">
+                {/* a courier's number can run 100 characters without a break */}
+                <span className="font-medium break-all text-foreground select-all">
                   {tracking.trackingNumber}
                 </span>
               </p>
@@ -224,7 +226,12 @@ export const OrderTrackingView = ({
                   {ORDER_STATUS_LABELS[event.status]}
                 </p>
                 {event.note && (
-                  <p className={cn("text-secondary-foreground", bodyText)}>
+                  <p
+                    className={cn(
+                      "wrap-break-word text-secondary-foreground",
+                      bodyText
+                    )}
+                  >
                     {event.note}
                   </p>
                 )}
@@ -282,10 +289,10 @@ export const OrderItemsList = ({
             <OrderItemThumb src={item.image} alt={item.productNameEn} />
           )}
           <div className="min-w-0 flex-1">
-            <p className="line-clamp-2 text-sm font-medium text-foreground">
+            <p className="line-clamp-2 text-sm font-medium wrap-break-word text-foreground">
               {item.productNameEn}
             </p>
-            <p className="mt-0.5 text-xs text-muted-foreground">
+            <p className="mt-0.5 text-xs wrap-break-word text-muted-foreground">
               {[
                 item.chartCode,
                 item.category && PRODUCT_CATEGORY_LABELS[item.category],
@@ -303,7 +310,7 @@ export const OrderItemsList = ({
         </li>
       ))}
     </ul>
-    <div className="mt-2 flex items-center justify-between border-t border-border pt-3">
+    <div className="mt-2 flex items-center justify-between gap-3 border-t border-border pt-3">
       <span className="text-sm font-semibold text-foreground">Total</span>
       <span className="text-base font-bold text-primary tabular-nums">
         {formatMoney(order.totalAmount, order.currency)}
@@ -319,10 +326,10 @@ export const OrderAddressBlock = ({
 }: {
   address: IOrderShippingAddress;
 }) => (
-  <address className="space-y-1 text-sm not-italic text-secondary-foreground">
+  <address className="space-y-1 text-sm wrap-break-word not-italic text-secondary-foreground">
     <p className="font-semibold text-foreground">{address.fullName}</p>
     <p>{address.phone}</p>
-    {address.email && <p>{address.email}</p>}
+    {address.email && <p className="wrap-anywhere">{address.email}</p>}
     <p className="pt-1">{address.address}</p>
     <p>
       {address.city}

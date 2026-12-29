@@ -135,7 +135,7 @@ const AdminOrderDetail = ({ id }: { id: string }) => {
                   </span>
                 )}
               </h1>
-              <p className="mt-0.5 text-sm text-secondary-foreground">
+              <p className="mt-0.5 text-sm wrap-break-word text-secondary-foreground">
                 Placed {formatOrderDate(order.createdAt, true)} by{" "}
                 {order.shippingAddress?.fullName ?? order.phone}
               </p>
@@ -163,7 +163,7 @@ const AdminOrderDetail = ({ id }: { id: string }) => {
                 {order.cancelledAt &&
                   ` on ${formatOrderDate(order.cancelledAt, true)}`}
               </h2>
-              <p className="break-words text-foreground">
+              <p className="wrap-break-word text-foreground">
                 {order.cancelReason || "No reason was given."}
               </p>
             </div>

@@ -14,7 +14,7 @@ const InputLabel = ({
       {label && (
         <p
           className={cn(
-            `text-secondary-dark text-base mb-1 font-normal`,
+            `text-secondary-dark text-base mb-1 font-normal wrap-break-word`,
             className
           )}
         >

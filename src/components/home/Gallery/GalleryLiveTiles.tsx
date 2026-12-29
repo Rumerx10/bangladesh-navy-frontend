@@ -8,6 +8,7 @@ import {
   memo,
   useCallback,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -38,8 +39,7 @@ const RHYTHM: TileSlot[] = [
   { kind: "photo", size: "wide" },
   { kind: "all" },
   { kind: "photo", size: "medium" },
-  { kind: "photo", size: "small" },
-  { kind: "photo", size: "small" },
+  { kind: "photo", size: "medium" },
   { kind: "photo", size: "medium" },
 ];
 
@@ -78,19 +78,17 @@ const wallFor = (shown: { item: IGalleryItem; index: number }[]) => {
 };
 
 /* ---------------------------------------------------------------------------
-   Layout (unchanged)
+   Layout
 --------------------------------------------------------------------------- */
 
 const BASE_WIDTH: Record<TileSize, number> = { small: 1, medium: 2, wide: 4 };
-const IDEAL_ASPECT: Record<TileSize, number> = {
-  small: 1,
-  medium: 1,
-  wide: 2,
-};
 const GAP = 6;
-const MIN_COLUMNS = 4;
-const MAX_COLUMNS = 12;
-const DEFAULT_COLUMNS = 8;
+/** Column counts the rhythm fills exactly: two rows of tiles at 12 columns
+ *  (desktop), three at 8 and six at 4 (phones). */
+const COLUMN_STEPS = [12, 8, 4];
+const DEFAULT_COLUMNS = 12;
+/** The narrowest a small tile may get before the wall drops to fewer columns. */
+const MIN_CELL = 64;
 
 interface Placement {
   col: number;
@@ -160,58 +158,23 @@ const layoutFor = (sizes: TileSize[], columns: number) => {
   return { rows: bands.length * 2, placements };
 };
 
-const skewFor = (
-  sizes: TileSize[],
-  columns: number,
-  width: number,
-  height: number
-) => {
-  const { rows, placements } = layoutFor(sizes, columns);
-  const cellWidth = (width - (columns - 1) * GAP) / columns;
-  const cellHeight = (height - (rows - 1) * GAP) / rows;
-  if (cellWidth <= 0 || cellHeight <= 0) return Infinity;
-  const total = placements.reduce((sum, { w, h }, i) => {
-    const tileWidth = w * cellWidth + (w - 1) * GAP;
-    const tileHeight = h * cellHeight + (h - 1) * GAP;
-    return (
-      sum + Math.abs(Math.log(tileWidth / tileHeight / IDEAL_ASPECT[sizes[i]]))
-    );
-  }, 0);
-  return total / placements.length;
-};
-
-const bestColumns = (sizes: TileSize[], width: number, height: number) => {
-  let best = DEFAULT_COLUMNS;
-  let bestSkew = Infinity;
-  for (let columns = MIN_COLUMNS; columns <= MAX_COLUMNS; columns++) {
-    const skew = skewFor(sizes, columns, width, height);
-    if (skew < bestSkew) {
-      best = columns;
-      bestSkew = skew;
-    }
-  }
-  return best;
-};
+/** The most columns whose small tiles stay at least `MIN_CELL` wide. */
+const columnsFor = (width: number) =>
+  COLUMN_STEPS.find(
+    (columns) => (width - (columns - 1) * GAP) / columns >= MIN_CELL
+  ) ?? COLUMN_STEPS[COLUMN_STEPS.length - 1];
 
 const placeAt = ({ col, row, w, h }: Placement): CSSProperties => ({
   gridColumn: `${col} / span ${w}`,
   gridRow: `${row} / span ${h}`,
 });
 
-/** A little taller than the screen: the tiles share out whatever height the
- *  section has, so this is what sets how tall the photos are. */
-const SECTION =
-  "flex h-[calc(100svh+12rem)] min-h-[54rem] flex-col bg-white py-10 lg:py-14 dark:bg-[#07111d]";
+/** As tall as the wall's rows of tiles: the wall sets its own height. */
+const SECTION = "bg-white py-10 lg:py-14 dark:bg-[#07111d]";
 
 /* ---------------------------------------------------------------------------
-   Highlight config + helpers
+   Helpers
 --------------------------------------------------------------------------- */
-
-/** The one loud accent color, applied to at most two random tiles at a time. */
-const HIGHLIGHT_BG = "bg-[#df1e2f]";
-const HIGHLIGHT_COUNT = 2;
-const HIGHLIGHT_INTERVAL_MS = 5000;
-const NO_HIGHLIGHTS: ReadonlySet<string> = new Set();
 
 const LABEL = "text-sm capitalize [text-shadow:0_1px_3px_rgb(0_0_0/0.6)]";
 
@@ -228,20 +191,6 @@ const categoryOf = (item: IGalleryItem) =>
 
 const pick = (pool: IGalleryItem[], start: number, n: number) =>
   Array.from({ length: n }, (_, k) => pool[(start + k) % pool.length]);
-
-/** The accent a highlighted tile fades to. It fades by opacity, which the
- *  browser composites, instead of by background colour, which repaints the
- *  tile on every frame of the fade. */
-const Accent = ({ lit }: { lit: boolean }) => (
-  <span
-    aria-hidden
-    className={cn(
-      "absolute inset-0 transition-opacity duration-500",
-      HIGHLIGHT_BG,
-      lit ? "opacity-100" : "opacity-0"
-    )}
-  />
-);
 
 /* ---------------------------------------------------------------------------
    Photos
@@ -315,21 +264,21 @@ const preloadPhotos = (photos: PhotoRequest[]) =>
    When the wall moves
 --------------------------------------------------------------------------- */
 
-const useElementSize = () => {
+/** The wall's column count, from the width it has. Measured before the first
+ *  paint, so a desktop wall never shows at the wrong count first. */
+const useWallColumns = () => {
   const ref = useRef<HTMLDivElement>(null);
-  const [size, setSize] = useState<{ width: number; height: number } | null>(
-    null
-  );
-  useEffect(() => {
+  const [columns, setColumns] = useState(DEFAULT_COLUMNS);
+  useLayoutEffect(() => {
     const element = ref.current;
     if (!element) return;
-    const observer = new ResizeObserver(() =>
-      setSize({ width: element.clientWidth, height: element.clientHeight })
-    );
+    const measure = () => setColumns(columnsFor(element.clientWidth));
+    measure();
+    const observer = new ResizeObserver(measure);
     observer.observe(element);
     return () => observer.disconnect();
   }, []);
-  return [ref, size] as const;
+  return [ref, columns] as const;
 };
 
 /** Whether the element is on screen. The wall only moves while it is, so it
@@ -362,36 +311,6 @@ const usePageVisible = () =>
     () => true
   );
 
-/**
- * Picks up to `count` keys at random and swaps the pick every `interval`
- * while `running`. Starts empty (so server HTML and first client paint
- * agree) and fills in once the wall runs. Re-rolls immediately when `keys`
- * changes (e.g. pivot switch).
- */
-const useHighlights = (
-  keys: string[],
-  running: boolean,
-  count = HIGHLIGHT_COUNT,
-  interval = HIGHLIGHT_INTERVAL_MS
-) => {
-  const [highlighted, setHighlighted] = useState<ReadonlySet<string>>(
-    () => new Set()
-  );
-
-  useEffect(() => {
-    if (keys.length === 0 || !running) return;
-    const shuffle = () => {
-      const shuffled = [...keys].sort(() => Math.random() - 0.5);
-      setHighlighted(new Set(shuffled.slice(0, Math.min(count, keys.length))));
-    };
-    shuffle();
-    const timer = setInterval(shuffle, interval);
-    return () => clearInterval(timer);
-  }, [keys, running, count, interval]);
-
-  return keys.length === 0 ? NO_HIGHLIGHTS : highlighted;
-};
-
 const TileWall = ({
   columns,
   rows,
@@ -403,7 +322,13 @@ const TileWall = ({
   areaRef?: RefObject<HTMLDivElement | null>;
   children: ReactNode;
 }) => (
-  <div ref={areaRef} className="relative min-h-0 flex-1">
+  // Square cells, so every tile keeps its shape (small and medium square,
+  // wide 2:1) and the wall is as tall as its rows.
+  <div
+    ref={areaRef}
+    className="relative"
+    style={{ aspectRatio: `${columns} / ${rows}` }}
+  >
     <div
       className="absolute inset-0 grid gap-1.5"
       style={{
@@ -430,7 +355,6 @@ const LiveTile = memo(function LiveTile({
   style,
   running,
   paused,
-  highlighted,
   index,
   onOpen,
 }: {
@@ -441,7 +365,6 @@ const LiveTile = memo(function LiveTile({
   running: boolean;
   /** The viewer is open: show the photo, so it can fly back onto it. */
   paused: boolean;
-  highlighted: boolean;
   index: number;
   onOpen: (index: number, frame: HTMLElement | null) => void;
 }) {
@@ -508,7 +431,6 @@ const LiveTile = memo(function LiveTile({
         {photo}
         {peeks && (
           <span className="relative flex h-[calc(100%+0.5rem)] w-full shrink-0 flex-col justify-end bg-brand-blue p-3 pb-8">
-            <Accent lit={highlighted} />
             <span className="relative line-clamp-2 text-lg leading-tight font-medium lg:text-xl">
               {item.titleEn}
             </span>
@@ -657,8 +579,8 @@ const FlipTile = memo(function FlipTile({
 });
 
 /* ---------------------------------------------------------------------------
-   Accent tiles — extracted so their memoized front/back survive the
-   highlight churn (parent re-renders every 5s).
+   Count and "all photos" tiles. Their backs show photos from the wall's own
+   pool, so the section never shows more photos than the wall holds.
 --------------------------------------------------------------------------- */
 
 const BACK_PHOTOS = 4;
@@ -668,13 +590,11 @@ const CountTile = memo(function CountTile({
   count,
   pool,
   running,
-  highlighted,
 }: {
   style: CSSProperties;
   count: number;
   pool: IGalleryItem[];
   running: boolean;
-  highlighted: boolean;
 }) {
   // Each turn moves the photos on by one, so a turn brings in one new photo
   // rather than four.
@@ -690,7 +610,6 @@ const CountTile = memo(function CountTile({
   const back = useCallback(
     (turn: number) => (
       <span className="relative grid h-full grid-cols-2 grid-rows-2 gap-0.5 bg-[#0a5c9e] text-white">
-        <Accent lit={highlighted} />
         {pick(pool, turn, BACK_PHOTOS).map((item, k) => (
           <span key={k} className="relative">
             <Photo src={item.imageUrl} alt="" sizes={PHOTO_SIZES.small} />
@@ -699,13 +618,12 @@ const CountTile = memo(function CountTile({
         <span className={`absolute bottom-2 left-3 ${LABEL}`}>photos</span>
       </span>
     ),
-    [pool, highlighted]
+    [pool]
   );
 
   const front = useMemo(
     () => (
       <span className="@container relative flex h-full flex-col justify-between bg-[#0a5c9e] p-3 text-white">
-        <Accent lit={highlighted} />
         <ImagesIcon
           aria-hidden
           className="relative size-6 self-end opacity-90 lg:size-7"
@@ -716,7 +634,7 @@ const CountTile = memo(function CountTile({
         <span className="relative text-sm capitalize">photos</span>
       </span>
     ),
-    [count, highlighted]
+    [count]
   );
 
   return (
@@ -735,13 +653,11 @@ const AllTile = memo(function AllTile({
   pool,
   moreCount,
   running,
-  highlighted,
 }: {
   style: CSSProperties;
   pool: IGalleryItem[];
   moreCount: number;
   running: boolean;
-  highlighted: boolean;
 }) {
   const photoFor = useCallback(
     (turn: number) => pool[pool.length - 1 - (turn % pool.length)],
@@ -755,7 +671,6 @@ const AllTile = memo(function AllTile({
     [photoFor]
   );
 
-  // The back is fully covered by the image, so it stays on its normal bg.
   const back = useCallback(
     (turn: number) => (
       <span className="@container relative flex h-full flex-col justify-between bg-brand-blue p-3 text-white">
@@ -780,14 +695,13 @@ const AllTile = memo(function AllTile({
   const front = useMemo(
     () => (
       <span className="relative flex h-full flex-col items-center justify-center gap-3 bg-brand-blue p-3 text-white">
-        <Accent lit={highlighted} />
         <span className="relative flex size-12 items-center justify-center rounded-full border-2 border-white">
           <ArrowRightIcon aria-hidden className="size-6" />
         </span>
         <span className="relative text-sm capitalize">all photos</span>
       </span>
     ),
-    [highlighted]
+    []
   );
 
   return (
@@ -808,19 +722,20 @@ const AllTile = memo(function AllTile({
 --------------------------------------------------------------------------- */
 
 interface GalleryLiveTilesProps {
+  /** At most `LIVE_TILE_PHOTOS`: the only photos the section shows. */
   items: IGalleryItem[];
-  more?: IGalleryItem[];
+  /** How many more photos the gallery page has, for the "all photos" tile. */
+  moreCount?: number;
   onOpen: (index: number, frame: HTMLElement | null) => void;
   paused?: boolean;
 }
 
 const GalleryLiveTiles = ({
   items,
-  more = [],
+  moreCount = 0,
   onOpen,
   paused = false,
 }: GalleryLiveTilesProps) => {
-  const pool = more.length ? more : items;
   const categories = useMemo(
     () => [...new Set(items.map(categoryOf))],
     [items]
@@ -836,14 +751,7 @@ const GalleryLiveTiles = ({
 
   const wall = useMemo(() => wallFor(shown), [shown]);
   const sizes = useMemo(() => wall.map((tile) => tile.size), [wall]);
-  const [area, areaSize] = useElementSize();
-  const columns = useMemo(
-    () =>
-      areaSize
-        ? bestColumns(sizes, areaSize.width, areaSize.height)
-        : DEFAULT_COLUMNS,
-    [areaSize, sizes]
-  );
+  const [area, columns] = useWallColumns();
   const { rows, placements } = useMemo(
     () => layoutFor(sizes, columns),
     [sizes, columns]
@@ -856,16 +764,13 @@ const GalleryLiveTiles = ({
   const pageVisible = usePageVisible();
   const running = onScreen && pageVisible && !paused;
 
-  const tileKeys = useMemo(() => wall.map((t) => t.key), [wall]);
-  const highlighted = useHighlights(tileKeys, running);
-
   return (
     <section ref={section} className={SECTION}>
-      <Container className="flex min-h-0 flex-1 flex-col">
+      <Container>
         <h2 className="sr-only">Gallery</h2>
         {/* The section title doubles as the filter: the whole gallery first,
             then a category each. Wraps, as clipping cut the letters' tails */}
-        <div className="flex shrink-0 flex-wrap items-baseline gap-x-6">
+        <div className="flex flex-wrap items-baseline gap-x-6">
           {[null, ...categories].map((name) => (
             <button
               key={name ?? "all"}
@@ -883,22 +788,20 @@ const GalleryLiveTiles = ({
             </button>
           ))}
         </div>
-        <p className="mt-1 mb-5 shrink-0 text-base leading-relaxed text-secondary-foreground lg:mb-6">
+        <p className="mt-1 mb-5 text-base leading-relaxed text-secondary-foreground lg:mb-6">
           BNHOC photos
         </p>
 
         <TileWall columns={columns} rows={rows} areaRef={area}>
           {wall.map((tile, i) => {
-            const isLit = highlighted.has(tile.key);
             if (tile.kind === "count") {
               return (
                 <CountTile
                   key={tile.key}
                   style={styles[i]}
                   count={shown.length}
-                  pool={pool}
+                  pool={items}
                   running={running}
-                  highlighted={isLit}
                 />
               );
             }
@@ -907,10 +810,9 @@ const GalleryLiveTiles = ({
                 <AllTile
                   key={tile.key}
                   style={styles[i]}
-                  pool={pool}
-                  moreCount={more.length}
+                  pool={items}
+                  moreCount={moreCount}
                   running={running}
-                  highlighted={isLit}
                 />
               );
             }
@@ -922,7 +824,6 @@ const GalleryLiveTiles = ({
                 style={styles[i]}
                 running={running}
                 paused={paused}
-                highlighted={isLit}
                 index={tile.index}
                 onOpen={onOpen}
               />
@@ -935,16 +836,17 @@ const GalleryLiveTiles = ({
 };
 
 export const GalleryLiveTilesSkeleton = () => {
+  const [area, columns] = useWallColumns();
   const sizes = RHYTHM.map((slot) =>
     slot.kind === "photo" ? slot.size : "medium"
   );
-  const { rows, placements } = layoutFor(sizes, DEFAULT_COLUMNS);
+  const { rows, placements } = layoutFor(sizes, columns);
   return (
     <section className={SECTION}>
-      <Container className="flex min-h-0 flex-1 flex-col">
-        <div className="h-8 w-56 shrink-0 animate-pulse bg-light-silver lg:h-11 lg:w-72" />
-        <div className="mt-2 mb-5 h-5 w-28 shrink-0 animate-pulse bg-light-silver lg:mb-6" />
-        <TileWall columns={DEFAULT_COLUMNS} rows={rows}>
+      <Container>
+        <div className="h-8 w-56 animate-pulse bg-light-silver lg:h-11 lg:w-72" />
+        <div className="mt-2 mb-5 h-5 w-28 animate-pulse bg-light-silver lg:mb-6" />
+        <TileWall columns={columns} rows={rows} areaRef={area}>
           {placements.map((placement, k) => (
             <div
               key={k}

@@ -27,7 +27,9 @@ const ErrorMessage = ({ error }: { error?: ErrorType | FieldError }) => {
   };
 
   return (
-    <div className="text-rose-600 bg-rose-200 text-center py-2 rounded-sm text-sm capitalize">
+    // wrap-anywhere: a message with a long unbroken word (an id, a link)
+    // breaks instead of widening a dialog or grid it sits in
+    <div className="rounded-sm bg-rose-200 px-3 py-2 text-center text-sm wrap-anywhere text-rose-600 capitalize">
       {getErrorMessage(error)}
     </div>
   );

@@ -58,7 +58,9 @@ export const BankResponse = ({
   const checked = (
     <>
       <Landmark aria-hidden className="size-4.5 shrink-0 text-primary" />
-      <span className="min-w-56 flex-1 text-secondary-foreground">
+      {/* basis-56: the toggle wraps below rather than squeezing this; min-w-0
+          lets it shrink on a phone instead of pushing out */}
+      <span className="min-w-0 grow basis-56 text-secondary-foreground">
         {response?.checkedAt
           ? `Checked with Trust Bank on ${formatOrderDate(response.checkedAt, true)}`
           : "Trust Bank hasn't been asked about this payment yet"}
@@ -93,16 +95,18 @@ export const BankResponse = ({
             <h3 className="text-sm font-semibold text-secondary-dark">
               {title}
             </h3>
-            <dl className="mt-1 grid gap-x-6 text-[13px] @lg:grid-cols-2">
+            <dl className="mt-1 grid grid-cols-1 gap-x-6 text-[13px] @lg:grid-cols-2">
               {fields.map(([name, value]) => (
                 <div
                   key={name}
-                  className="flex justify-between gap-4 border-b border-border py-2.5"
+                  className="flex min-w-0 justify-between gap-4 border-b border-border py-2.5"
                 >
-                  <dt className="shrink-0 text-muted-foreground">
+                  {/* a field name the bank adds later shows as it came, so it
+                      may be long and unbroken */}
+                  <dt className="max-w-1/2 shrink-0 wrap-anywhere text-muted-foreground">
                     {FIELD_LABELS[name] ?? name}
                   </dt>
-                  <dd className="text-right font-medium break-all text-foreground">
+                  <dd className="min-w-0 text-right font-medium break-all text-foreground">
                     {typeof value === "object"
                       ? JSON.stringify(value)
                       : String(value)}

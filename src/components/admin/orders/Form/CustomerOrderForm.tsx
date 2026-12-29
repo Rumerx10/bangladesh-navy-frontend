@@ -53,29 +53,31 @@ const CustomerOrderForm = ({
     <form
       onSubmit={handleSubmit(onSubmit)}
       noValidate
-      className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[1fr_360px]"
+      className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_360px]"
     >
       <div className="flex min-w-0 flex-col gap-6">
         <OrderSection title="Customer" icon={UserRound}>
-          <div className="grid gap-5 lg:grid-cols-2">
-            <div>
+          {/* grid-cols-1, not a bare `grid`: its one auto column grows to a
+              linked customer's long email and pushes the mobile field out */}
+          <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+            <div className="min-w-0">
               <InputLabel label="Registered customer" />
               <CustomerAccountField
                 customer={customer}
                 onChange={onCustomerChange}
               />
-              <p className="mt-1.5 text-xs text-muted-foreground">
+              <p className="mt-1.5 text-xs wrap-break-word text-muted-foreground">
                 Optional. A linked order shows in the customer&apos;s My Orders.
               </p>
             </div>
-            <div>
+            <div className="min-w-0">
               <InputLabel label="Mobile number" required />
               <ControlledPhoneField
                 name="phone"
                 placeholder="e.g. 01712345678"
                 autoComplete="off"
               />
-              <p className="mt-1.5 text-xs text-muted-foreground">
+              <p className="mt-1.5 text-xs wrap-break-word text-muted-foreground">
                 The delivery contact. The customer can also track the order with
                 it.
               </p>
@@ -92,7 +94,7 @@ const CustomerOrderForm = ({
         </OrderSection>
       </div>
 
-      <div className="flex flex-col gap-6 xl:sticky xl:top-28">
+      <div className="flex min-w-0 flex-col gap-6 xl:sticky xl:top-28">
         <OrderSection title="Note" icon={MessageSquare}>
           <ControlledTextareaField
             name="note"

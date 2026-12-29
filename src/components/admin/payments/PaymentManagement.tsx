@@ -160,7 +160,7 @@ const PaymentManagement = () => {
           <div
             role="group"
             aria-label="Payment dates"
-            className="flex flex-col divide-y divide-border rounded-lg border border-border bg-card transition-shadow focus-within:border-primary/50 focus-within:ring-[3px] focus-within:ring-primary/15 sm:flex-row sm:divide-x sm:divide-y-0"
+            className="flex min-w-0 flex-col divide-y divide-border rounded-lg border border-border bg-card transition-shadow focus-within:border-primary/50 focus-within:ring-[3px] focus-within:ring-primary/15 sm:flex-row sm:divide-x sm:divide-y-0"
           >
             <DateField
               label="From"
@@ -260,8 +260,10 @@ const DateField = ({
   max?: string;
   onChange: (value: string) => void;
 }) => (
-  <label className="flex h-11 items-center gap-3 px-3.5 text-sm">
-    <span className="w-9 text-muted-foreground sm:w-auto">{label}</span>
+  <label className="flex h-11 min-w-0 items-center gap-3 px-3.5 text-sm">
+    <span className="w-9 shrink-0 text-muted-foreground sm:w-auto">
+      {label}
+    </span>
     <input
       type="date"
       value={value}

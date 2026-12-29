@@ -95,12 +95,14 @@ const SearchPicker = <T,>({
           className="h-11 w-full cursor-pointer justify-start gap-2 bg-card font-normal text-muted-foreground"
         >
           <Icon className="size-4" />
-          {label}
+          {/* the button doesn't wrap, so a label wider than it ends in "…" */}
+          <span className="min-w-0 truncate">{label}</span>
         </Button>
       </PopoverTrigger>
       <PopoverContent
         align="start"
-        className="w-(--radix-popover-trigger-width) min-w-72 p-0"
+        // at least 18rem for the results, but never wider than the screen
+        className="w-(--radix-popover-trigger-width) min-w-[min(18rem,100vw_-_2rem)] p-0"
       >
         {/* Matching happens above (on the server or in `matches`), so the
             list isn't filtered again here */}

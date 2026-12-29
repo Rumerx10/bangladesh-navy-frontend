@@ -86,10 +86,11 @@ const StatusTile = ({
       colors
     )}
   >
-    {/* bg-current: the tile takes the status's own text colour */}
+    {/* bg-current: the tile takes the status's own text colour. Under 18rem
+        (a 320px phone) the icon makes way, so "Processing" still fits */}
     <span
       aria-hidden
-      className="grid size-8 shrink-0 place-items-center rounded-lg bg-current @sm:size-10"
+      className="grid size-8 shrink-0 place-items-center rounded-lg bg-current @max-2xs:hidden @sm:size-10"
     >
       <Icon className="size-5 text-white @sm:size-6 dark:text-slate-900" />
     </span>

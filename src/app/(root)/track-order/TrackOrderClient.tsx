@@ -36,7 +36,7 @@ type TrackQuery = { orderNumber: string; phone: string };
 type FormError = { field: "number" | "phone"; message: string };
 
 const inputClass =
-  "h-12 w-full rounded-lg border border-border bg-light px-3.5 text-[15px] placeholder:text-muted-foreground focus:border-primary focus:bg-card focus:ring-2 focus:ring-primary/10 focus:outline-none aria-invalid:border-red-500";
+  "h-12 w-full min-w-0 rounded-lg border border-border bg-light px-3.5 text-[15px] text-ellipsis placeholder:text-muted-foreground focus:border-primary focus:bg-card focus:ring-2 focus:ring-primary/10 focus:outline-none aria-invalid:border-red-500";
 
 const BADGE = "px-3 py-1 text-[13px] leading-5";
 
@@ -123,7 +123,7 @@ const TrackOrderClient = () => {
     <TrackOrderLayout
       form={
         <form onSubmit={handleSubmit} noValidate>
-          <div className="grid gap-4 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
+          <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] sm:items-end">
             <div>
               <label htmlFor="track-number" className={LABEL}>
                 Order number <RequiredMark />

@@ -120,8 +120,8 @@ const UpdateOrderStatus = ({ order }: { order: IOrder }) => {
         </div>
 
         {nextStatus === OrderStatus.SHIPPED && (
-          <div className="grid gap-4 @md:grid-cols-2">
-            <div>
+          <div className="grid grid-cols-1 gap-4 @md:grid-cols-2">
+            <div className="min-w-0">
               <InputLabel label="Courier" />
               <ControlledInputField
                 name="courierName"
@@ -129,7 +129,7 @@ const UpdateOrderStatus = ({ order }: { order: IOrder }) => {
                 maxLength={100}
               />
             </div>
-            <div>
+            <div className="min-w-0">
               <InputLabel label="Tracking number" />
               <ControlledInputField
                 name="trackingNumber"

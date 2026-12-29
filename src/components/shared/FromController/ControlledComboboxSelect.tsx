@@ -67,8 +67,12 @@ const ControlledComboboxSelect: React.FC<ControlledComboboxSelectProps> = ({
                     className
                   )}
                 >
-                  {selected?.label ?? placeholder}
-                  <ChevronsUpDown className="opacity-50" />
+                  {/* The button doesn't wrap, so a long label is cut short
+                      here rather than running out of the field. */}
+                  <span className="min-w-0 truncate">
+                    {selected?.label ?? placeholder}
+                  </span>
+                  <ChevronsUpDown className="shrink-0 opacity-50" />
                 </Button>
               </PopoverTrigger>
 
@@ -108,7 +112,9 @@ const ControlledComboboxSelect: React.FC<ControlledComboboxSelectProps> = ({
             </Popover>
 
             {error && (
-              <p className="mt-1 pl-2 text-xs text-rose-500">{error.message}</p>
+              <p className="mt-1 pl-2 text-xs text-rose-500 wrap-break-word">
+                {error.message}
+              </p>
             )}
           </div>
         );

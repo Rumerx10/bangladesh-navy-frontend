@@ -58,7 +58,7 @@ const TrackOrderBox = () => {
         Track an order
       </label>
       <div className="mt-2 flex gap-2">
-        <div className="relative flex-1">
+        <div className="relative min-w-0 flex-1">
           <Search
             size={16}
             className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-muted-foreground"
@@ -70,7 +70,7 @@ const TrackOrderBox = () => {
             placeholder="Order number, e.g. ORD-20261105-7KQ2MX"
             aria-invalid={!!error}
             aria-describedby={error ? "track-order-error" : undefined}
-            className="h-10 w-full rounded-lg border border-border bg-light pr-3 pl-9 text-sm uppercase placeholder:normal-case focus:border-primary focus:bg-card focus:ring-2 focus:ring-primary/10 focus:outline-none"
+            className="h-10 w-full min-w-0 rounded-lg border border-border bg-light pr-3 pl-9 text-sm text-ellipsis uppercase placeholder:normal-case focus:border-primary focus:bg-card focus:ring-2 focus:ring-primary/10 focus:outline-none"
           />
         </div>
         <button
@@ -86,7 +86,7 @@ const TrackOrderBox = () => {
         <p
           id="track-order-error"
           role="alert"
-          className="mt-2 text-xs text-red-500"
+          className="mt-2 text-xs text-red-500 wrap-break-word"
         >
           {error}
         </p>

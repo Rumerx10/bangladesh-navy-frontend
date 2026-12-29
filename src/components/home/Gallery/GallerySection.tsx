@@ -42,7 +42,7 @@ const GallerySection = () => {
     <>
       <GalleryLiveTiles
         items={galleryImages}
-        more={galleryItems.slice(LIVE_TILE_PHOTOS)}
+        moreCount={galleryItems.length - galleryImages.length}
         paused={viewing !== null}
         onOpen={(index, frame) => setViewing(viewerOpening(index, frame))}
       />

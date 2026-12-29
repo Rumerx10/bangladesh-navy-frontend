@@ -125,8 +125,8 @@ const CheckoutForm = ({
           </div>
         )}
 
-        <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[1fr_400px] lg:gap-8">
-          <div className="flex flex-col gap-6">
+        <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-8">
+          <div className="flex min-w-0 flex-col gap-6">
             <CheckoutPanel title="Contact" icon={Smartphone}>
               <InputLabel label="Mobile number" required />
               <ControlledPhoneField
@@ -164,7 +164,7 @@ const CheckoutForm = ({
                             className={optionClass(selected)}
                           >
                             <RadioDot selected={selected} />
-                            <span className="min-w-0 text-sm">
+                            <span className="min-w-0 text-sm wrap-break-word">
                               <span className="flex flex-wrap items-center gap-1.5">
                                 <span className="font-semibold text-foreground">
                                   {address.fullName}
@@ -252,7 +252,7 @@ const CheckoutForm = ({
             </CheckoutPanel>
           </div>
 
-          <div className="lg:sticky lg:top-40">
+          <div className="min-w-0 lg:sticky lg:top-40">
             <CheckoutPanel title="Order summary" icon={ShoppingBag}>
               <ul className="flex flex-col gap-3">
                 {items.map((item) => (

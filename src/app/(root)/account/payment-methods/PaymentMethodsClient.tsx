@@ -106,11 +106,11 @@ const PaymentMethodsClient = () => {
                   <p className="text-white/70 text-xs tracking-widest mb-1">
                     •••• •••• •••• {card.last4}
                   </p>
-                  <div className="flex items-center justify-between">
-                    <p className="text-white/90 text-xs font-medium uppercase tracking-wider">
+                  <div className="flex items-center justify-between gap-3">
+                    <p className="min-w-0 truncate text-white/90 text-xs font-medium uppercase tracking-wider">
                       {card.holderName}
                     </p>
-                    <p className="text-white/70 text-xs">
+                    <p className="shrink-0 text-white/70 text-xs">
                       {String(card.expMonth).padStart(2, "0")}/{card.expYear}
                     </p>
                   </div>
@@ -163,7 +163,9 @@ const PaymentMethodsClient = () => {
       {/* Add Card Modal */}
       {showForm && (
         <div className="fixed inset-0 z-100  flex items-center justify-center bg-black/50 p-4">
-          <div className="bg-card rounded-2xl shadow-2xl w-full max-w-md overflow-hidden">
+          {/* On a short screen the fields scroll; the header and the
+              buttons stay in view. */}
+          <div className="bg-card rounded-2xl shadow-2xl w-full max-w-md max-h-full flex flex-col overflow-hidden">
             {/* Modal Header */}
             <div className="flex items-center justify-between px-6 py-4 border-b border-border">
               <div className="flex items-center gap-2">
@@ -181,7 +183,7 @@ const PaymentMethodsClient = () => {
             </div>
 
             {/* Stripe Elements Placeholder */}
-            <div className="px-6 py-6 space-y-4">
+            <div className="min-h-0 overflow-y-auto scrollbar-modern px-6 py-6 space-y-4">
               <div className="p-4 border-2 border-dashed border-border rounded-xl bg-light/50 text-center">
                 <CreditCard
                   size={32}
@@ -204,7 +206,7 @@ const PaymentMethodsClient = () => {
                 <input
                   type="text"
                   placeholder="4242 4242 4242 4242"
-                  className="w-full h-11 px-4 rounded-lg border border-border bg-light text-sm focus:border-primary focus:bg-card focus:outline-none focus:ring-2 focus:ring-primary/10 transition-all"
+                  className="w-full min-w-0 h-11 px-4 rounded-lg border border-border bg-light text-sm text-ellipsis focus:border-primary focus:bg-card focus:outline-none focus:ring-2 focus:ring-primary/10 transition-all"
                 />
               </div>
               <div className="grid grid-cols-2 gap-4">
@@ -215,7 +217,7 @@ const PaymentMethodsClient = () => {
                   <input
                     type="text"
                     placeholder="MM/YY"
-                    className="w-full h-11 px-4 rounded-lg border border-border bg-light text-sm focus:border-primary focus:bg-card focus:outline-none focus:ring-2 focus:ring-primary/10 transition-all"
+                    className="w-full min-w-0 h-11 px-4 rounded-lg border border-border bg-light text-sm text-ellipsis focus:border-primary focus:bg-card focus:outline-none focus:ring-2 focus:ring-primary/10 transition-all"
                   />
                 </div>
                 <div>
@@ -225,7 +227,7 @@ const PaymentMethodsClient = () => {
                   <input
                     type="text"
                     placeholder="123"
-                    className="w-full h-11 px-4 rounded-lg border border-border bg-light text-sm focus:border-primary focus:bg-card focus:outline-none focus:ring-2 focus:ring-primary/10 transition-all"
+                    className="w-full min-w-0 h-11 px-4 rounded-lg border border-border bg-light text-sm text-ellipsis focus:border-primary focus:bg-card focus:outline-none focus:ring-2 focus:ring-primary/10 transition-all"
                   />
                 </div>
               </div>
@@ -236,25 +238,25 @@ const PaymentMethodsClient = () => {
                 <input
                   type="text"
                   placeholder="Name on card"
-                  className="w-full h-11 px-4 rounded-lg border border-border bg-light text-sm focus:border-primary focus:bg-card focus:outline-none focus:ring-2 focus:ring-primary/10 transition-all"
+                  className="w-full min-w-0 h-11 px-4 rounded-lg border border-border bg-light text-sm text-ellipsis focus:border-primary focus:bg-card focus:outline-none focus:ring-2 focus:ring-primary/10 transition-all"
                 />
               </div>
             </div>
 
             {/* Modal Footer */}
-            <div className="flex items-center justify-between px-6 py-4 border-t border-border bg-light/50 rounded-b-2xl">
+            <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 px-6 py-4 border-t border-border bg-light/50 rounded-b-2xl">
               <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                <Shield size={14} />
+                <Shield size={14} className="shrink-0" />
                 Secured by Stripe
               </div>
-              <div className="flex items-center gap-3">
+              <div className="ml-auto flex items-center gap-3">
                 <button
                   onClick={() => setShowForm(false)}
-                  className="px-5 py-2.5 rounded-lg text-sm font-medium text-secondary-foreground hover:bg-light-dark transition-colors cursor-pointer"
+                  className="px-5 py-2.5 rounded-lg text-sm font-medium whitespace-nowrap text-secondary-foreground hover:bg-light-dark transition-colors cursor-pointer"
                 >
                   Cancel
                 </button>
-                <button className="px-5 py-2.5 rounded-lg bg-primary text-white text-sm font-medium hover:bg-primary/90 transition-colors shadow-sm cursor-pointer">
+                <button className="px-5 py-2.5 rounded-lg bg-primary text-white text-sm font-medium whitespace-nowrap hover:bg-primary/90 transition-colors shadow-sm cursor-pointer">
                   Add Card
                 </button>
               </div>

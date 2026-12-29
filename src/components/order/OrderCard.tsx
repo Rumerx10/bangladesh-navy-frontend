@@ -40,7 +40,7 @@ const OrderCard = ({ order }: { order: IOrder }) => {
               className="size-12 sm:size-14"
             />
             <div className="min-w-0 flex-1">
-              <p className="line-clamp-1 text-sm font-medium text-foreground">
+              <p className="line-clamp-1 text-sm font-medium wrap-break-word text-foreground">
                 {item.productNameEn}
               </p>
               <p className="mt-0.5 text-xs text-secondary-foreground">
@@ -60,7 +60,7 @@ const OrderCard = ({ order }: { order: IOrder }) => {
       </ul>
 
       {isCancelled && order.cancelReason && (
-        <p className="mx-4 mb-3 rounded-lg bg-red-50 px-3 py-2 text-xs text-red-700 sm:mx-5 dark:bg-red-500/10 dark:text-red-300">
+        <p className="mx-4 mb-3 rounded-lg bg-red-50 px-3 py-2 text-xs wrap-break-word text-red-700 sm:mx-5 dark:bg-red-500/10 dark:text-red-300">
           Cancelled
           {order.cancelledAt ? ` on ${formatOrderDate(order.cancelledAt)}` : ""}
           : {order.cancelReason}
@@ -76,7 +76,7 @@ const OrderCard = ({ order }: { order: IOrder }) => {
         </span>
         <Link
           href={`/orders/${order.id}`}
-          className="inline-flex items-center gap-1 text-xs font-semibold text-primary no-underline hover:underline"
+          className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold whitespace-nowrap text-primary no-underline hover:underline"
         >
           View details
           <ChevronRight size={14} />

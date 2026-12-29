@@ -60,7 +60,9 @@ const AccountOrdersClient = () => {
       <div
         role="tablist"
         aria-label="Filter orders by status"
-        className="scrollbar-hide -mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1"
+        // -mx-1 px-1 gives the chips' rings room; from 2xl the container
+        // has no side padding, so the bleed would scroll the page by 4px
+        className="scrollbar-hide -mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1 2xl:mx-0 2xl:px-0"
       >
         {TABS.map((tab) => (
           <button

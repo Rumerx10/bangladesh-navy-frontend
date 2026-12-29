@@ -142,10 +142,10 @@ const OrderItemsField = () => {
                   className="size-12"
                 />
                 <div className="min-w-0 flex-1 basis-40">
-                  <p className="line-clamp-2 text-sm font-medium text-foreground">
+                  <p className="line-clamp-2 text-sm font-medium wrap-break-word text-foreground">
                     {line.name}
                   </p>
-                  <p className="text-xs text-muted-foreground">
+                  <p className="text-xs wrap-break-word text-muted-foreground">
                     {line.chartCode ? `${line.chartCode} · ` : ""}
                     {formatMoney(line.price)} each
                   </p>
@@ -153,7 +153,7 @@ const OrderItemsField = () => {
                 <div
                   role="group"
                   aria-label={`Quantity of ${line.name}`}
-                  className="flex items-center overflow-hidden rounded-lg border border-border"
+                  className="flex shrink-0 items-center overflow-hidden rounded-lg border border-border"
                 >
                   <button
                     type="button"
@@ -187,14 +187,14 @@ const OrderItemsField = () => {
                     <Plus size={14} />
                   </button>
                 </div>
-                <span className="ml-auto w-24 text-right text-sm font-semibold text-foreground tabular-nums">
+                <span className="ml-auto min-w-24 shrink-0 text-right text-sm font-semibold whitespace-nowrap text-foreground tabular-nums">
                   {formatMoney(line.price * line.quantity)}
                 </span>
                 <button
                   type="button"
                   aria-label={`Remove ${line.name}`}
                   onClick={() => remove(index)}
-                  className="grid size-8 cursor-pointer place-items-center rounded-md text-muted-foreground transition-colors hover:bg-red-50 hover:text-red-500 dark:hover:bg-red-500/10"
+                  className="grid size-8 shrink-0 cursor-pointer place-items-center rounded-md text-muted-foreground transition-colors hover:bg-red-50 hover:text-red-500 dark:hover:bg-red-500/10"
                 >
                   <Trash2 size={15} />
                 </button>
