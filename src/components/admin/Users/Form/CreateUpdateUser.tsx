@@ -68,12 +68,14 @@ const CreateUpdateUser = ({
     formData.append("lastName", values.lastName);
     formData.append("phone", values.phone || "");
 
-    if (values.profilePicture) {
+    // Only a newly picked file: the saved picture is a URL, and the API
+    // keeps it when the field is left out.
+    if (values.profilePicture instanceof File) {
       formData.append("profilePicture", values.profilePicture);
     }
 
     updateMutate({
-      url: `/user/${initialValues.id}`,
+      url: `/user/profile/${initialValues.id}`,
       data: formData,
     });
   };

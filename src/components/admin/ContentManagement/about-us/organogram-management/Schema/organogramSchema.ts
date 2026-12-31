@@ -2,6 +2,7 @@ import * as Yup from "yup";
 
 export const organogramSchema = Yup.object({
   title: Yup.string()
+    .trim()
     .required("Title is required")
     .max(200, "Max 200 characters"),
   parentId: Yup.string().nullable().optional(),

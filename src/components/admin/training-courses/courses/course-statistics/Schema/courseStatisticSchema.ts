@@ -16,6 +16,7 @@ const optionalCount = (label: string) =>
 
 export const courseStatisticSchema = Yup.object({
   courseName: Yup.string()
+    .trim()
     .required("Course name is required")
     .max(200, "Max 200 characters"),
   duration: Yup.string().max(50, "Max 50 characters").default(""),

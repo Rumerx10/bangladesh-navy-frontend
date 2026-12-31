@@ -13,6 +13,8 @@ import {
 
 interface StatusFilterProps {
   statusOptions?: { label: string; value: string }[];
+  /** Called after a pick, e.g. to go back to the first page. */
+  onFilterChange?: () => void;
 }
 
 const defaultStatuses = [
@@ -21,7 +23,7 @@ const defaultStatuses = [
   { label: "Inactive", value: StatusType.INACTIVE },
 ];
 
-const StatusFilter = ({ statusOptions }: StatusFilterProps) => {
+const StatusFilter = ({ statusOptions, onFilterChange }: StatusFilterProps) => {
   const dispatch = useAppDispatch();
 
   const optionsToRender =
@@ -32,6 +34,7 @@ const StatusFilter = ({ statusOptions }: StatusFilterProps) => {
       defaultValue="all"
       onValueChange={(value) => {
         dispatch(setSortBy(value === "all" ? "" : value));
+        onFilterChange?.();
       }}
     >
       <SelectTrigger className="w-44 h-11 border border-light-dark justify-center cursor-pointer">

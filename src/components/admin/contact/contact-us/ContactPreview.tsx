@@ -93,7 +93,7 @@ const ContactPreview = ({ data, onEdit }: ContactPreviewProps) => {
             <MdLocationPin className="w-3.5 h-3.5" />
             Office Address
           </Paragraph>
-          <Paragraph className="bg-transparent text-sm! font-medium text-secondary-dark wrap-break-word">
+          <Paragraph className="bg-transparent text-sm! font-medium text-secondary-dark wrap-anywhere">
             {data.office_hour || "—"}
           </Paragraph>
         </div>

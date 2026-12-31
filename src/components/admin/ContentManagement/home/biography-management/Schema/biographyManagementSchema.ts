@@ -1,4 +1,9 @@
 import * as yup from "yup";
+import {
+  englishRichText,
+  englishText,
+  hasRichText,
+} from "@/src/utils/englishText";
 
 const SUPPORTED_FORMATS = [
   "image/jpeg",
@@ -12,15 +17,17 @@ const MAX_FILE_SIZE = 5 * 1024 * 1024;
 export const biographyEntrySchema = yup.object({
   /** Set on biographies already saved; they are updated, the rest created. */
   id: yup.string().optional(),
-  nameEn: yup.string().required("English name is required").trim(),
+  nameEn: englishText("Name").required("English name is required"),
   // nameBn: yup.string().required("Bengali name is required").trim(),
   nameBn: yup.string().trim().optional(),
-  designationEn: yup
-    .string()
-    .required("English designation is required")
-    .trim(),
+  designationEn: englishText("Designation").required(
+    "English designation is required"
+  ),
   designationBn: yup.string().nullable().optional(),
-  messageEn: yup.string().required("English message is required").trim(),
+  messageEn: englishRichText("Message")
+    .trim()
+    .required("English message is required")
+    .test("not-blank", "English message is required", hasRichText),
   // messageBn: yup.string().required("Bengali message is required").trim(),
   messageBn: yup.string().trim().optional(),
   image: yup

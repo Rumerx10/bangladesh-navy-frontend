@@ -126,11 +126,13 @@ const SlipRow = ({
       y={8}
       className="border-b border-dashed border-[#e3e8ee] py-2.5"
     >
-      <p className="text-xs text-[#6b7a8a]">{label}</p>
+      <p className="truncate text-xs text-[#6b7a8a]">{label}</p>
       {/* The full value holds the row's height while it types out. */}
       <p className="relative text-base font-semibold leading-snug text-brand-navy">
-        <span className="invisible">{value}</span>
-        <motion.span className="absolute inset-0">{typed}</motion.span>
+        <span className="invisible line-clamp-2">{value}</span>
+        <motion.span className="absolute inset-0 overflow-hidden">
+          {typed}
+        </motion.span>
       </p>
     </Reveal>
   );
@@ -150,7 +152,9 @@ export const PaymentScene = ({
 }) => {
   const rows = [
     { key: "Amount", value: "The exact price of your chart" },
-    ...step.details,
+    // As many as the slip has room for; the full list is in the steps
+    // beside the video.
+    ...step.details.slice(0, 5),
   ];
   const bankName = step.details.find(
     (detail) =>
@@ -191,7 +195,7 @@ export const PaymentScene = ({
           <Bank />
         </motion.div>
         {bankName && (
-          <p className="mt-3 w-50 text-center text-[15px] font-semibold leading-snug text-white/85">
+          <p className="mt-3 line-clamp-3 w-50 text-center text-[15px] font-semibold leading-snug text-white/85">
             {bankName}
           </p>
         )}

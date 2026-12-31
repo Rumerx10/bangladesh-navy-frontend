@@ -58,8 +58,10 @@ export const SpotlightScene = ({
               y={0}
               className="flex items-baseline justify-between gap-4 rounded-xl bg-white/7 px-5 py-3 ring-1 ring-white/10"
             >
-              <span className="text-[15px] text-white/65">{detail.key}</span>
-              <span className="text-right text-[17px] font-semibold text-white">
+              <span className="line-clamp-2 w-40 shrink-0 text-[15px] text-white/65">
+                {detail.key}
+              </span>
+              <span className="line-clamp-2 min-w-0 flex-1 text-right text-[17px] font-semibold text-white">
                 {detail.value}
               </span>
             </Reveal>

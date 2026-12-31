@@ -66,6 +66,13 @@ export const explainPayment = (payment: ITransactionDetail): string => {
       .join(" ");
   }
   const reason = gatewayResponse?.reason ?? startError;
+  if (
+    status === "PENDING" &&
+    order.status === OrderStatus.CANCELLED &&
+    !(reason && MISMATCH.test(reason))
+  ) {
+    return "The order was cancelled before this payment was finished, so nothing is due. If the customer says they paid, verify with the bank.";
+  }
   if (reason) return explainReason(reason);
   if (status === "PENDING") {
     return "The customer hasn't finished paying. Verify with the bank to see if anything changed.";

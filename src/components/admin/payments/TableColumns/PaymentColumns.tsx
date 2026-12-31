@@ -1,6 +1,7 @@
 import {
   formatMoney,
   formatOrderDate,
+  shownAttemptStatus,
 } from "@/src/components/order/orderDisplay";
 import { ColumnDef } from "@/src/components/ui/data-table";
 import { Eye } from "lucide-react";
@@ -11,6 +12,7 @@ import { ITransaction } from "../types";
 const GetPaymentColumns = (): ColumnDef<ITransaction>[] => [
   {
     header: "Transaction",
+    width: 210,
     accessorKey: "tranId",
     cell: (_value, row) => (
       <div className="leading-5">
@@ -28,9 +30,10 @@ const GetPaymentColumns = (): ColumnDef<ITransaction>[] => [
   },
   {
     header: "Customer",
+    width: 180,
     accessorKey: "order",
     cell: (_value, row) => (
-      <div className="leading-5 max-[1400px]:max-w-42">
+      <div className="leading-5">
         <p className="truncate text-foreground">
           {row.order.shippingAddress?.fullName ?? "No name given"}
         </p>
@@ -42,6 +45,7 @@ const GetPaymentColumns = (): ColumnDef<ITransaction>[] => [
   },
   {
     header: "Order",
+    width: 160,
     accessorKey: "orderId",
     cell: (_value, row) => (
       <Link
@@ -54,6 +58,7 @@ const GetPaymentColumns = (): ColumnDef<ITransaction>[] => [
   },
   {
     header: "Method",
+    width: 170,
     accessorKey: "cardBrand",
     cell: (_value, row) =>
       paymentMethodLabel(row) ?? (
@@ -62,11 +67,17 @@ const GetPaymentColumns = (): ColumnDef<ITransaction>[] => [
   },
   {
     header: "Status",
+    width: 130,
     accessorKey: "status",
-    cell: (_value, row) => <AttemptStatusBadge status={row.status} />,
+    cell: (_value, row) => (
+      <AttemptStatusBadge
+        status={shownAttemptStatus(row.status, row.order.status)}
+      />
+    ),
   },
   {
     header: "Amount",
+    width: 130,
     accessorKey: "amount",
     align: "right",
     cell: (_value, row) => (
@@ -77,6 +88,7 @@ const GetPaymentColumns = (): ColumnDef<ITransaction>[] => [
   },
   {
     header: "Details",
+    width: 90,
     accessorKey: "id",
     align: "right",
     cell: (_value, row) => (

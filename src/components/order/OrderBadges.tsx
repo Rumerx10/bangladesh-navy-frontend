@@ -1,10 +1,10 @@
 import { cn } from "@/src/lib/utils";
-import { OrderStatus, PaymentStatus } from "@/src/components/cart/types/order";
+import { IOrder, OrderStatus } from "@/src/components/cart/types/order";
 import {
   ORDER_STATUS_LABELS,
   ORDER_STATUS_STYLES,
-  PAYMENT_STATUS_LABELS,
-  PAYMENT_STATUS_STYLES,
+  paymentStatusLabel,
+  paymentStatusStyle,
 } from "./orderDisplay";
 
 const badgeBase =
@@ -27,13 +27,13 @@ export const OrderStatusBadge = ({
 );
 
 export const PaymentStatusBadge = ({
-  status,
+  order,
   className,
 }: {
-  status: PaymentStatus;
+  order: Pick<IOrder, "status" | "paymentStatus">;
   className?: string;
 }) => (
-  <span className={cn(badgeBase, PAYMENT_STATUS_STYLES[status], className)}>
-    {PAYMENT_STATUS_LABELS[status] ?? status}
+  <span className={cn(badgeBase, paymentStatusStyle(order), className)}>
+    {paymentStatusLabel(order)}
   </span>
 );

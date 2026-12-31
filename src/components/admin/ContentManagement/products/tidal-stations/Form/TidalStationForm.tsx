@@ -87,7 +87,7 @@ const TidalStationForm = ({
 
       <div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div>
+          <div className="min-w-0">
             <InputLabel label="Latitude" required />
             <ControlledInputField
               className="bg-light"
@@ -98,7 +98,7 @@ const TidalStationForm = ({
               formatOnBlur={tidyLatitude}
             />
           </div>
-          <div>
+          <div className="min-w-0">
             <InputLabel label="Longitude" required />
             <ControlledInputField
               className="bg-light"
@@ -127,7 +127,7 @@ const TidalStationForm = ({
 
       <ErrorMessage error={error} />
 
-      <div className="flex items-center justify-end gap-4">
+      <div className="flex flex-wrap items-center justify-end gap-4">
         <Button
           type="button"
           onClick={onCancel}

@@ -14,6 +14,7 @@ import {
   CalendarDays,
   CalendarX,
   CircleUserRound,
+  CreditCard,
   ExternalLink,
   Hash,
   Mail,
@@ -99,9 +100,22 @@ const PaymentPreview = ({ id }: { id: string }) => {
     : null;
   const bankField = (name: string) => {
     const value = gatewayResponse?.verify?.[name];
-    return typeof value === "string" && value.trim() ? value : null;
+    return typeof value === "string" || typeof value === "number"
+      ? String(value).trim() || null
+      : null;
   };
-  const paidFrom = bankField("PAN") ?? bankField("TBMM_Account");
+  // Trust Money is paid from an account, not a card
+  const trustMoneyNo = bankField("TBMM_Account");
+  const isTrustMoney = payment.cardBrand === "TM" && !!trustMoneyNo;
+  const paidFrom = isTrustMoney
+    ? trustMoneyNo
+    : (bankField("PAN") ?? trustMoneyNo);
+  const isCard = payment.cardBrand === "ITCL" || payment.cardBrand === "VM";
+  const paidFromLabel = isTrustMoney
+    ? "Trust Money no."
+    : isCard && bankField("PAN")
+      ? "Card number"
+      : "Card or account";
   const serviceCharge = Number(bankField("ServiceCharge") ?? 0);
 
   // a long bank answer fills the left column by itself; otherwise the items
@@ -147,7 +161,7 @@ const PaymentPreview = ({ id }: { id: string }) => {
               iconTile={CARD_TILES.sky}
               className="border-0"
             >
-              <dl className="grid gap-x-6 gap-y-5 sm:grid-cols-2">
+              <dl className="grid grid-cols-1 gap-x-6 gap-y-5 sm:grid-cols-2">
                 <Fact icon={Wallet} label="Method">
                   {paymentMethodLabel(payment) ?? "Not chosen yet"}
                 </Fact>
@@ -164,7 +178,7 @@ const PaymentPreview = ({ id }: { id: string }) => {
                   )}
                 </Fact>
                 {paidFrom && (
-                  <Fact icon={CircleUserRound} label="Card or account">
+                  <Fact icon={CreditCard} label={paidFromLabel}>
                     {paidFrom}
                   </Fact>
                 )}
@@ -197,7 +211,7 @@ const PaymentPreview = ({ id }: { id: string }) => {
             }
           >
             <OrderStatusTiles order={order} />
-            <dl className="mt-5 grid gap-x-4 gap-y-4 @md:grid-cols-2">
+            <dl className="mt-5 grid grid-cols-1 gap-x-4 gap-y-4 @md:grid-cols-2">
               <Fact icon={CalendarDays} label="Placed on">
                 {formatOrderDate(order.createdAt, true)}
               </Fact>
@@ -229,7 +243,7 @@ const PaymentPreview = ({ id }: { id: string }) => {
             iconTile={CARD_TILES.green}
             className="@container"
           >
-            <dl className="grid gap-x-4 gap-y-4 @md:grid-cols-2">
+            <dl className="grid grid-cols-1 gap-x-4 gap-y-4 @md:grid-cols-2">
               {address && (
                 <Fact icon={UserRound} label="Name">
                   {address.fullName}

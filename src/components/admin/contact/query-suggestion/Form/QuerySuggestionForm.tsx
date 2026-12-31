@@ -45,14 +45,14 @@ const QuerySuggestionForm = ({
       </div>
 
       {error && (
-        <p className="text-red-500 text-sm">
+        <p className="text-red-500 text-sm wrap-anywhere">
           {error?.response?.data?.message ||
             error?.message ||
             "Something went wrong"}
         </p>
       )}
 
-      <div className="flex items-center justify-end gap-3 pt-4">
+      <div className="flex flex-wrap items-center justify-end gap-3 pt-4">
         <Button
           type="button"
           variant="outline"

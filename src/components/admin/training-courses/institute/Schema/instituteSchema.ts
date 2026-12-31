@@ -1,4 +1,5 @@
 import * as Yup from "yup";
+import { englishText } from "@/src/utils/englishText";
 
 /** Bangla mirrors every English field but is never required. */
 const optionalText = (max?: number) => {
@@ -6,9 +7,10 @@ const optionalText = (max?: number) => {
   return max ? field.max(max, `Max ${max} characters`) : field;
 };
 
+/** Every list that must be filled in is an English one. */
 const requiredList = (message: string) =>
   Yup.array()
-    .of(Yup.string().trim().required("This entry cannot be empty"))
+    .of(englishText("This entry").required("This entry cannot be empty"))
     .min(1, message)
     .required();
 
@@ -24,37 +26,35 @@ const optionalList = () =>
  * and every Bangla field are optional.
  */
 export const instituteSchema = Yup.object({
-  titleEn: Yup.string()
-    .trim()
+  titleEn: englishText("Title")
     .required("Title (English) is required")
     .max(200, "Max 200 characters"),
   titleBn: optionalText(200),
-  subTitleEn: optionalText(300),
+  subTitleEn: englishText("Sub title")
+    .default("")
+    .max(300, "Max 300 characters"),
   subTitleBn: optionalText(300),
 
   aboutParagraphsEn: requiredList("Add at least one paragraph"),
   aboutParagraphsBn: optionalList(),
 
-  visionTitleEn: Yup.string()
-    .trim()
+  visionTitleEn: englishText("Vision title")
     .required("Vision title (English) is required")
     .max(200, "Max 200 characters"),
   visionTitleBn: optionalText(200),
-  visionDescriptionEn: Yup.string()
-    .trim()
-    .required("Vision description (English) is required"),
+  visionDescriptionEn: englishText("Vision description").required(
+    "Vision description (English) is required"
+  ),
   visionDescriptionBn: optionalText(),
 
-  missionTitleEn: Yup.string()
-    .trim()
+  missionTitleEn: englishText("Mission title")
     .required("Mission title (English) is required")
     .max(200, "Max 200 characters"),
   missionTitleBn: optionalText(200),
   missionPointsEn: requiredList("Add at least one mission point"),
   missionPointsBn: optionalList(),
 
-  trainingOverviewTitleEn: Yup.string()
-    .trim()
+  trainingOverviewTitleEn: englishText("Training overview title")
     .required("Training overview title (English) is required")
     .max(200, "Max 200 characters"),
   trainingOverviewTitleBn: optionalText(200),

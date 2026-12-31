@@ -186,7 +186,7 @@ export const OrderTrackingView = ({
           ) : (
             <Truck size={18} className="mt-0.5 shrink-0 text-primary" />
           )}
-          <div className={cn("min-w-0 wrap-break-word", bodyText)}>
+          <div className={cn("min-w-0 wrap-anywhere", bodyText)}>
             {tracking.courierName && (
               <p className="font-medium text-foreground">
                 Sent with {tracking.courierName}
@@ -228,7 +228,7 @@ export const OrderTrackingView = ({
                 {event.note && (
                   <p
                     className={cn(
-                      "wrap-break-word text-secondary-foreground",
+                      "wrap-anywhere whitespace-pre-line text-secondary-foreground",
                       bodyText
                     )}
                   >
@@ -326,7 +326,7 @@ export const OrderAddressBlock = ({
 }: {
   address: IOrderShippingAddress;
 }) => (
-  <address className="space-y-1 text-sm wrap-break-word not-italic text-secondary-foreground">
+  <address className="space-y-1 text-sm wrap-anywhere not-italic text-secondary-foreground">
     <p className="font-semibold text-foreground">{address.fullName}</p>
     <p>{address.phone}</p>
     {address.email && <p className="wrap-anywhere">{address.email}</p>}

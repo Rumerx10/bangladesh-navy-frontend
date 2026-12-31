@@ -2,7 +2,12 @@ import { IOrder, OrderStatus } from "@/src/components/cart/types/order";
 import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { OrderStatusBadge, PaymentStatusBadge } from "./OrderBadges";
-import { formatMoney, formatOrderDate, itemCountLabel } from "./orderDisplay";
+import {
+  formatMoney,
+  formatOrderDate,
+  isPaymentCancelled,
+  itemCountLabel,
+} from "./orderDisplay";
 import { OrderItemThumb } from "./OrderParts";
 
 const PREVIEW_ITEMS = 3;
@@ -27,7 +32,8 @@ const OrderCard = ({ order }: { order: IOrder }) => {
         </div>
         <div className="flex flex-wrap gap-1.5">
           <OrderStatusBadge status={order.status} />
-          {!isCancelled && <PaymentStatusBadge status={order.paymentStatus} />}
+          {/* beside "Cancelled", a second one would say nothing new */}
+          {!isPaymentCancelled(order) && <PaymentStatusBadge order={order} />}
         </div>
       </header>
 
@@ -60,7 +66,7 @@ const OrderCard = ({ order }: { order: IOrder }) => {
       </ul>
 
       {isCancelled && order.cancelReason && (
-        <p className="mx-4 mb-3 rounded-lg bg-red-50 px-3 py-2 text-xs wrap-break-word text-red-700 sm:mx-5 dark:bg-red-500/10 dark:text-red-300">
+        <p className="mx-4 mb-3 rounded-lg bg-red-50 px-3 py-2 text-xs wrap-anywhere text-red-700 sm:mx-5 dark:bg-red-500/10 dark:text-red-300">
           Cancelled
           {order.cancelledAt ? ` on ${formatOrderDate(order.cancelledAt)}` : ""}
           : {order.cancelReason}

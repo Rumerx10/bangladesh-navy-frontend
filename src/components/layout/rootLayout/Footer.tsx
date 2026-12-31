@@ -58,9 +58,9 @@ const Footer = () => {
   return (
     <footer className="bg-(image:--nav-gradient) text-nav-ink-muted pt-12 lg:pt-16">
       <Container>
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-8 lg:gap-10">
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-8 lg:gap-10 [&>*]:min-w-0 wrap-anywhere">
           {/* Logo & Info */}
-          <div className="sm:col-span-2 lg:col-span-1">
+          <div className="col-span-2 lg:col-span-1">
             <Link
               href="/"
               aria-label={siteConfig.name}

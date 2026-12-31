@@ -29,7 +29,7 @@ const ViewUserInfoModal = ({
   user: rowUser,
 }: ViewUserInfoModalProps) => {
   const { data: profileData } = useGet<IUser>(
-    `/user/profile/${rowUser?.id}`,
+    `/user/${rowUser?.id}`,
     ["user-profile", rowUser?.id || ""],
     {},
     { enabled: isOpen && !!rowUser?.id }

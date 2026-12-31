@@ -1,7 +1,8 @@
 import * as Yup from "yup";
+import { englishText } from "@/src/utils/englishText";
 
 export const newsEventsCategorySchema = Yup.object({
-  nameEn: Yup.string().required("English name is required"),
+  nameEn: englishText("Name").required("English name is required"),
   nameBn: Yup.string().optional(),
 });
 

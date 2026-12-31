@@ -6,6 +6,10 @@ import {
   OrderStatus,
   ORDER_QUERY_KEYS,
 } from "@/src/components/cart/types/order";
+import {
+  ATTEMPT_STATUS_LABELS,
+  paymentMethodLabel,
+} from "@/src/components/admin/payments/paymentDisplay";
 import CancelOrderDialog from "@/src/components/order/CancelOrderDialog";
 import {
   OrderStatusBadge,
@@ -15,6 +19,8 @@ import {
   canCustomerCancel,
   formatMoney,
   formatOrderDate,
+  isPaymentCancelled,
+  shownAttemptStatus,
 } from "@/src/components/order/orderDisplay";
 import {
   OrderAddressBlock,
@@ -91,8 +97,8 @@ const OrderDetailClient = ({ params }: { params: Promise<{ id: string }> }) => {
                 </p>
                 <div className="mt-2 flex flex-wrap gap-1.5">
                   <OrderStatusBadge status={order.status} />
-                  {order.status !== OrderStatus.CANCELLED && (
-                    <PaymentStatusBadge status={order.paymentStatus} />
+                  {!isPaymentCancelled(order) && (
+                    <PaymentStatusBadge order={order} />
                   )}
                 </div>
               </div>
@@ -116,7 +122,7 @@ const OrderDetailClient = ({ params }: { params: Promise<{ id: string }> }) => {
             </header>
 
             {order.status === OrderStatus.CANCELLED && (
-              <div className="mb-6 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm wrap-break-word text-red-800 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-300">
+              <div className="mb-6 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm wrap-anywhere text-red-800 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-300">
                 <p className="font-semibold">
                   This order was cancelled
                   {order.cancelledAt
@@ -163,7 +169,7 @@ const OrderDetailClient = ({ params }: { params: Promise<{ id: string }> }) => {
                   <div className="space-y-3 text-sm">
                     <div className="flex items-center justify-between gap-3">
                       <span className="text-secondary-foreground">Status</span>
-                      <PaymentStatusBadge status={order.paymentStatus} />
+                      <PaymentStatusBadge order={order} />
                     </div>
                     {order.paidAt && (
                       <div className="flex justify-between gap-3">
@@ -184,11 +190,16 @@ const OrderDetailClient = ({ params }: { params: Promise<{ id: string }> }) => {
                         {order.payments.map((payment) => (
                           <li key={payment.id} className="text-xs">
                             <p className="font-medium text-foreground">
-                              {payment.cardType ??
-                                payment.cardBrand ??
-                                "Payment"}{" "}
+                              {paymentMethodLabel(payment) ?? "Payment"}{" "}
                               <span className="font-normal text-muted-foreground lowercase">
-                                {payment.status}
+                                {
+                                  ATTEMPT_STATUS_LABELS[
+                                    shownAttemptStatus(
+                                      payment.status,
+                                      order.status
+                                    )
+                                  ]
+                                }
                               </span>
                             </p>
                             <p className="wrap-anywhere text-muted-foreground">
@@ -204,7 +215,7 @@ const OrderDetailClient = ({ params }: { params: Promise<{ id: string }> }) => {
 
                 {order.note && (
                   <OrderSection title="Your note" icon={MessageSquare}>
-                    <p className="text-sm wrap-break-word whitespace-pre-line text-secondary-foreground">
+                    <p className="text-sm wrap-anywhere whitespace-pre-line text-secondary-foreground">
                       {order.note}
                     </p>
                   </OrderSection>

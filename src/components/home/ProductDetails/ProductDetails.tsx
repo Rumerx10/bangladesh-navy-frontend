@@ -30,6 +30,7 @@ import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { toast } from "react-toastify";
 import Container from "@/src/components/shared/Container";
+import { shareLink } from "@/src/utils/share";
 
 interface ProductDetailsProps {
   product: IProduct;
@@ -477,17 +478,9 @@ const ProductDetails = ({ product }: ProductDetailsProps) => {
             </button>
             <button
               className="flex items-center justify-center w-10 h-10 rounded-lg border border-border text-muted-foreground hover:text-primary hover:border-primary/40 transition-colors cursor-pointer"
-              onClick={() => {
-                if (navigator.share) {
-                  navigator.share({
-                    title: product.name,
-                    url: window.location.href,
-                  });
-                } else {
-                  navigator.clipboard.writeText(window.location.href);
-                  toast.success("Link copied to clipboard!");
-                }
-              }}
+              onClick={() =>
+                shareLink({ title: product.name, url: window.location.href })
+              }
             >
               <Share2 size={18} />
             </button>

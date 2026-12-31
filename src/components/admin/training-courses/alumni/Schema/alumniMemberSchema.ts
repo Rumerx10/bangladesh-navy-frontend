@@ -3,6 +3,7 @@ import * as Yup from "yup";
 export const alumniMemberSchema = Yup.object({
   batchId: Yup.string().required("Batch is required"),
   rankAndName: Yup.string()
+    .trim()
     .required("Rank & name is required")
     .max(250, "Max 250 characters"),
   pNo: Yup.string().max(20, "Max 20 characters").default(""),

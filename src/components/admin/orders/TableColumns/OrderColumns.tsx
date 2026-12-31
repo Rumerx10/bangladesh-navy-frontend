@@ -6,8 +6,9 @@ import {
   itemCountLabel,
   ORDER_STATUS_LABELS,
   ORDER_STATUS_STYLES,
-  PAYMENT_STATUS_LABELS,
-  PAYMENT_STATUS_STYLES,
+  isPaymentCancelled,
+  paymentStatusLabel,
+  paymentStatusStyle,
 } from "@/src/components/order/orderDisplay";
 import { ColumnDef } from "@/src/components/ui/data-table";
 import { cn } from "@/src/lib/utils";
@@ -17,6 +18,7 @@ import Link from "next/link";
 const GetOrderColumns = (): ColumnDef<IOrder>[] => [
   {
     header: "Order",
+    width: 190,
     accessorKey: "orderNumber",
     cell: (_value, row) => (
       <div className="leading-5">
@@ -34,6 +36,7 @@ const GetOrderColumns = (): ColumnDef<IOrder>[] => [
   },
   {
     header: "Customer",
+    width: 200,
     accessorKey: "shippingAddress",
     cell: (_value, row) => (
       <div className="leading-5">
@@ -56,25 +59,26 @@ const GetOrderColumns = (): ColumnDef<IOrder>[] => [
   },
   {
     header: "Items",
+    width: 90,
     accessorKey: "items",
     cell: (_value, row) => itemCountLabel(row),
   },
   {
     header: "Payment",
+    width: 130,
     accessorKey: "paymentStatus",
     cell: (_value, row) => (
-      <span
-        className={cn(tableBadge, PAYMENT_STATUS_STYLES[row.paymentStatus])}
-      >
+      <span className={cn(tableBadge, paymentStatusStyle(row))}>
         {/* the column already says it is about the payment */}
-        {row.paymentStatus === PaymentStatus.FAILED
+        {row.paymentStatus === PaymentStatus.FAILED && !isPaymentCancelled(row)
           ? "Failed"
-          : (PAYMENT_STATUS_LABELS[row.paymentStatus] ?? row.paymentStatus)}
+          : paymentStatusLabel(row)}
       </span>
     ),
   },
   {
     header: "Status",
+    width: 130,
     accessorKey: "status",
     cell: (_value, row) => (
       <span className={cn(tableBadge, ORDER_STATUS_STYLES[row.status])}>
@@ -84,6 +88,7 @@ const GetOrderColumns = (): ColumnDef<IOrder>[] => [
   },
   {
     header: "Total",
+    width: 130,
     accessorKey: "totalAmount",
     align: "right",
     cell: (_value, row) => (
@@ -94,6 +99,7 @@ const GetOrderColumns = (): ColumnDef<IOrder>[] => [
   },
   {
     header: "Details",
+    width: 90,
     accessorKey: "id",
     align: "right",
     cell: (_value, row) => (

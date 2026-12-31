@@ -19,7 +19,7 @@ export const partnerSchema = Yup.object({
       if (!value || typeof value === "string") return true;
       return (value as File).size <= MAX_FILE_SIZE;
     }),
-  link: Yup.string().url("Enter a valid URL").notRequired(),
+  link: Yup.string().trim().url("Enter a valid URL").notRequired(),
   status: Yup.string<"ACTIVE" | "INACTIVE">()
     .oneOf(["ACTIVE", "INACTIVE"])
     .notRequired(),

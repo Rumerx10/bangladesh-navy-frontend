@@ -32,7 +32,7 @@ export const careerSchema = Yup.object({
       (value) => (typeof value === "string" ? value.trim() !== "" : true)
     ),
 
-  title: Yup.string().required("Job title is required"),
+  title: Yup.string().trim().required("Job title is required"),
 
   salaryRange: Yup.string()
     .required("Salary range is required")
@@ -48,7 +48,7 @@ export const careerSchema = Yup.object({
     .required("Vacancy is required")
     .min(1, "At least 1 vacancy required"),
 
-  location: Yup.string().required("Location is required"),
+  location: Yup.string().trim().required("Location is required"),
 
   deadline: Yup.string()
     .required("Deadline is required")
@@ -58,7 +58,7 @@ export const careerSchema = Yup.object({
 
   status: Yup.boolean().required("Status is required"),
 
-  experience: Yup.string().required("Experience is required"),
+  experience: Yup.string().trim().required("Experience is required"),
 });
 
 export type CareerSchemaForm = Yup.InferType<typeof careerSchema>;

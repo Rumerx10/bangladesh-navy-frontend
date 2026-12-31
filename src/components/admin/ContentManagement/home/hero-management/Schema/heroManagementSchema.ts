@@ -1,14 +1,14 @@
 import * as yup from "yup";
+import { englishText } from "@/src/utils/englishText";
 
 export const heroManagementSchema = yup.object({
-  titleEn: yup.string().required("English title is required").trim(),
+  titleEn: englishText("Title").required("English title is required"),
   titleBn: yup.string().trim().optional(),
-  subTitleEn: yup.string().required("English subtitle is required").trim(),
+  subTitleEn: englishText("Subtitle").required("English subtitle is required"),
   subTitleBn: yup.string().trim().optional(),
-  descriptionEn: yup
-    .string()
-    .required("English description is required")
-    .trim(),
+  descriptionEn: englishText("Description").required(
+    "English description is required"
+  ),
   descriptionBn: yup.string().trim().optional(),
   images: yup
     .array()

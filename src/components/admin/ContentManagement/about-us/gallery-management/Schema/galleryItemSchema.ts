@@ -1,4 +1,5 @@
 import * as Yup from "yup";
+import { englishText } from "@/src/utils/englishText";
 
 const SUPPORTED_FORMATS = [
   "image/jpeg",
@@ -9,7 +10,7 @@ const SUPPORTED_FORMATS = [
 const MAX_FILE_SIZE = 5 * 1024 * 1024;
 
 export const galleryItemSchema = Yup.object({
-  titleEn: Yup.string()
+  titleEn: englishText("Title")
     .required("English title is required")
     .max(200, "Max 200 characters"),
   titleBn: Yup.string().max(200, "Max 200 characters").optional(),

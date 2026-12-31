@@ -139,7 +139,7 @@ const FieldValue = ({ field }: { field: ViewField }) => {
               key={`${row.key}-${index}`}
               className="grid grid-cols-2 gap-3 px-3 py-2 text-sm border-b border-border last:border-b-0"
             >
-              <span className="font-medium text-secondary-foreground">
+              <span className="font-medium text-secondary-foreground wrap-break-word">
                 {row.key || "—"}
               </span>
               <span className="text-secondary-dark wrap-break-word">

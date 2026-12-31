@@ -176,7 +176,7 @@ export const VoyageScrubber = ({
       {hover !== null && hovered && (
         <span
           aria-hidden
-          className="pointer-events-none absolute bottom-full z-20 mb-1 -translate-x-1/2 whitespace-nowrap rounded-md bg-white px-2 py-1 text-xs font-medium text-brand-navy shadow-lg"
+          className="pointer-events-none absolute bottom-full z-20 mb-1 max-w-60 -translate-x-1/2 truncate rounded-md bg-white px-2 py-1 text-xs font-medium text-brand-navy shadow-lg"
           style={{ left: `${Math.min(0.88, Math.max(0.12, hover)) * 100}%` }}
         >
           {sceneName(hovered)}{" "}

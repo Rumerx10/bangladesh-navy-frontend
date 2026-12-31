@@ -1,4 +1,5 @@
 import * as Yup from "yup";
+import { englishText } from "@/src/utils/englishText";
 
 const SUPPORTED_ICON_FORMATS = ["image/svg+xml", "image/png"];
 const ICON_MAX_SIZE = 2 * 1024 * 1024;
@@ -6,8 +7,8 @@ const ICON_MAX_SIZE = 2 * 1024 * 1024;
 export const categorySchema = Yup.object({
   // nameBn: Yup.string().required("Bangla name is required"),
   nameBn: Yup.string().optional(),
-  nameEn: Yup.string().default(""),
-  descriptionEn: Yup.string().default(""),
+  nameEn: englishText("Name").default(""),
+  descriptionEn: englishText("Description").default(""),
   descriptionBn: Yup.string().default(""),
   icon: Yup.mixed<File | string>()
     .nullable()

@@ -8,7 +8,10 @@ import {
   OrderStatusBadge,
   PaymentStatusBadge,
 } from "@/src/components/order/OrderBadges";
-import { formatOrderDate } from "@/src/components/order/orderDisplay";
+import {
+  formatOrderDate,
+  isPaymentCancelled,
+} from "@/src/components/order/orderDisplay";
 import { ORDER_ICONS } from "@/src/components/order/OrderStatusTiles";
 import {
   OrderSection,
@@ -199,10 +202,9 @@ const TrackOrderClient = () => {
           action={
             <div className="flex flex-wrap justify-end gap-1.5">
               <OrderStatusBadge status={tracking.status} className={BADGE} />
-              <PaymentStatusBadge
-                status={tracking.paymentStatus}
-                className={BADGE}
-              />
+              {!isPaymentCancelled(tracking) && (
+                <PaymentStatusBadge order={tracking} className={BADGE} />
+              )}
             </div>
           }
         >

@@ -1,7 +1,8 @@
 import * as Yup from "yup";
+import { englishText } from "@/src/utils/englishText";
 
 export const galleryCategorySchema = Yup.object({
-  nameEn: Yup.string()
+  nameEn: englishText("Name")
     .required("English name is required")
     .max(200, "Max 200 characters"),
   nameBn: Yup.string().max(200, "Max 200 characters").optional(),

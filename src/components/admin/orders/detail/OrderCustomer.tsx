@@ -16,7 +16,7 @@ export const OrderCustomer = ({ order }: { order: IOrder }) => {
   const phone = address?.phone ?? order.phone;
 
   return (
-    <dl className="grid gap-x-6 gap-y-5 @md:grid-cols-2">
+    <dl className="grid grid-cols-1 gap-x-6 gap-y-5 @md:grid-cols-2">
       {address && (
         <Fact icon={UserRound} label="Name">
           {address.fullName}

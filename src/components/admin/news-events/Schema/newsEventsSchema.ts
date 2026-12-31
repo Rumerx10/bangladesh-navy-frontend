@@ -1,12 +1,19 @@
 import * as Yup from "yup";
+import {
+  englishRichText,
+  englishText,
+  hasRichText,
+} from "@/src/utils/englishText";
 
 const IMAGE_MAX_SIZE = 5 * 1024 * 1024;
 const SUPPORTED_IMAGE_FORMATS = ["image/jpeg", "image/png", "image/webp"];
 
 export const newsEventsSchema = Yup.object({
-  titleEn: Yup.string().required("English title is required"),
+  titleEn: englishText("Title").required("English title is required"),
   titleBn: Yup.string().default(""),
-  contentEn: Yup.string().required("English content is required"),
+  contentEn: englishRichText("Content")
+    .required("English content is required")
+    .test("not-blank", "English content is required", hasRichText),
   contentBn: Yup.string().default(""),
   newsCategoryId: Yup.string().required("Category is required"),
   image: Yup.mixed<File | string>()

@@ -6,8 +6,9 @@ import {
 import {
   ORDER_STATUS_LABELS,
   ORDER_STATUS_STYLES,
-  PAYMENT_STATUS_LABELS,
-  PAYMENT_STATUS_STYLES,
+  isPaymentCancelled,
+  paymentStatusLabel,
+  paymentStatusStyle,
 } from "@/src/components/order/orderDisplay";
 import { cn } from "@/src/lib/utils";
 import { IconType } from "react-icons";
@@ -19,6 +20,7 @@ import {
   PiHandshakeFill,
   PiHouseLineFill,
   PiMoneyWavyFill,
+  PiProhibitBold,
   PiTruckFill,
   PiWarningCircleFill,
   PiXCircleFill,
@@ -56,15 +58,20 @@ export const OrderStatusTiles = ({
       colors={ORDER_STATUS_STYLES[order.status]}
     />
     <StatusTile
-      icon={PAYMENT_ICONS[order.paymentStatus]}
+      icon={
+        isPaymentCancelled(order)
+          ? PiProhibitBold
+          : PAYMENT_ICONS[order.paymentStatus]
+      }
       label="Payment"
       // the label already says it is about the payment
       value={
-        order.paymentStatus === PaymentStatus.FAILED
+        order.paymentStatus === PaymentStatus.FAILED &&
+        !isPaymentCancelled(order)
           ? "Failed"
-          : PAYMENT_STATUS_LABELS[order.paymentStatus]
+          : paymentStatusLabel(order)
       }
-      colors={PAYMENT_STATUS_STYLES[order.paymentStatus]}
+      colors={paymentStatusStyle(order)}
     />
   </dl>
 );

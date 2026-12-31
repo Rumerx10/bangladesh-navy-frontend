@@ -28,8 +28,54 @@ export interface ColumnDef<T> {
   sortable?: boolean;
   /** Line figures up on their last digit. */
   align?: "right";
+  /** Width in px, for a column its header doesn't size well (COLUMN_WIDTHS).
+   *  On a wide screen every column grows in proportion. */
+  width?: number;
   cell?: (value: T[keyof T], row: T) => React.ReactNode;
 }
+
+/** The table's layout is fixed: columns are sized by what they hold rather
+ *  than by the rows that happen to be loaded, so they stay put from page to
+ *  page, while loading and during a search. Where they don't fit, the table
+ *  scrolls sideways. */
+const DEFAULT_COLUMN_WIDTH = 160;
+const COLUMN_WIDTHS: Record<string, number> = {
+  Action: 172,
+  Actions: 160,
+  Status: 130,
+  Verified: 140,
+  Role: 150,
+  Type: 150,
+  Image: 108,
+  Category: 125,
+  "Chart Code": 130,
+  "Edition Date": 140,
+  "Name (EN)": 190,
+  Logo: 120,
+  Icon: 100,
+  "Profile Picture": 150,
+  Serial: 100,
+  Position: 110,
+  Vacancy: 110,
+  PDF: 130,
+  Price: 105,
+  Date: 140,
+  Email: 230,
+  Phone: 155,
+  "First Name": 140,
+  "Last Name": 140,
+  Title: 220,
+  Name: 200,
+  Link: 230,
+  Description: 240,
+  "Title (English)": 220,
+  "Title (Bengali)": 220,
+  Coordinates: 230,
+  "Trainees (BN / Other / Overseas)": 290,
+};
+
+const columnWidth = <T,>({ header, width }: ColumnDef<T>) =>
+  width ?? COLUMN_WIDTHS[header] ?? DEFAULT_COLUMN_WIDTH;
 
 export interface DataTableProps<T> {
   columns: ColumnDef<T>[];
@@ -103,6 +149,13 @@ export function DataTable<T>({
   const totalPages = Math.ceil(totalItems / itemsPerPage);
   const pathname = usePathname();
 
+  // The matches may fill fewer pages than the full list, so staying on page 3
+  // would ask for a page that isn't there and show "No data found".
+  const handleSearchChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    if (currentPage !== 1) onPageChange(1);
+    onSearchChange?.(event);
+  };
+
   return (
     <>
       <div
@@ -171,14 +224,17 @@ export function DataTable<T>({
                       <Input
                         placeholder={searchPlaceholder}
                         value={searchValue}
-                        onChange={onSearchChange}
+                        onChange={handleSearchChange}
                         className="border-none bg-transparent shadow-none placeholder:text-muted-foreground focus-visible:ring-0"
                       />
                     </div>
                   )}
                   {rightComponents}
                   {isShowStatus && (
-                    <StatusFilter statusOptions={statusOptions} />
+                    <StatusFilter
+                      statusOptions={statusOptions}
+                      onFilterChange={() => onPageChange(1)}
+                    />
                   )}
                 </div>
               </div>
@@ -216,7 +272,7 @@ export function DataTable<T>({
                         <Input
                           placeholder={searchPlaceholder}
                           value={searchValue}
-                          onChange={onSearchChange}
+                          onChange={handleSearchChange}
                           className="border-none shadow-none focus-visible:ring-0 placeholder:text-muted-foreground bg-transparent"
                         />
                       </div>
@@ -231,20 +287,33 @@ export function DataTable<T>({
                       <Input
                         placeholder={searchPlaceholder}
                         value={searchValue}
-                        onChange={onSearchChange}
+                        onChange={handleSearchChange}
                         className="border-none shadow-none focus-visible:ring-0 placeholder:text-muted-foreground bg-transparent"
                       />
                     </div>
                   )}
                   {rightComponents}
                   {isShowStatus && (
-                    <StatusFilter statusOptions={statusOptions} />
+                    <StatusFilter
+                      statusOptions={statusOptions}
+                      onFilterChange={() => onPageChange(1)}
+                    />
                   )}
                 </div>
               </div>
             )}
           </div>
-          <Table className="min-w-full border-collapse">
+          <Table
+            className="table-fixed border-collapse"
+            style={{
+              minWidth: columns.reduce((sum, c) => sum + columnWidth(c), 0),
+            }}
+          >
+            <colgroup>
+              {columns.map((column, index) => (
+                <col key={index} style={{ width: columnWidth(column) }} />
+              ))}
+            </colgroup>
             <TableHeader>
               <TableRow
                 className={cn(
@@ -256,7 +325,7 @@ export function DataTable<T>({
                   <TableHead
                     key={index}
                     className={cn(
-                      "font-medium text-sm text-secondary-dark px-5",
+                      "truncate font-medium text-sm text-secondary-dark px-5",
                       isSolid &&
                         "h-11 px-4 text-[13px] text-secondary-foreground first:pl-5 last:pr-5",
                       column.align === "right" && "text-right"
@@ -276,7 +345,7 @@ export function DataTable<T>({
                     key={`skeleton-${rowIndex}`}
                   >
                     {columns.map((_, colIndex) => (
-                      <TableCell key={colIndex} className="max-w-50">
+                      <TableCell key={colIndex} className="px-5">
                         <Skeleton className="h-4 w-full" />
                       </TableCell>
                     ))}
@@ -310,10 +379,15 @@ export function DataTable<T>({
                           key={`${rowIndex}-${idx}-${String(
                             column.accessorKey
                           )}`}
+                          // the full text of a value the column cuts short
+                          title={
+                            !column.cell && typeof value === "string"
+                              ? value
+                              : undefined
+                          }
                           className={cn(
-                            "max-w-50 truncate whitespace-nowrap px-5 text-sm text-secondary-gary border-b border-light-dark/80",
-                            isSolid &&
-                              "max-w-54 2xl:max-w-72 px-4 py-0 first:pl-5 last:pr-5",
+                            "truncate whitespace-nowrap [&_[class*=line-clamp]]:whitespace-normal [&_[class*=line-clamp]]:wrap-anywhere px-5 text-sm text-secondary-gary border-b border-light-dark/80",
+                            isSolid && "px-4 py-0 first:pl-5 last:pr-5",
                             column.align === "right" && "text-right"
                           )}
                         >

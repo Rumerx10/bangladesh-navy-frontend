@@ -47,7 +47,7 @@ const ExtraFieldsField = () => {
               key={field.id}
               className="flex flex-col gap-3 rounded-lg border border-light-silver bg-light/60 p-3 sm:flex-row sm:items-start"
             >
-              <div className="flex-1">
+              <div className="min-w-0 flex-1">
                 <Controller
                   control={control}
                   name={`extraFields.${index}.key`}
@@ -63,7 +63,7 @@ const ExtraFieldsField = () => {
                   )}
                 />
               </div>
-              <div className="flex-1">
+              <div className="min-w-0 flex-1">
                 <Controller
                   control={control}
                   name={`extraFields.${index}.value`}

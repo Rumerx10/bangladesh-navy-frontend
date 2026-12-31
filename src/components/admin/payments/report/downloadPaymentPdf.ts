@@ -1,4 +1,5 @@
 import { PaymentAttemptStatus } from "@/src/components/cart/types/order";
+import { shownAttemptStatus } from "@/src/components/order/orderDisplay";
 import { siteConfig } from "@/src/config/siteConfig";
 import type { jsPDF } from "jspdf";
 import type { RowInput } from "jspdf-autotable";
@@ -181,7 +182,9 @@ export const downloadPaymentPdf = async (filters: IPaymentFilters) => {
           row.order.shippingAddress?.fullName ?? "",
           row.order.shippingAddress?.phone ?? row.order.phone ?? "",
           paymentMethodLabel(row) ?? "Not chosen",
-          ATTEMPT_STATUS_LABELS[row.status] ?? row.status,
+          ATTEMPT_STATUS_LABELS[
+            shownAttemptStatus(row.status, row.order.status)
+          ] ?? row.status,
           row.bankTranId ?? "",
           formatAmount(row.amount),
         ])
@@ -216,7 +219,9 @@ export const downloadPaymentPdf = async (filters: IPaymentFilters) => {
       if (column.index === AMOUNT) cell.styles.halign = "right";
       if (section !== "body" || !transactions[row.index]) return;
       if (column.index === STATUS) {
-        cell.styles.textColor = STATUS_INK[transactions[row.index].status];
+        const { status, order } = transactions[row.index];
+        cell.styles.textColor =
+          STATUS_INK[shownAttemptStatus(status, order.status)];
       }
       if (column.index === CUSTOMER && needsPicture(String(cell.raw))) {
         cell.text = [""];

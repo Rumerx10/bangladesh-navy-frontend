@@ -1,3 +1,4 @@
+import { shownAttemptStatus } from "@/src/components/order/orderDisplay";
 import { ATTEMPT_STATUS_LABELS, paymentMethodLabel } from "../paymentDisplay";
 import { IPaymentFilters, ITransaction } from "../types";
 import {
@@ -15,7 +16,12 @@ const COLUMNS: [string, (row: ITransaction) => string | number | null][] = [
   ["Phone", (row) => row.order.shippingAddress?.phone ?? row.order.phone],
   ["Email", (row) => row.order.shippingAddress?.email ?? null],
   ["Method", (row) => paymentMethodLabel(row)],
-  ["Status", (row) => ATTEMPT_STATUS_LABELS[row.status] ?? row.status],
+  [
+    "Status",
+    (row) =>
+      ATTEMPT_STATUS_LABELS[shownAttemptStatus(row.status, row.order.status)] ??
+      row.status,
+  ],
   ["Trust Bank reference", (row) => row.bankTranId],
   ["Amount", (row) => row.amount],
   ["Currency", (row) => row.currency],

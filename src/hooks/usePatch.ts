@@ -50,7 +50,13 @@ export const usePatch = <T>(
     },
 
     onError: (error) => {
-      toast.error(error.message || "Failed to update.");
+      // "Validation failed" alone doesn't help; the reason is in `errors`.
+      const reason = error.errors?.[0];
+      toast.error(
+        (typeof reason === "string" && reason) ||
+          error.message ||
+          "Failed to update."
+      );
       throw error;
     },
   });

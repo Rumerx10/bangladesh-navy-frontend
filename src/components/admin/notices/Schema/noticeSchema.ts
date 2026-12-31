@@ -1,16 +1,18 @@
 import * as Yup from "yup";
+import { englishText } from "@/src/utils/englishText";
 
 const PDF_MAX_SIZE = 10 * 1024 * 1024;
 
 export const noticeSchema = Yup.object({
   noticeNumber: Yup.string()
+    .trim()
     .required("Notice number is required")
     .max(50, "Max 50 characters"),
-  titleEn: Yup.string()
+  titleEn: englishText("Title")
     .required("English title is required")
     .max(250, "Max 250 characters"),
   titleBn: Yup.string().max(250, "Max 250 characters").default(""),
-  descriptionEn: Yup.string().default(""),
+  descriptionEn: englishText("Description").default(""),
   descriptionBn: Yup.string().default(""),
   type: Yup.string<"PERMANENT" | "TEMPORARY" | "PRELIMINARY" | "GUN_FIRE">()
     .oneOf(["PERMANENT", "TEMPORARY", "PRELIMINARY", "GUN_FIRE"])

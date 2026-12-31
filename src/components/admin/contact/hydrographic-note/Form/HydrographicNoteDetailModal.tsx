@@ -16,18 +16,20 @@ interface HydrographicNoteDetailModalProps {
 
 const DetailRow = ({ label, value }: { label: string; value?: string }) => {
   return (
-    <div className="bg-light rounded-lg p-3 border border-border">
+    <div className="min-w-0 bg-light rounded-lg p-3 border border-border">
       <p className="text-xs text-secondary-foreground uppercase tracking-wider mb-0.5">
         {label}
       </p>
-      <p className="text-sm font-medium text-secondary-dark">{value || "—"}</p>
+      <p className="text-sm font-medium text-secondary-dark wrap-anywhere">
+        {value || "—"}
+      </p>
     </div>
   );
 };
 
 const SectionLabel = ({ title }: { title: string }) => {
   return (
-    <div className="border-l-4 border-primary bg-primary/5 px-3 py-2 col-span-2">
+    <div className="border-l-4 border-primary bg-primary/5 px-3 py-2 sm:col-span-2">
       <p className="text-xs font-semibold uppercase tracking-wide text-primary">
         {title}
       </p>
@@ -56,7 +58,7 @@ const HydrographicNoteDetailModal = ({
 
         {data && (
           <div className="overflow-y-auto scrollbar-modern flex-1 mt-2 pr-2 pb-1">
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <SectionLabel title="Sender Information" />
               <DetailRow label="Date" value={data.date} />
               <DetailRow label="Ref Number" value={data.refNumber} />
@@ -125,11 +127,11 @@ const HydrographicNoteDetailModal = ({
               />
 
               <SectionLabel title="Observation Details" />
-              <div className="col-span-2 bg-light rounded-lg p-3 border border-border">
+              <div className="min-w-0 sm:col-span-2 bg-light rounded-lg p-3 border border-border">
                 <p className="text-xs text-secondary-foreground uppercase tracking-wider mb-1">
                   Details of Observation
                 </p>
-                <p className="text-sm text-secondary-dark whitespace-pre-wrap">
+                <p className="text-sm text-secondary-dark whitespace-pre-wrap wrap-anywhere">
                   {data.detailsOfObservation || "—"}
                 </p>
               </div>

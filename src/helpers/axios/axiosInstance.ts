@@ -118,10 +118,28 @@ instance.interceptors.response.use(
       return Promise.reject(error);
     }
 
+    // No reply at all: the connection dropped, timed out or was refused.
+    if (axios.isAxiosError(error) && !error.response) {
+      const timedOut =
+        error.code === "ECONNABORTED" || error.code === "ETIMEDOUT";
+      return Promise.reject({
+        statusCode: 0,
+        message: timedOut
+          ? "The server took too long to reply. Please try again."
+          : "Couldn't reach the server. Check your connection and try again.",
+        errorMessages: [],
+      });
+    }
+
     // Generic Error Handler
     const errorObj = {
-      statusCode: error?.response?.data?.statusCode || 500,
-      message: error?.response?.data?.message || "Something went wrong",
+      statusCode:
+        error?.response?.data?.statusCode || error?.response?.status || 500,
+      message:
+        error?.response?.data?.message ||
+        (error?.response?.status
+          ? `Something went wrong (error ${error.response.status})`
+          : "Something went wrong"),
       errorMessages: error?.response?.data?.message,
       errors: error?.response?.data?.errors,
     };

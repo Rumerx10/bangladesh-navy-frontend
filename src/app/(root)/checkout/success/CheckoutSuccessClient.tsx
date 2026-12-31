@@ -92,7 +92,7 @@ const CheckoutSuccessClient = () => {
                   <dt className="text-xs text-muted-foreground">Status</dt>
                   <dd className="mt-0.5 flex flex-wrap gap-1.5">
                     <OrderStatusBadge status={order.status} />
-                    <PaymentStatusBadge status={order.paymentStatus} />
+                    <PaymentStatusBadge order={order} />
                   </dd>
                 </div>
               </dl>

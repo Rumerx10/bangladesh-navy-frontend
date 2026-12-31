@@ -2,6 +2,7 @@ import { siteConfig } from "@/src/config/siteConfig";
 import {
   IOrder,
   OrderStatus,
+  PaymentAttemptStatus,
   PaymentStatus,
 } from "@/src/components/cart/types/order";
 
@@ -46,6 +47,40 @@ export const PAYMENT_STATUS_STYLES: Record<PaymentStatus, string> = {
   [PaymentStatus.REFUNDED]:
     "bg-purple-50 text-purple-700 border-purple-200 dark:bg-purple-500/10 dark:text-purple-300 dark:border-purple-500/30",
 };
+
+/** Nothing is owed on an order cancelled before it was paid, so its payment
+ *  is cancelled too rather than "Unpaid". Money that was taken or given back
+ *  still shows as it is. */
+export const isPaymentCancelled = (
+  order: Pick<IOrder, "status" | "paymentStatus">
+) =>
+  order.status === OrderStatus.CANCELLED &&
+  order.paymentStatus !== PaymentStatus.PAID &&
+  order.paymentStatus !== PaymentStatus.REFUNDED;
+
+export const paymentStatusLabel = (
+  order: Pick<IOrder, "status" | "paymentStatus">
+) =>
+  isPaymentCancelled(order)
+    ? "Cancelled"
+    : (PAYMENT_STATUS_LABELS[order.paymentStatus] ?? order.paymentStatus);
+
+export const paymentStatusStyle = (
+  order: Pick<IOrder, "status" | "paymentStatus">
+) =>
+  PAYMENT_STATUS_STYLES[
+    isPaymentCancelled(order) ? PaymentStatus.UNPAID : order.paymentStatus
+  ];
+
+/** One try at paying, the same way: the API leaves an unfinished one PENDING
+ *  after its order is cancelled. */
+export const shownAttemptStatus = (
+  status: PaymentAttemptStatus,
+  orderStatus: OrderStatus
+): PaymentAttemptStatus =>
+  status === "PENDING" && orderStatus === OrderStatus.CANCELLED
+    ? "CANCELLED"
+    : status;
 
 /** `1500.5` → "৳1,500.50"; whole amounts drop the decimals. */
 export const formatMoney = (amount: number, currency = siteConfig.currency) => {

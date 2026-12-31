@@ -1,4 +1,5 @@
 import * as Yup from "yup";
+import { englishText } from "@/src/utils/englishText";
 
 const SUPPORTED_FORMATS = [
   "image/jpeg",
@@ -19,7 +20,9 @@ export const publicationSchema = Yup.object({
       if (!value || typeof value === "string") return true;
       return (value as File).size <= MAX_FILE_SIZE;
     }),
-  titleEn: Yup.string().required("Title (English) is required").max(200),
+  titleEn: englishText("Title")
+    .required("Title (English) is required")
+    .max(200),
   titleBn: Yup.string().max(200).notRequired(),
   code: Yup.string().max(50, "Publication code is too long").notRequired(),
   date: Yup.string().notRequired(),

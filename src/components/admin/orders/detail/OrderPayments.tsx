@@ -6,6 +6,7 @@ import { IOrder } from "@/src/components/cart/types/order";
 import {
   formatMoney,
   formatOrderDate,
+  shownAttemptStatus,
 } from "@/src/components/order/orderDisplay";
 import Link from "next/link";
 import VerifyPaymentButton from "../VerifyPaymentButton";
@@ -48,7 +49,9 @@ export const OrderPayments = ({ order }: { order: IOrder }) => (
                 >
                   {payment.tranId}
                 </Link>
-                <AttemptStatusBadge status={payment.status} />
+                <AttemptStatusBadge
+                  status={shownAttemptStatus(payment.status, order.status)}
+                />
               </div>
               <div className="mt-1.5 flex flex-wrap items-end justify-between gap-x-3 gap-y-2">
                 <p className="text-[13px] leading-5 text-secondary-foreground">

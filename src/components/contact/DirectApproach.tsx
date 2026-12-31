@@ -32,7 +32,7 @@ const DirectApproach = () => {
 
       <div className="grid grid-cols-1 gap-6 sm:grid-cols-3">
         {/* Phone */}
-        <div className="rounded-2xl border border-light-silver bg-transparent backdrop-blur-xs p-6 h-full">
+        <div className="min-w-0 rounded-2xl border border-light-silver bg-transparent backdrop-blur-xs p-6 h-full">
           <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center shrink-0 mb-4">
             <Phone className="w-5 h-5 text-liteBlue" />
           </div>
@@ -61,7 +61,7 @@ const DirectApproach = () => {
         </div>
 
         {/* Email */}
-        <div className="rounded-2xl border border-light-silver bg-transparent backdrop-blur-xs p-6 h-full">
+        <div className="min-w-0 rounded-2xl border border-light-silver bg-transparent backdrop-blur-xs p-6 h-full">
           <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center shrink-0 mb-4">
             <Mail className="w-5 h-5 text-liteBlue" />
           </div>
@@ -90,7 +90,7 @@ const DirectApproach = () => {
         </div>
 
         {/* Office Address */}
-        <div className="rounded-2xl border border-light-silver bg-transparent backdrop-blur-xs p-6 h-full">
+        <div className="min-w-0 rounded-2xl border border-light-silver bg-transparent backdrop-blur-xs p-6 h-full">
           <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center shrink-0 mb-4">
             <MdLocationPin className="w-5 h-5 text-liteBlue" />
           </div>
@@ -100,7 +100,7 @@ const DirectApproach = () => {
           {isLoading ? (
             <div className="h-5 w-44 bg-light-silver rounded animate-pulse" />
           ) : (
-            <p className="text-pBlue font-semibold wrap-break-word">
+            <p className="text-pBlue font-semibold wrap-anywhere">
               {officeAddress || siteConfig.address}
             </p>
           )}

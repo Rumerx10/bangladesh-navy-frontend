@@ -36,6 +36,8 @@ const CreateUpdateTidalStation = ({
     resolver: yupResolver(
       tidalStationSchema
     ) as Resolver<TidalStationFormValues>,
+    // a coordinate the map can't read is pointed out on leaving the field
+    mode: "onTouched",
     defaultValues: {
       generalArea: "",
       location: "",

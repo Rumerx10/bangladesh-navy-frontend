@@ -52,7 +52,7 @@ const HowToCollect = () => {
               and pinned while they scroll. Narrow: title, video, steps. */}
           <div
             className={cn(
-              "below-site-header grid gap-y-8",
+              "below-site-header grid grid-cols-1 gap-y-8",
               showPlayer &&
                 "lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-x-12"
             )}
@@ -94,7 +94,7 @@ const HowToCollect = () => {
                 />
               ) : (
                 <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-input bg-light py-20 text-center">
-                  <Workflow className="size-10 text-light-silver" />
+                  <Workflow className="size-10 text-muted-foreground" />
                   <p className="max-w-sm text-sm text-secondary-foreground">
                     The collection steps will be published here soon. Until
                     then, contact us using the details below and we&apos;ll
@@ -110,25 +110,27 @@ const HowToCollect = () => {
       {/* Help Banner */}
       <section className="bg-transparent backdrop-blur-2xl py-14">
         <Container className="text-center">
-          <h3 className="mb-3 text-heading font-bold text-white">
+          <h3 className="mb-3 text-heading font-bold text-pBlue">
             Need Assistance with Your Collection?
           </h3>
-          <p className="mx-auto mb-6 max-w-lg text-sm text-blue-200">
+          <p className="mx-auto mb-6 max-w-lg text-sm text-secondary-foreground">
             Our team is available Sunday – Thursday, 09:00–17:00 (BST) to assist
             you with any collection or payment queries.
           </p>
-          <div className="flex flex-wrap items-center justify-center gap-4 text-sm text-white/90">
+          <div className="flex flex-wrap items-center justify-center gap-4 text-sm font-medium text-liteBlue">
             <a
               href="mailto:bnhoc@navy.mil.bd"
-              className="inline-flex items-center gap-2 underline underline-offset-2 hover:text-white"
+              className="inline-flex items-center gap-2 underline underline-offset-2 hover:text-pBlue"
             >
               <Mail size={16} />
               bnhoc@navy.mil.bd
             </a>
-            <span className="hidden text-white/30 sm:block">|</span>
+            <span aria-hidden className="hidden text-muted-foreground sm:block">
+              |
+            </span>
             <a
               href="tel:+8801769722446"
-              className="inline-flex items-center gap-2 underline underline-offset-2 hover:text-white"
+              className="inline-flex items-center gap-2 underline underline-offset-2 hover:text-pBlue"
             >
               <PhoneCall size={16} />
               +880 1769 722446

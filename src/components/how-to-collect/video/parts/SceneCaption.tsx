@@ -31,12 +31,12 @@ export const SceneCaption = ({ t, scene, step, count }: SceneCaptionProps) => {
     >
       <div className="flex items-center gap-4">
         <Reveal t={t} at={0.1} y={0} from={0.6} dur={0.45}>
-          <span className="grid size-14.5 place-items-center rounded-full border-2 border-sky-300 bg-sky-300/10 text-[25px] font-semibold tabular-nums text-white">
+          <span className="grid size-14.5 shrink-0 place-items-center rounded-full border-2 border-sky-300 bg-sky-300/10 text-[25px] font-semibold tabular-nums text-white">
             {step.number}
           </span>
         </Reveal>
-        <Reveal t={t} at={0.22} x={-14} y={0}>
-          <p className="text-[24px] font-semibold leading-tight text-white">
+        <Reveal t={t} at={0.22} x={-14} y={0} className="min-w-0">
+          <p className="line-clamp-2 text-[24px] font-semibold leading-tight text-white">
             {step.label}
           </p>
           <p className="mt-1 text-[15px] text-white/55">
@@ -45,8 +45,10 @@ export const SceneCaption = ({ t, scene, step, count }: SceneCaptionProps) => {
         </Reveal>
       </div>
 
+      {/* the clamp counts an unbroken word that wraps as one line, so the
+          height is capped at three lines as well */}
       <h3
-        className="mt-8 line-clamp-3 text-[42px] leading-[1.12] text-white"
+        className="mt-8 line-clamp-3 max-h-[3.36em] text-[42px] leading-[1.12] text-white"
         style={SERIF}
       >
         <Words t={t} at={0.35} text={step.title} />

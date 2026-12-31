@@ -27,7 +27,7 @@ const ControlledTextareaField: React.FC<ControlledTextareaFieldProps> = ({
       render={({ field, fieldState: { error } }) => {
         const length = String(field.value ?? "").length;
         return (
-          <div>
+          <div className="min-w-0">
             <Textarea
               {...field}
               placeholder={placeholder}
@@ -45,7 +45,7 @@ const ControlledTextareaField: React.FC<ControlledTextareaFieldProps> = ({
             />
             {(error || maxLength) && (
               <div className="mt-1 flex items-start justify-between gap-3 pl-2 text-xs">
-                <span className="text-rose-500 wrap-break-word">
+                <span className="min-w-0 text-rose-500 wrap-anywhere">
                   {error?.message}
                 </span>
                 {maxLength && (

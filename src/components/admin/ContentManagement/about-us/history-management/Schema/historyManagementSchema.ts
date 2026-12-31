@@ -1,4 +1,5 @@
 import * as Yup from "yup";
+import { englishRichText, hasRichText } from "@/src/utils/englishText";
 
 // --- Commented out — Title/Subtitle/Image/Key Milestones/Timeline are not part of
 // the current /history API. Kept for potential future re-enablement. ---
@@ -32,7 +33,9 @@ import * as Yup from "yup";
 //   );
 
 export const historyManagementSchema = Yup.object({
-  contentEn: Yup.string().required("English content is required"),
+  contentEn: englishRichText("Content")
+    .required("English content is required")
+    .test("not-blank", "English content is required", hasRichText),
   contentBn: Yup.string().optional(),
   // title: Yup.string()
   //   .required("Title is required")

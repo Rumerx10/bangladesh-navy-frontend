@@ -4,9 +4,9 @@ const FILE_SIZE_LIMIT = 2 * 1024 * 1024;
 const SUPPORTED_IMAGE_TYPES = ["image/jpeg", "image/png"];
 
 export const userSchema = Yup.object({
-  firstName: Yup.string().required("First name is required"),
-  lastName: Yup.string().required("Last name is required"),
-  phone: Yup.string().nullable().default(""),
+  firstName: Yup.string().trim().required("First name is required"),
+  lastName: Yup.string().trim().required("Last name is required"),
+  phone: Yup.string().trim().nullable().default(""),
   profilePicture: Yup.mixed<File | string>()
     .nullable()
     .default("")

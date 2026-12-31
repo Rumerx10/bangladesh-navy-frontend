@@ -101,11 +101,13 @@ export const productSchema = Yup.object({
     .typeError("Price must be a number")
     .required("Price is required")
     .min(0, "Price can't be negative"),
-  chartCode: Yup.string().when("category", {
-    is: (value: string) => value !== "TIDAL",
-    then: (schema) => schema.required("Chart code is required"),
-    otherwise: (schema) => schema.optional(),
-  }),
+  chartCode: Yup.string()
+    .trim()
+    .when("category", {
+      is: (value: string) => value !== "TIDAL",
+      then: (schema) => schema.required("Chart code is required"),
+      otherwise: (schema) => schema.optional(),
+    }),
   status: Yup.string<"ACTIVE" | "INACTIVE">()
     .oneOf(["ACTIVE", "INACTIVE"])
     .optional(),

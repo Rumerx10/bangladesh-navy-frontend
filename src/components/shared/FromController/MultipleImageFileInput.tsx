@@ -1,8 +1,7 @@
 import { cn } from "@/src/lib/utils";
-import { AnimatePresence, motion } from "framer-motion";
 import { X } from "lucide-react";
 import Image from "next/image";
-import { useState, useEffect } from "react";
+import { useEffect } from "react";
 import { Controller, FieldError, useFormContext } from "react-hook-form";
 
 export const SUPPORTED_FORMATS = ["image/jpg", "image/jpeg", "image/png"];
@@ -26,7 +25,6 @@ export const MultipleImageUploadController = ({
   initialUrls = [],
 }: MultipleImageUploadControllerProps) => {
   const { control, setValue } = useFormContext();
-  const [isLoading, setIsLoading] = useState(false);
 
   // ✅ Set initial values when component mounts or initialUrls changes
   useEffect(() => {
@@ -75,13 +73,14 @@ export const MultipleImageUploadController = ({
           const selectedFiles = Array.from(e.target.files || []).filter(
             (file) => SUPPORTED_FORMATS.includes(file.type)
           );
+          // Cleared so a removed image can be picked again: browsers skip
+          // `change` when the selection is the same.
+          e.target.value = "";
           if (!selectedFiles.length) return;
 
-          setIsLoading(true);
-          setTimeout(() => {
-            field.onChange([...files, ...selectedFiles]);
-            setIsLoading(false);
-          }, 300);
+          // Nothing is sent until the form is saved, so there is no upload to
+          // wait for here: the pictures show straight away.
+          field.onChange([...files, ...selectedFiles]);
         };
 
         const handleDelete = (index: number) => {
@@ -103,41 +102,18 @@ export const MultipleImageUploadController = ({
                   htmlFor={`${name}-upload`}
                   className="flex items-center justify-center h-full cursor-pointer select-none"
                 >
-                  <AnimatePresence mode="wait">
-                    {isLoading ? (
-                      <motion.div
-                        key="loading"
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        exit={{ opacity: 0 }}
-                        className="flex flex-col items-center gap-2"
-                      >
-                        <div className="w-6 h-6 border-2 border-primary border-t-transparent rounded-full animate-spin" />
-                        <span className="text-xs text-muted-foreground">
-                          Uploading...
-                        </span>
-                      </motion.div>
-                    ) : (
-                      <motion.div
-                        key="upload"
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        exit={{ opacity: 0 }}
-                        className="flex flex-col items-center"
-                      >
-                        <Image
-                          width={36}
-                          height={36}
-                          src="/icons/plus.svg"
-                          alt="plus"
-                          className="w-4.5 mb-1"
-                        />
-                        <span className="text-xs text-muted-foreground text-center px-2">
-                          {label || "Upload images"}
-                        </span>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
+                  <div className="flex flex-col items-center">
+                    <Image
+                      width={36}
+                      height={36}
+                      src="/icons/plus.svg"
+                      alt=""
+                      className="w-4.5 mb-1"
+                    />
+                    <span className="text-xs text-muted-foreground text-center px-2">
+                      {label || "Upload images"}
+                    </span>
+                  </div>
 
                   <input
                     id={`${name}-upload`}

@@ -1,5 +1,8 @@
 import { PaymentAttemptStatus } from "@/src/components/cart/types/order";
-import { formatMoney } from "@/src/components/order/orderDisplay";
+import {
+  formatMoney,
+  shownAttemptStatus,
+} from "@/src/components/order/orderDisplay";
 import { cn } from "@/src/lib/utils";
 import { IconType } from "react-icons";
 import {
@@ -63,7 +66,13 @@ export const PaymentStatusPanel = ({
 }: {
   payment: ITransactionDetail;
 }) => {
-  const { title, icon: Icon, panel, tile, ink } = RESULTS[payment.status];
+  const {
+    title,
+    icon: Icon,
+    panel,
+    tile,
+    ink,
+  } = RESULTS[shownAttemptStatus(payment.status, payment.order.status)];
 
   return (
     <section
@@ -87,7 +96,7 @@ export const PaymentStatusPanel = ({
           <h2 className={cn("text-lg font-semibold sm:text-xl", ink)}>
             {title}
           </h2>
-          <p className="mt-0.5 max-w-[70ch] text-sm leading-relaxed wrap-break-word text-foreground">
+          <p className="mt-0.5 max-w-[70ch] text-sm leading-relaxed wrap-anywhere text-foreground">
             {explainPayment(payment)}
           </p>
         </div>

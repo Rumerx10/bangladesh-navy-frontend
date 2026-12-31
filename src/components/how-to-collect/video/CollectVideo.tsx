@@ -97,7 +97,7 @@ const Caption = ({
           <span className="grid size-8 shrink-0 place-items-center rounded-full border-2 border-sky-300 text-sm font-semibold tabular-nums">
             {step.number}
           </span>
-          <p className="text-sm font-semibold text-sky-200">
+          <p className="min-w-0 text-sm font-semibold text-sky-200">
             {step.label}{" "}
             <span className="font-normal text-white/50">
               Step {step.number} of {count}
@@ -306,7 +306,7 @@ export const CollectVideo = ({ timeline, clock }: CollectVideoProps) => {
         ref={rootRef}
         onKeyDown={onKeyDown}
         className={cn(
-          "overflow-hidden rounded-2xl bg-[#00122b] text-white shadow-[0_40px_100px_-40px_rgb(0_24_54/0.75)] ring-1 ring-white/10",
+          "overflow-hidden rounded-2xl bg-[#00122b] text-white wrap-anywhere shadow-[0_40px_100px_-40px_rgb(0_24_54/0.75)] ring-1 ring-white/10",
           fullscreen &&
             "flex size-full flex-col justify-center rounded-none bg-black"
         )}

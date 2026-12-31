@@ -48,11 +48,19 @@ export const PAYMENT_METHOD_LABELS: Record<string, string> = {
   TM: "Trust Money",
 };
 
-/** How it was paid; null until the bank has said. */
+/** How it was paid; null until the bank has said. The bank names the exact
+ *  card after its code ("ITCL-TBL Debit Card"); the code alone only says
+ *  which group it belongs to, so that is the fallback. */
 export const paymentMethodLabel = (payment: {
   cardBrand: string | null;
   cardType: string | null;
-}) =>
-  (payment.cardBrand && PAYMENT_METHOD_LABELS[payment.cardBrand]) ||
-  payment.cardType ||
-  payment.cardBrand;
+}) => {
+  const { cardBrand, cardType } = payment;
+  const name = cardType?.replace(/^(ITCL|VM|MB|TM)(\s*-\s*|$)/i, "").trim();
+  return (
+    name ||
+    (cardBrand && PAYMENT_METHOD_LABELS[cardBrand]) ||
+    cardType ||
+    cardBrand
+  );
+};

@@ -99,6 +99,7 @@ export const GetUserColumns = (
     },
     {
       header: "Action",
+      width: 110,
       accessorKey: "actions",
       cell: (_value, row) => {
         const item = row as IUser;

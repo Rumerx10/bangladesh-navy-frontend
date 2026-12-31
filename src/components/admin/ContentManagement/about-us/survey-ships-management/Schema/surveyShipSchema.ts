@@ -1,4 +1,5 @@
 import * as Yup from "yup";
+import { englishText } from "@/src/utils/englishText";
 
 const SUPPORTED_FORMATS = [
   "image/jpeg",
@@ -9,17 +10,19 @@ const SUPPORTED_FORMATS = [
 const MAX_FILE_SIZE = 5 * 1024 * 1024;
 
 export const surveyShipSchema = Yup.object({
-  nameEn: Yup.string()
+  nameEn: englishText("Ship name")
     .required("English name is required")
     .max(200, "Max 200 characters"),
   nameBn: Yup.string().max(200, "Max 200 characters").optional(),
-  descriptionEn: Yup.string().required("English description is required"),
+  descriptionEn: englishText("Description").required(
+    "English description is required"
+  ),
   descriptionBn: Yup.string().optional(),
   surveyCategoryId: Yup.string().required("Category is required"),
-  length: Yup.string().required("Length is required"),
-  beam: Yup.string().required("Beam is required"),
-  draft: Yup.string().required("Draft is required"),
-  crew: Yup.string().required("Displacement is required"),
+  length: Yup.string().trim().required("Length is required"),
+  beam: Yup.string().trim().required("Beam is required"),
+  draft: Yup.string().trim().required("Draft is required"),
+  crew: Yup.string().trim().required("Displacement is required"),
   // Free text, and optional — blank rows are dropped on submit.
   surveyEquipment: Yup.array().of(Yup.string().defined()).default([]),
   // Optional: `<input type="number">` returns "" when cleared, which Yup would

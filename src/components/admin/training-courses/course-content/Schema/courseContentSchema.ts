@@ -1,4 +1,5 @@
 import * as Yup from "yup";
+import { englishText } from "@/src/utils/englishText";
 
 /** Bangla mirrors every English field but is never required. */
 const optionalBn = (max?: number) => {
@@ -7,14 +8,13 @@ const optionalBn = (max?: number) => {
 };
 
 const courseSectionSchema = Yup.object({
-  titleEn: Yup.string()
-    .trim()
+  titleEn: englishText("Section title")
     .required("Section title (English) is required")
     .max(200, "Max 200 characters"),
   titleBn: optionalBn(200),
-  descriptionEn: Yup.string()
-    .trim()
-    .required("Section description (English) is required"),
+  descriptionEn: englishText("Section description").required(
+    "Section description (English) is required"
+  ),
   descriptionBn: optionalBn(),
 });
 
@@ -23,17 +23,16 @@ const courseSectionSchema = Yup.object({
  * table is a separate record set, managed on Training & Courses → Courses.
  */
 export const courseContentSchema = Yup.object({
-  titleEn: Yup.string()
-    .trim()
+  titleEn: englishText("Title")
     .required("Title (English) is required")
     .max(200, "Max 200 characters"),
   titleBn: optionalBn(200),
-  introductionEn: Yup.string()
-    .trim()
-    .required("Introduction (English) is required"),
+  introductionEn: englishText("Introduction").required(
+    "Introduction (English) is required"
+  ),
   introductionBn: optionalBn(),
   courseSequenceEn: Yup.array()
-    .of(Yup.string().trim().required("Sequence item cannot be empty"))
+    .of(englishText("Sequence item").required("Sequence item cannot be empty"))
     .min(1, "Add at least one sequence item")
     .required(),
   courseSequenceBn: Yup.array()

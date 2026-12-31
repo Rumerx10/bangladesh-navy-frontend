@@ -65,6 +65,7 @@ export const GetBatchColumns = (
   },
   {
     header: "Action",
+    width: 230,
     accessorKey: "id",
     cell: (_value, row) => (
       <div className="flex items-center gap-2">

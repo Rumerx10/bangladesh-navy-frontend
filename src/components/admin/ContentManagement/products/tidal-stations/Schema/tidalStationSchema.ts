@@ -27,8 +27,8 @@ const coordinate = (axis: CoordinateAxis) =>
     );
 
 export const tidalStationSchema = Yup.object({
-  generalArea: Yup.string().required("General area is required"),
-  location: Yup.string().required("Location is required"),
+  generalArea: Yup.string().trim().required("General area is required"),
+  location: Yup.string().trim().required("Location is required"),
   latitude: coordinate("lat"),
   longitude: coordinate("lon"),
   productId: Yup.string().required("Product is required"),

@@ -3,28 +3,19 @@
 import NewsCard from "@/src/components/home/News/NewsCard";
 import { useGet } from "@/src/hooks/useGet";
 import { sanitizeRichText } from "@/src/utils/sanitize";
+import { shareLink } from "@/src/utils/share";
 import { motion } from "framer-motion";
 import { ArrowRight, Calendar, Newspaper, Share2, Tag } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { memo } from "react";
-import { toast } from "react-toastify";
 import { INewsItem } from "../types";
 
-const share = async (news: INewsItem) => {
-  const url = `${window.location.origin}/about/news/${news.id}`;
-  if (navigator.share) {
-    // Closing the share sheet rejects: nothing to do then.
-    await navigator.share({ title: news.titleEn, url }).catch(() => undefined);
-    return;
-  }
-  try {
-    await navigator.clipboard.writeText(url);
-    toast.success("Link copied");
-  } catch {
-    toast.error("Couldn't copy the link");
-  }
-};
+const share = (news: INewsItem) =>
+  shareLink({
+    title: news.titleEn,
+    url: `${window.location.origin}/about/news/${news.id}`,
+  });
 
 // Like the leadership messages: from lg up the photo is on the left and
 // stays in view, the story on the right.

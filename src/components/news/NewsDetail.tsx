@@ -9,6 +9,7 @@ import { INewsItem } from "../types";
 import NewsCard from "@/src/components/home/News/NewsCard";
 import NavyWatermark from "@/src/components/shared/NavyWatermark";
 import { sanitizeRichText } from "@/src/utils/sanitize";
+import { shareLink } from "@/src/utils/share";
 import Container from "@/src/components/shared/Container";
 
 interface NewsDetailProps {
@@ -176,16 +177,10 @@ const NewsDetail = ({ slug }: NewsDetailProps) => {
                 Back to All News
               </Link>
               <button
-                onClick={() => {
-                  if (navigator.share) {
-                    navigator.share({
-                      title: news.titleEn,
-                      url: window.location.href,
-                    });
-                  } else {
-                    navigator.clipboard.writeText(window.location.href);
-                  }
-                }}
+                type="button"
+                onClick={() =>
+                  shareLink({ title: news.titleEn, url: window.location.href })
+                }
                 className="inline-flex items-center gap-2 px-4 h-11 py-4 rounded-lg border border-border text-sm font-medium text-secondary-foreground hover:bg-light transition-colors cursor-pointer"
               >
                 <Share2 size={16} />
